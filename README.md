@@ -1,11 +1,43 @@
 # Segurança pública no RJ
 
-Painel com os dados de criminalidade do estado do Rio de Janeiro e o gasto do governo
+Dashboard com os dados de criminalidade do estado do Rio de Janeiro e o gasto do governo
 estadual com segurança pública.
 
-**Painel:** https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap
+O site fica em `site/`: HTML, CSS e JavaScript puros, com os dados em `site/dados/`. Não há
+etapa de build.
 
-## O que o painel mostra
+## O que o site mostra
+
+- **Visão geral:** os últimos 12 meses comparados com os 12 anteriores e a série mensal do
+  estado desde 2003.
+- **Consulta:** qualquer indicador para até cinco áreas lado a lado, por ano ou por mês, em
+  taxa por 100 mil habitantes ou em registros, no período escolhido. A consulta fica no
+  endereço da página, para compartilhar, e pode ser baixada em CSV.
+- **Ranking:** as áreas com as maiores taxas nos últimos 12 meses, com filtros de população
+  e região, tabela ordenável e CSV.
+- **Gasto:** o gasto do estado com segurança de 2014 a 2025 e a explicação do salto de 2022.
+
+## Publicar na Vercel ou na Netlify
+
+As duas leem a configuração do repositório (`vercel.json` ou `netlify.toml`), que publica a
+pasta `site/` sem build. Cada push no `main` publica de novo.
+
+- **Vercel:** em vercel.com, *Add New → Project*, importe este repositório e clique em *Deploy*.
+- **Netlify:** em app.netlify.com, *Add new site → Import an existing project*, escolha este
+  repositório e clique em *Deploy*.
+
+Para testar no computador:
+
+```bash
+python3 -m http.server -d site 8000
+```
+
+## Painel no claude.ai
+
+Uma versão anterior, em formato de painel, está em
+https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
+
+## O que o painel do claude.ai mostra
 
 - **Criminalidade:** os últimos 12 meses comparados com os 12 anteriores, a série mensal
   desde 2003 e o ranking das áreas com as maiores taxas por 100 mil habitantes.
@@ -32,10 +64,10 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py
 ```
 
-Os arquivos gerados ficam em `dados/`:
+`montar_site.py` gera os dados do site em `site/dados/`. Os demais arquivos gerados ficam em `dados/`:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -53,7 +85,9 @@ Os arquivos gerados ficam em `dados/`:
 - **Registros, não fatos:** o ISP conta as ocorrências registradas nas delegacias. Crimes
   como roubo e furto têm subnotificação.
 - **Áreas:** quando uma delegacia atende mais de um município, esses municípios viram uma
-  área só, e a taxa usa a soma das populações.
+  área só, e a taxa usa a soma das populações. No site, a série por área começa em 2014.
+- **População no site:** estimativas anuais do IBGE; 2022 e 2023 são interpolados entre 2021
+  e 2024, porque o Censo 2022 contou menos gente que as estimativas de antes e de depois.
 - **Gasto:** só o governo do estado. O gasto das prefeituras e o da União não entram. A
   divisão em subfunções muda de critério entre os anos, por isso só o total é usado.
 - **Correlação não é causa:** gasto e crime aparecerem juntos no tempo não mostra que um

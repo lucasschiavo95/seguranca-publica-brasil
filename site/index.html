@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Segurança pública no RJ: crimes registrados e gasto do estado</title>
+  <meta name="description" content="Consulte os crimes registrados em cada município do Rio de Janeiro desde 2014, compare áreas, veja onde as taxas são mais altas e quanto o estado gasta com segurança. Dados do ISP-RJ, do Tesouro Nacional e do IBGE.">
+  <meta property="og:title" content="Segurança pública no RJ">
+  <meta property="og:description" content="Crimes registrados por município, comparações, ranking e gasto do estado com segurança. Dados abertos do ISP-RJ, Tesouro e IBGE.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23245c86'/%3E%3Cpath d='M7 23V15M13 23V9M19 23V12M25 23V6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="topo-dentro">
+      <a class="marca" href="#">Segurança pública no RJ</a>
+      <nav aria-label="Seções">
+        <a href="#visao-geral">Visão geral</a>
+        <a href="#consulta">Consulta</a>
+        <a href="#ranking">Ranking</a>
+        <a href="#gasto">Gasto</a>
+        <a href="#sobre">Sobre os dados</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="intro">
+      <h1>Crimes registrados no estado do Rio de Janeiro</h1>
+      <p class="lede" id="lede">Carregando os dados…</p>
+      <p class="nota">Os números são registros de ocorrência das delegacias, compilados pelo Instituto de Segurança Pública (ISP-RJ). Contam o que foi registrado, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>.</p>
+    </section>
+
+    <section id="visao-geral" class="secao">
+      <h2>Visão geral do estado</h2>
+      <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores.</p>
+      <div class="cartoes" id="cartoes"></div>
+
+      <div class="painel">
+        <div class="painel-topo">
+          <div>
+            <h3>Registros por mês desde 2003</h3>
+            <p class="sub">A linha fina é cada mês; a grossa é a média dos 12 meses anteriores, que tira o efeito das estações do ano.</p>
+          </div>
+          <label class="campo">Indicador
+            <select id="vg-indicador"></select>
+          </label>
+        </div>
+        <div class="grafico" id="vg-grafico"></div>
+      </div>
+    </section>
+
+    <section id="consulta" class="secao">
+      <h2>Consulte e compare</h2>
+      <p class="sub">Escolha o indicador, até cinco áreas e o período. Uma área é um município ou, quando uma delegacia atende mais de um município, o grupo deles. O endereço da página guarda a consulta, para você compartilhar.</p>
+
+      <div class="painel">
+        <div class="controles">
+          <label class="campo">Indicador
+            <select id="cs-indicador"></select>
+          </label>
+          <label class="campo">Adicionar área
+            <span class="linha">
+              <input id="cs-busca" list="cs-lista-areas" placeholder="Digite um município" autocomplete="off">
+              <datalist id="cs-lista-areas"></datalist>
+              <button type="button" id="cs-adicionar">Adicionar</button>
+            </span>
+          </label>
+          <fieldset class="campo">
+            <legend>Medida</legend>
+            <span class="linha">
+              <label><input type="radio" name="cs-medida" value="taxa" checked> Taxa por 100 mil hab.</label>
+              <label><input type="radio" name="cs-medida" value="registros"> Registros</label>
+            </span>
+          </fieldset>
+          <fieldset class="campo">
+            <legend>Agrupar</legend>
+            <span class="linha">
+              <label><input type="radio" name="cs-agrupar" value="ano" checked> Por ano</label>
+              <label><input type="radio" name="cs-agrupar" value="mes"> Por mês</label>
+            </span>
+          </fieldset>
+          <label class="campo">De
+            <select id="cs-de"></select>
+          </label>
+          <label class="campo">Até
+            <select id="cs-ate"></select>
+          </label>
+        </div>
+        <ul class="fichas" id="cs-fichas" aria-label="Áreas escolhidas"></ul>
+        <p class="aviso" id="cs-aviso" hidden></p>
+        <div class="grafico" id="cs-grafico"></div>
+        <div class="acoes">
+          <button type="button" id="cs-baixar">Baixar CSV desta consulta</button>
+          <button type="button" id="cs-copiar">Copiar link</button>
+          <span class="sub" id="cs-copiado" role="status"></span>
+        </div>
+        <details class="tabela-detalhe">
+          <summary>Ver a tabela</summary>
+          <div class="rolagem"><table id="cs-tabela"></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="ranking" class="secao">
+      <h2>Onde as taxas são mais altas</h2>
+      <p class="sub">Registros nos últimos 12 meses por 100 mil habitantes. Em cidades pequenas poucos casos mudam muito a taxa, por isso o filtro de população.</p>
+      <div class="painel">
+        <div class="controles">
+          <label class="campo">Indicador
+            <select id="rk-indicador"></select>
+          </label>
+          <label class="campo">População mínima
+            <select id="rk-pop">
+              <option value="0">Todas as áreas</option>
+              <option value="50000" selected>Mais de 50 mil</option>
+              <option value="100000">Mais de 100 mil</option>
+              <option value="500000">Mais de 500 mil</option>
+            </select>
+          </label>
+          <label class="campo">Região
+            <select id="rk-regiao">
+              <option value="">Todas</option>
+              <option>Capital</option>
+              <option>Baixada Fluminense</option>
+              <option>Grande Niterói</option>
+              <option>Interior</option>
+            </select>
+          </label>
+        </div>
+        <div class="barras" id="rk-barras"></div>
+        <div class="acoes">
+          <button type="button" id="rk-baixar">Baixar CSV do ranking</button>
+        </div>
+        <details class="tabela-detalhe">
+          <summary>Ver todas as áreas em tabela</summary>
+          <div class="rolagem"><table id="rk-tabela"></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="gasto" class="secao">
+      <h2>Quanto o estado gasta com segurança</h2>
+      <p class="sub">Despesa do governo do estado com segurança pública (Polícia Militar, Polícia Civil, Bombeiros e outros), corrigida pela inflação, e a taxa do indicador escolhido no mesmo ano.</p>
+      <p id="gs-texto"></p>
+      <div class="painel">
+        <div class="painel-topo">
+          <h3>Gasto por habitante e taxa por 100 mil habitantes</h3>
+          <label class="campo">Indicador
+            <select id="gs-indicador"></select>
+          </label>
+        </div>
+        <div class="grafico" id="gs-grafico"></div>
+        <ol class="marcos" id="gs-marcos"></ol>
+        <p class="aviso">Gasto e crime aparecerem juntos no tempo não mostra que um causou o outro: economia, política de segurança, decisões judiciais e a forma de registrar ocorrências mudam ao mesmo tempo.</p>
+      </div>
+      <div class="painel">
+        <h3>O que explica o salto de 2022</h3>
+        <p id="gs-salto"></p>
+        <div class="rolagem"><table id="gs-decomposicao"></table></div>
+      </div>
+      <details class="tabela-detalhe">
+        <summary>Ver a série anual em tabela</summary>
+        <div class="rolagem"><table id="gs-tabela"></table></div>
+      </details>
+    </section>
+
+    <section id="sobre" class="secao">
+      <h2>Sobre os dados</h2>
+      <ul class="metodo">
+        <li><b>Crimes:</b> registros de ocorrência compilados pelo <a href="https://www.ispdados.rj.gov.br/">ISP-RJ</a>, por delegacia e mês. Contam o que foi registrado, não tudo o que aconteceu: roubos e furtos têm subnotificação, e mudanças na disposição de registrar alteram a série.</li>
+        <li><b>Letalidade violenta</b> soma homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado.</li>
+        <li><b>Áreas:</b> cada ocorrência é contada na delegacia que a atendeu. Quando uma delegacia atende mais de um município desde 2014 (Itaperuna e São José de Ubá, por exemplo), os municípios viram uma área só, e a taxa usa a soma das populações. A série por área começa em 2014; a do estado, em 2003.</li>
+        <li><b>População:</b> estimativas anuais do IBGE por município. Para 2022 e 2023, quando o IBGE publicou o Censo e não fez estimativas, a população foi interpolada entre 2021 e 2024. O Censo 2022 não entra porque contou menos gente que as estimativas de antes e de depois, o que criaria um salto falso nas taxas. Entre 2017 e 2018 as estimativas sobem cerca de 2,6% no estado por uma revisão do IBGE.</li>
+        <li><b>Taxas por mês</b> dividem os registros do mês pela população do ano; <b>taxas por ano</b> somam os 12 meses. Anos incompletos não entram na visão por ano.</li>
+        <li><b>Gasto:</b> despesa liquidada na função Segurança Pública do governo do estado, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>), corrigida pelo IPCA até o último mês publicado. Só o governo do estado: o gasto das prefeituras e o da União não entram. Inclui a folha das polícias. O gasto por habitante usa a projeção de população do IBGE (revisão 2018).</li>
+        <li><b>Salto de 2022:</b> a decomposição por tipo de despesa vem da Matriz de Saldos Contábeis do SICONFI.</li>
+        <li><b>Marcos no gráfico de gasto</b> foram escritos à mão para dar contexto; não vêm de uma base de dados.</li>
+      </ul>
+      <p class="sub" id="atualizado"></p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Projeto independente com dados abertos do ISP-RJ, do Tesouro Nacional e do IBGE.</p>
+  </footer>
+
+  <div class="dica" id="dica" role="tooltip" hidden></div>
+  <script src="vendor/d3.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

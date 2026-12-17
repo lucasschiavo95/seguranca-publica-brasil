@@ -23,3 +23,6 @@ done
 
 # População estimada por município (IBGE)
 curl -sf "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/last%202" -o pop_municipios.json
+
+# Estimativas anuais da população por município (IBGE), para as taxas do site
+curl -sf "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/all" -o pop_estimativas.json
