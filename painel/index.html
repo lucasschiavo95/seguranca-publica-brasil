@@ -1,0 +1,798 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .sp { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sp-lede { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: 0; max-width: 62rem; }
+  .sp-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .sp-aviso { margin: var(--cds-gap-sm) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 62rem; }
+  .sp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--cds-gap-md); }
+  .sp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .sp-tile h3 { margin: 0; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+  .sp-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-num small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+  .sp-sub { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .sp-bom { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
+  .sp-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); }
+  .sp-head h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .sp-head p { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sp-ctl { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sp-chart { position: relative; min-height: 380px; }
+  .sp-chart svg { display: block; overflow: visible; }
+  .sp-chart .tick text, .sp-chart .sp-lbl { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sp-chart .domain { stroke: var(--cds-chart-axis); }
+  .sp-chart .tick line { stroke: var(--cds-chart-grid); }
+  .sp-chart .sp-ptitle { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .sp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+  .sp-tip strong { display: block; }
+  .sp-tip span { color: var(--cds-text-secondary); }
+  .sp-marcos { margin: var(--cds-gap-md) 0 0; padding-left: 1.4rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sp-marcos li { margin: 2px 0; }
+  .sp-tablewrap { overflow-x: auto; }
+  .sp-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sp-table th, .sp-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .sp-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: bottom; white-space: normal; }
+  .sp-table th:first-child, .sp-table td:first-child { text-align: left; }
+  .sp-texto { margin: 0 0 var(--cds-gap-sm); line-height: 1.5; max-width: 62rem; }
+  .sp-texto b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .sp-barras { display: grid; grid-template-columns: minmax(8rem, 16rem) 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); align-items: center; margin: var(--cds-gap-lg) 0; font-size: var(--cds-font-size-caption); }
+  .sp-barras .sp-bnome { color: var(--color-fg-muted); }
+  .sp-barras .sp-btrilho { display: flex; align-items: center; gap: var(--cds-gap-sm); min-width: 0; }
+  .sp-barras .sp-bbar { height: 14px; border-radius: 2px; flex: none; }
+  .sp-barras .sp-bval { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-parte { margin: var(--cds-gap-lg) 0 0; padding-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); }
+  .sp-parte h2 { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); }
+  .sp-parte p { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 62rem; }
+  .sp-ruim { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
+  .sp-rank { display: grid; grid-template-columns: minmax(7rem, 15rem) 1fr; gap: 6px var(--cds-gap-md); align-items: center; font-size: var(--cds-font-size-caption); min-height: 200px; }
+  .sp-rank .sp-bnome { color: var(--color-fg); }
+  .sp-rank .sp-bnome small { display: block; color: var(--color-fg-muted); }
+  .sp-rank .sp-btrilho { display: flex; align-items: center; gap: var(--cds-gap-sm); min-width: 0; }
+  .sp-rank .sp-bbar { height: 14px; border-radius: 2px; flex: none; }
+  .sp-rank .sp-bval { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-notas summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .sp-notas ul { padding-left: 1.2rem; line-height: 1.55; max-width: 62rem; }
+  .sp-notas li { margin: var(--cds-gap-xs) 0; }
+</style>
+
+<div class="sp" data-read lang="pt-BR">
+
+  <section id="crimes-resumo">
+    <p class="sp-lede">Nos 12 meses até <b data-draw="c-fim" data-source="ultimos12" data-field="periodo_fim" data-row="0">—</b>, o estado do Rio registrou <b data-draw="c-letal" data-source="ultimos12" data-field="letalidade_violenta_12m" data-row="0">—</b> mortes por letalidade violenta, <b data-draw="c-letal-var" data-source="ultimos12" data-field="letalidade_violenta_var_abs" data-row="0">—</b>% <b data-draw="c-letal-dir">—</b> que nos 12 meses anteriores.</p>
+    <p class="sp-aviso">Os números são registros de ocorrência compilados pelo Instituto de Segurança Pública (ISP-RJ). Contam o que chegou às delegacias, não tudo o que aconteceu.</p>
+  </section>
+
+  <section class="sp-tiles" id="crimes-numeros">
+    <div class="sp-card sp-tile" id="tile-c-letal" data-embeddable>
+      <h3>Letalidade violenta, últimos 12 meses</h3>
+      <p class="sp-num"><span data-draw="ct-letal" data-source="ultimos12" data-field="letalidade_violenta_12m" data-row="0">—</span> <small>mortes</small></p>
+      <p class="sp-sub"><span data-draw="ct-letal-var" data-source="ultimos12" data-field="letalidade_violenta_var_pct" data-row="0">—</span>% sobre os 12 meses anteriores (<span data-draw="ct-letal-ant" data-source="ultimos12" data-field="letalidade_violenta_12m_ant" data-row="0">—</span>)</p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-c-roubos" data-embeddable>
+      <h3>Roubos, últimos 12 meses</h3>
+      <p class="sp-num"><span data-draw="ct-roubos" data-source="ultimos12" data-field="total_roubos_12m" data-row="0">—</span></p>
+      <p class="sp-sub"><span data-draw="ct-roubos-var" data-source="ultimos12" data-field="total_roubos_var_pct" data-row="0">—</span>% sobre os 12 meses anteriores (<span data-draw="ct-roubos-ant" data-source="ultimos12" data-field="total_roubos_12m_ant" data-row="0">—</span>)</p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-c-furtos" data-embeddable>
+      <h3>Furtos, últimos 12 meses</h3>
+      <p class="sp-num"><span data-draw="ct-furtos" data-source="ultimos12" data-field="total_furtos_12m" data-row="0">—</span></p>
+      <p class="sp-sub"><span data-draw="ct-furtos-var" data-source="ultimos12" data-field="total_furtos_var_pct" data-row="0">—</span>% sobre os 12 meses anteriores (<span data-draw="ct-furtos-ant" data-source="ultimos12" data-field="total_furtos_12m_ant" data-row="0">—</span>)</p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-c-interv" data-embeddable>
+      <h3>Mortes por intervenção de agente do Estado, últimos 12 meses</h3>
+      <p class="sp-num"><span data-draw="ct-interv" data-source="ultimos12" data-field="hom_por_interv_policial_12m" data-row="0">—</span></p>
+      <p class="sp-sub"><span data-draw="ct-interv-var" data-source="ultimos12" data-field="hom_por_interv_policial_var_pct" data-row="0">—</span>% sobre os 12 meses anteriores (<span data-draw="ct-interv-ant" data-source="ultimos12" data-field="hom_por_interv_policial_12m_ant" data-row="0">—</span>)</p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-c-estupro" data-embeddable>
+      <h3>Estupros, últimos 12 meses</h3>
+      <p class="sp-num"><span data-draw="ct-estupro" data-source="ultimos12" data-field="estupro_12m" data-row="0">—</span></p>
+      <p class="sp-sub"><span data-draw="ct-estupro-var" data-source="ultimos12" data-field="estupro_var_pct" data-row="0">—</span>% sobre os 12 meses anteriores (<span data-draw="ct-estupro-ant" data-source="ultimos12" data-field="estupro_12m_ant" data-row="0">—</span>)</p>
+    </div>
+  </section>
+
+  <section class="sp-card" id="crimes-mes-a-mes" data-embeddable>
+    <div class="sp-head">
+      <div>
+        <h2>Registros por mês desde 2003</h2>
+        <p>A linha fina é cada mês; a grossa é a média dos 12 meses anteriores, que tira o efeito das estações. O indicador escolhido aqui vale também para o ranking abaixo.</p>
+      </div>
+      <label class="sp-ctl">Indicador
+        <select class="dash-select sp-ind-crime" aria-label="Indicador de crime">
+          <option value="letalidade_violenta" selected>Letalidade violenta</option>
+          <option value="hom_doloso">Homicídio doloso</option>
+          <option value="hom_por_interv_policial">Morte por intervenção de agente do Estado</option>
+          <option value="latrocinio">Latrocínio</option>
+          <option value="total_roubos">Roubos (total)</option>
+          <option value="roubo_rua">Roubos de rua</option>
+          <option value="roubo_veiculo">Roubo de veículo</option>
+          <option value="roubo_carga">Roubo de carga</option>
+          <option value="total_furtos">Furtos (total)</option>
+          <option value="estupro">Estupro</option>
+          <option value="pol_militares_mortos_serv">Policiais militares mortos em serviço</option>
+        </select>
+      </label>
+    </div>
+    <div class="sp-chart dash-skeleton" data-draw="chart-mensal" data-source="crimes_mensal"></div>
+  </section>
+
+  <section class="sp-card" id="crimes-ranking" data-embeddable>
+    <div class="sp-head">
+      <div>
+        <h2>Onde a taxa é mais alta: <span data-draw="rank-ind">—</span></h2>
+        <p>Registros nos últimos 12 meses por 100 mil habitantes, nas áreas com mais de <span data-draw="rank-min">—</span> habitantes. Cidades pequenas ficam de fora porque poucos casos mudam muito a taxa; a tabela abaixo tem todas.</p>
+      </div>
+    </div>
+    <div class="sp-rank" data-draw="rank" data-source="crimes_municipios" role="img" aria-label="Áreas do estado com as maiores taxas do indicador escolhido"></div>
+    <details class="sp-notas" id="crimes-tabela" style="margin-top: var(--cds-gap-lg)">
+      <summary>Todas as áreas, últimos 12 meses</summary>
+      <div class="sp-tablewrap">
+        <table class="sp-table" data-source="crimes_municipios" data-row-key="area">
+          <thead>
+            <tr>
+              <th data-field="area">Área</th>
+              <th data-field="regiao">Região</th>
+              <th data-field="populacao">População</th>
+              <th data-field="letalidade_violenta_12m">Letalidade violenta (mortes)</th>
+              <th data-field="letalidade_violenta_taxa">Letalidade violenta por 100 mil</th>
+              <th data-field="hom_por_interv_policial_taxa">Mortes por intervenção do Estado por 100 mil</th>
+              <th data-field="total_roubos_taxa">Roubos por 100 mil</th>
+              <th data-field="total_furtos_taxa">Furtos por 100 mil</th>
+            </tr>
+          </thead>
+          <tbody data-draw="tabela-areas"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="sp-parte" id="gasto">
+    <h2>Quanto o estado gasta com segurança</h2>
+    <p>Gasto anual do governo do estado com segurança pública, de 2014 a 2025, ao lado dos indicadores de crime do mesmo ano.</p>
+  </section>
+
+  <section id="resumo">
+    <p class="sp-texto">Em <b data-draw="ano-final" data-source="resumo" data-field="ano_final" data-row="0">—</b>, o governo do Rio de Janeiro gastou R$ <b data-draw="gasto-final" data-source="resumo" data-field="gasto_real_final_bi" data-row="0">—</b> bilhões com segurança pública, <b data-draw="gasto-var" data-source="resumo" data-field="gasto_real_var_pct" data-row="0">—</b>% a mais que em <b data-draw="ano-inicial" data-source="resumo" data-field="ano_inicial" data-row="0">—</b>, já descontada a inflação. A letalidade violenta caiu <b data-draw="letal-queda" data-source="resumo" data-field="letal_queda_pico_pct" data-row="0">—</b>% desde o pico, em <b data-draw="letal-pico-ano" data-source="resumo" data-field="letal_pico_ano" data-row="0">—</b>; o maior salto do gasto só veio em <b data-draw="gasto-salto-ano" data-source="resumo" data-field="gasto_maior_alta_ano" data-row="0">—</b>.</p>
+    <p class="sp-aviso">Gasto e crimes aparecem lado a lado no tempo, mas isso não mostra que um causou o outro. Muita coisa muda junto: economia, política de segurança, decisões judiciais, a forma de registrar ocorrências.</p>
+  </section>
+
+  <section class="sp-tiles" id="numeros">
+    <div class="sp-card sp-tile" id="tile-gasto" data-embeddable>
+      <h3>Gasto com segurança pública, <span data-draw="t1-ano" data-source="resumo" data-field="ano_final" data-row="0">—</span></h3>
+      <p class="sp-num">R$ <span data-draw="t1-valor" data-source="resumo" data-field="gasto_real_final_bi" data-row="0">—</span> <small>bi</small></p>
+      <p class="sp-sub"><span data-draw="t1-var" data-source="resumo" data-field="gasto_real_var_pct" data-row="0">—</span>% acima de <span data-draw="t1-ano0" data-source="resumo" data-field="ano_inicial" data-row="0">—</span>, em reais de <span data-draw="t1-base">—</span></p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-percapita" data-embeddable>
+      <h3>Gasto por habitante, <span data-draw="t2-ano" data-source="resumo" data-field="ano_final" data-row="0">—</span></h3>
+      <p class="sp-num">R$ <span data-draw="t2-valor" data-source="resumo" data-field="gasto_pc_final" data-row="0">—</span></p>
+      <p class="sp-sub">R$ <span data-draw="t2-ini" data-source="resumo" data-field="gasto_pc_inicial" data-row="0">—</span> em <span data-draw="t2-ano0" data-source="resumo" data-field="ano_inicial" data-row="0">—</span></p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-letalidade" data-embeddable>
+      <h3>Letalidade violenta por 100 mil habitantes, <span data-draw="t3-ano" data-source="resumo" data-field="ano_final" data-row="0">—</span></h3>
+      <p class="sp-num"><span data-draw="t3-valor" data-source="resumo" data-field="letal_taxa_final" data-row="0">—</span></p>
+      <p class="sp-sub"><span class="sp-bom">−<span data-draw="t3-queda" data-source="resumo" data-field="letal_queda_pico_pct" data-row="0">—</span>%</span> desde o pico de <span data-draw="t3-pico" data-source="resumo" data-field="letal_pico_taxa" data-row="0">—</span>, em <span data-draw="t3-pico-ano" data-source="resumo" data-field="letal_pico_ano" data-row="0">—</span></p>
+    </div>
+    <div class="sp-card sp-tile" id="tile-intervencao" data-embeddable>
+      <h3>Mortes por intervenção de agente do Estado por 100 mil habitantes, <span data-draw="t4-ano" data-source="resumo" data-field="ano_final" data-row="0">—</span></h3>
+      <p class="sp-num"><span data-draw="t4-valor" data-source="resumo" data-field="interv_taxa_final" data-row="0">—</span></p>
+      <p class="sp-sub"><span class="sp-bom">−<span data-draw="t4-queda" data-source="resumo" data-field="interv_queda_pico_pct" data-row="0">—</span>%</span> desde o pico de <span data-draw="t4-pico" data-source="resumo" data-field="interv_pico_taxa" data-row="0">—</span>, em <span data-draw="t4-pico-ano" data-source="resumo" data-field="interv_pico_ano" data-row="0">—</span></p>
+    </div>
+  </section>
+
+  <section class="sp-card" id="ano-a-ano" data-embeddable>
+    <div class="sp-head">
+      <div>
+        <h2>Gasto por habitante e indicador de crime, ano a ano</h2>
+        <p>Valores em reais de <span data-draw="c1-base">—</span>. Os números marcam acontecimentos listados abaixo do gráfico.</p>
+      </div>
+      <label class="sp-ctl">Indicador
+        <select class="dash-select sp-ind" aria-label="Indicador de crime">
+          <option value="letalidade_violenta" selected>Letalidade violenta</option>
+          <option value="hom_doloso">Homicídio doloso</option>
+          <option value="hom_por_interv_policial">Morte por intervenção de agente do Estado</option>
+          <option value="latrocinio">Latrocínio</option>
+          <option value="total_roubos">Roubos (total)</option>
+          <option value="roubo_rua">Roubos de rua</option>
+          <option value="roubo_veiculo">Roubo de veículo</option>
+          <option value="roubo_carga">Roubo de carga</option>
+          <option value="total_furtos">Furtos (total)</option>
+          <option value="estupro">Estupro</option>
+          <option value="pol_militares_mortos_serv">Policiais militares mortos em serviço</option>
+        </select>
+      </label>
+    </div>
+    <div class="sp-chart dash-skeleton" data-draw="chart-serie" data-source="serie marcos"></div>
+    <ol class="sp-marcos" data-draw="marcos-lista" data-source="marcos"></ol>
+  </section>
+
+  <section class="sp-card" id="dispersao" data-embeddable>
+    <div class="sp-head">
+      <div>
+        <h2>Cada ano como um ponto: gasto por habitante contra a taxa do indicador</h2>
+        <p>A linha liga os anos em ordem. Se mais gasto viesse junto com menos crime, os pontos desceriam da esquerda para a direita. O indicador é o escolhido acima.</p>
+      </div>
+    </div>
+    <div class="sp-chart dash-skeleton" data-draw="chart-disp" data-source="serie"></div>
+  </section>
+
+  <section class="sp-card" id="salto-2022" data-embeddable>
+    <div class="sp-head"><div>
+      <h2>O que explica o salto de 2022</h2>
+      <p>Despesa liquidada na função Segurança Pública, em bilhões de reais da época, sem correção pela inflação. Inclui despesas entre órgãos do próprio estado, por isso o total fica um pouco acima do da série principal.</p>
+    </div></div>
+    <p class="sp-texto">De 2021 para 2022, o gasto com segurança subiu R$ <b data-draw="s-total" data-source="salto" data-field="total_var_bi" data-row="0">—</b> bilhões. A folha dos militares (PM e Bombeiros) respondeu por <b data-draw="s-share" data-source="salto" data-field="militares_share_pct" data-row="0">—</b>% desse aumento: ela cresceu <b data-draw="s-mil-pct" data-source="salto" data-field="militares_var_pct" data-row="0">—</b>% em um ano.</p>
+    <p class="sp-texto">O motivo é a <a href="https://www3.alerj.rj.gov.br/lotus_notes/default.asp?id=3&amp;url=L2NvbnRsZWkubnNmL2M4YWEwOTAwMDI1ZmVlZjYwMzI1NjRlYzAwNjBkZmZmL2NjZmUxYTcwZGU2MzQxMTgwMzI1ODdjOTAwNzA1OGJjP09wZW5Eb2N1bWVudA==" target="_blank" rel="noopener">Lei estadual 9.537, de 29 de dezembro de 2021</a>, em vigor desde 1º de janeiro de 2022. Ela criou o Sistema de Proteção Social dos Militares e mudou a remuneração da PM e dos Bombeiros: criou a Gratificação de Risco da Atividade Militar, de 62,5% sobre o soldo somado às gratificações de habilitação profissional e de regime especial de trabalho, e fixou novos percentuais para essas duas. Em fevereiro de 2022 também começou a ser pago o reajuste geral de 13,05% dos servidores do estado (Lei 9.436/2021), segundo a imprensa.</p>
+    <p class="sp-aviso">Não foi mudança de classificação: a folha militar não diminuiu em nenhuma outra área do orçamento, e a dos servidores civis de outras áreas do estado cresceu perto da inflação de 2021. A Polícia Civil teve sua gratificação reajustada em março de 2022 (Lei 9.611/2022), justamente para igualá-la à dos militares.</p>
+    <div class="sp-barras" data-draw="barras-salto" data-source="decomposicao" role="img" aria-label="Aumento do gasto de 2021 para 2022 por tipo de despesa"></div>
+    <div class="sp-tablewrap">
+      <table class="sp-table" data-source="decomposicao" data-row-key="grupo">
+        <thead>
+          <tr>
+            <th data-field="grupo">Tipo de despesa</th>
+            <th data-field="bi_2021">2021 (R$ bi)</th>
+            <th data-field="bi_2022">2022 (R$ bi)</th>
+            <th data-field="bi_2023">2023 (R$ bi)</th>
+            <th data-field="var_2022_bi">Aumento 2021→2022 (R$ bi)</th>
+            <th data-field="var_2022_pct">Aumento 2021→2022 (%)</th>
+          </tr>
+        </thead>
+        <tbody data-draw="tabela-salto"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sp-card" id="tabela" data-embeddable>
+    <div class="sp-head"><div><h2>Série anual</h2><p>Taxas por 100 mil habitantes. Gasto em bilhões de reais.</p></div></div>
+    <div class="sp-tablewrap">
+      <table class="sp-table" data-source="serie" data-row-key="ano">
+        <thead>
+          <tr>
+            <th data-field="ano">Ano</th>
+            <th data-source="tabela_bi" data-field="gasto_nominal_bi">Gasto nominal (R$ bi)</th>
+            <th data-source="tabela_bi" data-field="gasto_real_bi">Gasto corrigido (R$ bi)</th>
+            <th data-field="gasto_real_por_habitante">Gasto por habitante (R$)</th>
+            <th data-field="letalidade_violenta_taxa">Letalidade violenta</th>
+            <th data-field="hom_por_interv_policial_taxa">Mortes por intervenção do Estado</th>
+            <th data-field="total_roubos_taxa">Roubos</th>
+            <th data-field="total_furtos_taxa">Furtos</th>
+          </tr>
+        </thead>
+        <tbody data-draw="tabela-linhas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="sp-notas" id="notas">
+    <summary>Como os números foram feitos</summary>
+    <ul>
+      <li><b>Gasto:</b> despesa liquidada na função 06, Segurança Pública, do Governo do Estado do Rio de Janeiro, declarada ao Tesouro Nacional (SICONFI, DCA Anexo I-E). Inclui a folha das polícias, que o estado lança quase toda como "Administração Geral". A divisão em subfunções muda de critério entre os anos, por isso só o total é usado.</li>
+      <li><b>Só o estado:</b> o gasto das prefeituras (guardas municipais, câmeras) e o da União não entram.</li>
+      <li><b>Inflação:</b> cada ano foi corrigido pela média do IPCA daquele ano, levada até o último mês publicado pelo IBGE.</li>
+      <li><b>Crimes:</b> registros de ocorrência compilados pelo ISP-RJ, somados de todas as delegacias. Contam o que foi registrado, não tudo o que aconteceu: roubos e furtos têm subnotificação, e mudanças na disposição de registrar alteram a série.</li>
+      <li><b>Áreas:</b> o ISP registra cada ocorrência na delegacia que a atendeu. Quando uma delegacia atende mais de um município (Queimados e Japeri, por exemplo), os municípios que dividem delegacia no período viram uma área só, e a taxa usa a soma das populações. A população é a estimativa do IBGE para o ano mais recente.</li>
+      <li><b>Últimos 12 meses:</b> os 12 meses mais recentes publicados pelo ISP, comparados com os 12 meses imediatamente anteriores.</li>
+      <li><b>Letalidade violenta</b> soma homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado.</li>
+      <li><b>População:</b> projeção do IBGE (revisão de 2018), que forma uma série contínua. Ela é um pouco maior que a contada no Censo 2022, então as taxas e o gasto por habitante dos anos recentes ficam um pouco abaixo do que seriam com a população do Censo. A população que o próprio SICONFI informa não foi usada porque salta de um ano para outro com as revisões.</li>
+      <li><b>Salto de 2022:</b> a decomposição por tipo de despesa vem da Matriz de Saldos Contábeis do SICONFI (saldo de dezembro das contas de despesa liquidada), que cruza a função com a natureza da despesa. Folha dos militares soma os elementos 12 (vencimentos), 15 (diárias) e 17 (outras despesas variáveis, como gratificações e horas extras).</li>
+      <li><b>Marcos no gráfico:</b> escritos à mão para dar contexto, não vêm de uma base de dados.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+  const f0 = loc.format(',.0f'), f1 = loc.format(',.1f'), f2 = loc.format(',.2f');
+  const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+  const NOMES = {};
+  document.querySelectorAll('select.sp-ind option').forEach((o) => { NOMES[o.value] = o.textContent; });
+  window.spEstado = { ind: 'letalidade_violenta' };
+  document.querySelectorAll('select.sp-ind').forEach((sel) => {
+    window.spEstado.ind = sel.value || window.spEstado.ind;
+    sel.addEventListener('change', () => {
+      window.spEstado.ind = sel.value;
+      dash.draw('chart-serie');
+      dash.draw('chart-disp');
+    });
+  });
+
+  dash.calc('resumo', {
+    inputs: ['serie'],
+    title: 'Resumo do período',
+    description: 'Primeiro e último ano, variação do gasto corrigido, picos da letalidade e das mortes por intervenção do Estado, e o ano de maior alta do gasto corrigido.',
+    fn: (serie) => {
+      const r = serie.map((d) => ({
+        ano: +d.ano, real: +d.gasto_real, pc: +d.gasto_real_por_habitante,
+        letal: +d.letalidade_violenta_taxa, interv: +d.hom_por_interv_policial_taxa,
+      })).sort((a, b) => a.ano - b.ano);
+      if (!r.length) return [];
+      const ini = r[0], fim = r[r.length - 1];
+      const pico = (k) => r.reduce((a, b) => (b[k] > a[k] ? b : a));
+      const pl = pico('letal'), pi = pico('interv');
+      let salto = r[1];
+      for (let i = 1; i < r.length; i++) {
+        if (r[i].real / r[i - 1].real > salto.real / r[r.indexOf(salto) - 1].real) salto = r[i];
+      }
+      const um = (v) => Math.round(v * 10) / 10;
+      return [{
+        ano_inicial: ini.ano,
+        ano_final: fim.ano,
+        gasto_real_final_bi: um(fim.real / 1e9),
+        gasto_real_var_pct: Math.round((fim.real / ini.real - 1) * 100),
+        gasto_pc_final: Math.round(fim.pc),
+        gasto_pc_inicial: Math.round(ini.pc),
+        letal_taxa_final: um(fim.letal),
+        letal_pico_ano: pl.ano,
+        letal_pico_taxa: um(pl.letal),
+        letal_queda_pico_pct: Math.round((1 - fim.letal / pl.letal) * 100),
+        interv_taxa_final: um(fim.interv),
+        interv_pico_ano: pi.ano,
+        interv_pico_taxa: um(pi.interv),
+        interv_queda_pico_pct: Math.round((1 - fim.interv / pi.interv) * 100),
+        gasto_maior_alta_ano: salto.ano,
+      }];
+    },
+  });
+
+  dash.calc('tabela_bi', {
+    inputs: ['serie'],
+    title: 'Gasto em bilhões',
+    description: 'Gasto nominal e corrigido de cada ano, em bilhões de reais com duas casas.',
+    fn: (serie) => serie.map((d) => ({
+      ano: +d.ano,
+      gasto_nominal_bi: Math.round(+d.gasto_nominal / 1e7) / 100,
+      gasto_real_bi: Math.round(+d.gasto_real / 1e7) / 100,
+    })),
+  });
+
+  dash.calc('salto', {
+    inputs: ['decomposicao'],
+    title: 'Salto de 2022',
+    description: 'Aumento total de 2021 para 2022 e a parte que coube à folha dos militares.',
+    fn: (decomposicao) => {
+      const total = decomposicao.reduce((a, r) => a + (+r.var_2022_bi), 0);
+      const mil = decomposicao.find((r) => String(r.grupo).startsWith('Folha dos militares'));
+      if (!mil || !total) return [];
+      return [{
+        total_var_bi: Math.round(total * 10) / 10,
+        militares_share_pct: Math.round((+mil.var_2022_bi / total) * 100),
+        militares_var_pct: +mil.var_2022_pct,
+      }];
+    },
+  });
+
+  // Mês-base do IPCA, lido do próprio arquivo
+  function spBase() {
+    const s = dash.data('serie');
+    const m = (s.meta || []).find((x) => x.label === 'Base do IPCA');
+    if (!m) return null;
+    const [a, mm] = String(m.value).split('-');
+    return `${MESES[+mm - 1]} de ${a}`;
+  }
+
+  function spTexto(name, campo, fmt) {
+    dash.draw(name, (el) => {
+      const s = dash.data('resumo');
+      el.classList.remove('dash-skeleton');
+      if (s.status !== 'ok' || !s.data || !s.data.length) { el.textContent = '—'; return; }
+      el.textContent = fmt(s.data[0][campo]);
+    });
+  }
+  const ano = (v) => String(v);
+  [['ano-final', 'ano_final', ano], ['ano-inicial', 'ano_inicial', ano], ['gasto-final', 'gasto_real_final_bi', f1],
+   ['gasto-var', 'gasto_real_var_pct', f0], ['letal-queda', 'letal_queda_pico_pct', f0], ['letal-pico-ano', 'letal_pico_ano', ano],
+   ['gasto-salto-ano', 'gasto_maior_alta_ano', ano],
+   ['t1-ano', 'ano_final', ano], ['t1-valor', 'gasto_real_final_bi', f1], ['t1-var', 'gasto_real_var_pct', f0], ['t1-ano0', 'ano_inicial', ano],
+   ['t2-ano', 'ano_final', ano], ['t2-valor', 'gasto_pc_final', f0], ['t2-ini', 'gasto_pc_inicial', f0], ['t2-ano0', 'ano_inicial', ano],
+   ['t3-ano', 'ano_final', ano], ['t3-valor', 'letal_taxa_final', f1], ['t3-queda', 'letal_queda_pico_pct', f0], ['t3-pico', 'letal_pico_taxa', f1], ['t3-pico-ano', 'letal_pico_ano', ano],
+   ['t4-ano', 'ano_final', ano], ['t4-valor', 'interv_taxa_final', f1], ['t4-queda', 'interv_queda_pico_pct', f0], ['t4-pico', 'interv_pico_taxa', f1], ['t4-pico-ano', 'interv_pico_ano', ano],
+  ].forEach(([n, c, f]) => spTexto(n, c, f));
+
+  function spSalto(name, campo, fmt) {
+    dash.draw(name, (el) => {
+      const s = dash.data('salto');
+      if (s.status !== 'ok' || !s.data || !s.data.length) { el.textContent = '—'; return; }
+      el.textContent = fmt(s.data[0][campo]);
+    });
+  }
+  spSalto('s-total', 'total_var_bi', f1);
+  spSalto('s-share', 'militares_share_pct', f0);
+  spSalto('s-mil-pct', 'militares_var_pct', f0);
+
+  dash.draw('barras-salto', (el) => {
+    const s = dash.data('decomposicao');
+    el.replaceChildren();
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Não foi possível carregar a decomposição.' : ''; return; }
+    const rows = [...s.data].sort((a, b) => b.var_2022_bi - a.var_2022_bi);
+    const max = d3.max(rows, (r) => +r.var_2022_bi) || 1;
+    rows.forEach((r, i) => {
+      const nome = document.createElement('div');
+      nome.className = 'sp-bnome';
+      nome.textContent = r.grupo;
+      const trilho = document.createElement('div');
+      trilho.className = 'sp-btrilho';
+      const bar = document.createElement('div');
+      bar.className = 'sp-bbar';
+      bar.style.width = `calc((100% - 5.5rem) * ${Math.max(0, +r.var_2022_bi) / max})`;
+      bar.style.background = i === 0 ? dash.colors[0] : 'var(--cds-chart-muted)';
+      const val = document.createElement('span');
+      val.className = 'sp-bval';
+      val.textContent = '+R$ ' + f2(+r.var_2022_bi) + ' bi';
+      trilho.append(bar, val);
+      el.append(nome, trilho);
+    });
+  });
+
+  dash.draw('tabela-salto', (tb) => {
+    const s = dash.data('decomposicao');
+    tb.replaceChildren();
+    if (s.status !== 'ok') return;
+    s.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.grupo, f2(+r.bi_2021), f2(+r.bi_2022), f2(+r.bi_2023), f2(+r.var_2022_bi), r.var_2022_pct == null ? '—' : f0(+r.var_2022_pct)].forEach((t) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  });
+
+  ['t1-base', 'c1-base'].forEach((n) => dash.draw(n, (el) => { el.textContent = spBase() || '—'; }));
+
+  function spLinhas() {
+    const s = dash.data('serie');
+    if (s.status !== 'ok') return null;
+    const k = window.spEstado.ind;
+    return s.data.map((r) => ({
+      ano: +r.ano, pc: +r.gasto_real_por_habitante, taxa: +r[k + '_taxa'], n: +r[k],
+    })).sort((a, b) => a.ano - b.ano);
+  }
+
+  function spVazio(el, status) {
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'sp-sub';
+    p.textContent = status === 'error' ? 'Não foi possível carregar a série.' : '—';
+    el.appendChild(p);
+  }
+
+  function spLargura(svg, textos) {
+    const t = svg.append('text').attr('class', 'sp-lbl');
+    let w = 0;
+    textos.forEach((s) => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
+    t.remove();
+    return w;
+  }
+
+  function spTip(el) {
+    const tip = document.createElement('div');
+    tip.className = 'sp-tip';
+    tip.hidden = true;
+    el.appendChild(tip);
+    return {
+      show(ev, linhas) {
+        tip.replaceChildren();
+        linhas.forEach(([t, forte], i) => {
+          const e = document.createElement(i === 0 || forte ? 'strong' : 'span');
+          e.textContent = t;
+          if (i > 0 && !forte) e.style.display = 'block';
+          tip.appendChild(e);
+        });
+        tip.hidden = false;
+        const box = el.getBoundingClientRect();
+        let x = ev.clientX - box.left + 12, y = ev.clientY - box.top + 12;
+        if (x + tip.offsetWidth > box.width) x = Math.max(0, ev.clientX - box.left - tip.offsetWidth - 12);
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  }
+
+  dash.draw('chart-serie', (el) => {
+    const s = dash.data('serie');
+    if (s.status !== 'ok') { if (s.status !== 'loading') spVazio(el, s.status); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = spLinhas();
+    const mk = dash.data('marcos');
+    const marcos = mk.status === 'ok' ? mk.data.map((m, i) => ({ ano: +m.ano, n: i + 1 })) : [];
+    const k = window.spEstado.ind;
+    const W = Math.max(280, el.clientWidth);
+    const mt = 26, h1 = 140, gap = 44, h2 = 160, mb = 26, mr = 8;
+    const H = mt + h1 + gap + h2 + mb;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img')
+      .attr('aria-label', `Gasto com segurança por habitante e taxa de ${NOMES[k]} por 100 mil habitantes, de ${rows[0].ano} a ${rows[rows.length - 1].ano}`);
+    const y1 = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.pc)]).nice().range([mt + h1, mt]);
+    const y2 = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.taxa)]).nice().range([mt + h1 + gap + h2, mt + h1 + gap]);
+    const t1 = y1.ticks(4), t2 = y2.ticks(4);
+    const ml = Math.ceil(Math.max(spLargura(svg, t1.map((v) => 'R$ ' + f0(v))), spLargura(svg, t2.map(f1)))) + 10;
+    const x = d3.scaleBand().domain(rows.map((r) => r.ano)).range([ml, W - mr]).padding(0.28);
+    const curto = x.step() < 40;
+    const rot = (a) => (curto ? '’' + String(a).slice(2) : String(a));
+
+    svg.append('text').attr('class', 'sp-ptitle').attr('x', 0).attr('y', mt - 12).text('Gasto por habitante (R$)');
+    svg.append('text').attr('class', 'sp-ptitle').attr('x', 0).attr('y', mt + h1 + gap - 12).text(`${NOMES[k]} por 100 mil hab.`);
+
+    const g1 = svg.append('g').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y1).tickValues(t1).tickSize(-(W - ml - mr)).tickFormat((v) => 'R$ ' + f0(v)));
+    const g2 = svg.append('g').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y2).tickValues(t2).tickSize(-(W - ml - mr)).tickFormat(f1));
+    [g1, g2].forEach((g) => { g.select('.domain').remove(); g.selectAll('.tick line').attr('stroke-dasharray', '2,3'); });
+    svg.append('g').attr('transform', `translate(0,${mt + h1})`).call(d3.axisBottom(x).tickFormat(rot).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(0,${mt + h1 + gap + h2})`).call(d3.axisBottom(x).tickFormat(rot).tickSizeOuter(0));
+
+    marcos.forEach((m) => {
+      if (x(m.ano) == null) return;
+      const cx = x(m.ano) + x.bandwidth() / 2;
+      svg.append('line').attr('x1', cx).attr('x2', cx).attr('y1', mt - 4).attr('y2', mt + h1 + gap + h2)
+        .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3,3');
+      svg.append('circle').attr('cx', cx).attr('cy', mt - 10).attr('r', 7)
+        .style('fill', 'var(--color-bg)').style('stroke', 'var(--cds-chart-reference)');
+      svg.append('text').attr('class', 'sp-lbl').attr('x', cx).attr('y', mt - 6).attr('text-anchor', 'middle').text(m.n);
+    });
+
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.ano)).attr('width', x.bandwidth())
+      .attr('y', (r) => y1(r.pc)).attr('height', (r) => y1(0) - y1(r.pc))
+      .style('fill', dash.colors[0]);
+
+    const linha = d3.line().x((r) => x(r.ano) + x.bandwidth() / 2).y((r) => y2(r.taxa));
+    svg.append('path').datum(rows).attr('d', linha).attr('fill', 'none')
+      .style('stroke', dash.colors[1]).attr('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.ano) + x.bandwidth() / 2).attr('cy', (r) => y2(r.taxa)).attr('r', 3)
+      .style('fill', dash.colors[1]);
+
+    const tip = spTip(el);
+    const unidade = k === 'pol_militares_mortos_serv' ? 'policiais' : 'registros';
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.ano) - (x.step() - x.bandwidth()) / 2).attr('width', x.step())
+      .attr('y', mt).attr('height', h1 + gap + h2).attr('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, [
+        [String(r.ano)],
+        [`Gasto por habitante: R$ ${f2(r.pc)}`],
+        [`${NOMES[k]}: ${f2(r.taxa)} por 100 mil`],
+        [`${f0(r.n)} ${unidade}`],
+      ]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('marcos-lista', (el) => {
+    const mk = dash.data('marcos');
+    el.replaceChildren();
+    if (mk.status !== 'ok') return;
+    mk.data.forEach((m) => {
+      const li = document.createElement('li');
+      li.textContent = `${m.ano}: ${m.marco}`;
+      el.appendChild(li);
+    });
+  });
+
+  dash.draw('chart-disp', (el) => {
+    const s = dash.data('serie');
+    if (s.status !== 'ok') { if (s.status !== 'loading') spVazio(el, s.status); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = spLinhas();
+    const k = window.spEstado.ind;
+    const W = Math.max(280, el.clientWidth);
+    const H = 360, mt = 16, mb = 44, mr = 24;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img')
+      .attr('aria-label', `Gasto por habitante contra a taxa de ${NOMES[k]}, um ponto por ano de ${rows[0].ano} a ${rows[rows.length - 1].ano}`);
+    const ext = d3.extent(rows, (r) => r.pc);
+    const pad = (ext[1] - ext[0]) * 0.08;
+    const xs = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice();
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.taxa)]).nice().range([H - mb, mt]);
+    const ty = y.ticks(5);
+    const ml = Math.ceil(spLargura(svg, ty.map(f1))) + 10;
+    xs.range([ml, W - mr]);
+    const tx = xs.ticks(W < 480 ? 4 : 6);
+
+    svg.append('g').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(f1))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('.tick line').attr('stroke-dasharray', '2,3'); });
+    svg.append('g').attr('transform', `translate(0,${H - mb})`)
+      .call(d3.axisBottom(xs).tickValues(tx).tickFormat((v) => 'R$ ' + f0(v)).tickSizeOuter(0));
+    svg.append('text').attr('class', 'sp-lbl').attr('x', W - mr).attr('y', H - 6).attr('text-anchor', 'end')
+      .text('Gasto por habitante, corrigido →');
+    svg.append('text').attr('class', 'sp-lbl').attr('x', ml + 4).attr('y', mt + 4)
+      .text(`↑ ${NOMES[k]} por 100 mil hab.`);
+
+    svg.append('path').datum(rows)
+      .attr('d', d3.line().x((r) => xs(r.pc)).y((r) => y(r.taxa)))
+      .attr('fill', 'none').style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 1.5);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => xs(r.pc)).attr('cy', (r) => y(r.taxa)).attr('r', 4.5)
+      .style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'sp-lbl')
+      .attr('x', (r) => xs(r.pc) + 7).attr('y', (r) => y(r.taxa) - 6)
+      .text((r) => (W < 480 ? '’' + String(r.ano).slice(2) : r.ano));
+
+    const tip = spTip(el);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => xs(r.pc)).attr('cy', (r) => y(r.taxa)).attr('r', 14).attr('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, [
+        [String(r.ano)],
+        [`Gasto por habitante: R$ ${f2(r.pc)}`],
+        [`${NOMES[k]}: ${f2(r.taxa)} por 100 mil`],
+      ]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('tabela-linhas', (tb) => {
+    const s = dash.data('serie'), b = dash.data('tabela_bi');
+    tb.replaceChildren();
+    if (s.status !== 'ok') return;
+    const bi = new Map((b.status === 'ok' ? b.data : []).map((r) => [String(r.ano), r]));
+    [...s.data].sort((a, c) => c.ano - a.ano).forEach((r) => {
+      const tr = document.createElement('tr');
+      const x = bi.get(String(r.ano)) || {};
+      [String(r.ano), x.gasto_nominal_bi != null ? f2(x.gasto_nominal_bi) : '—', x.gasto_real_bi != null ? f2(x.gasto_real_bi) : '—',
+       f2(+r.gasto_real_por_habitante), f2(+r.letalidade_violenta_taxa), f2(+r.hom_por_interv_policial_taxa),
+       f2(+r.total_roubos_taxa), f2(+r.total_furtos_taxa)].forEach((t) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  });
+  // ---------- Criminalidade ----------
+  const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const RANK_POP_MIN = 50000;
+  const RANK_N = 15;
+  window.spEstado.indCrime = 'letalidade_violenta';
+  document.querySelectorAll('select.sp-ind-crime').forEach((sel) => {
+    window.spEstado.indCrime = sel.value || window.spEstado.indCrime;
+    sel.addEventListener('change', () => {
+      window.spEstado.indCrime = sel.value;
+      dash.draw('chart-mensal');
+      dash.draw('rank');
+      dash.draw('rank-ind');
+    });
+  });
+
+  dash.calc('ultimos12', {
+    inputs: ['crimes_mensal'],
+    title: 'Últimos 12 meses',
+    description: 'Soma dos 12 meses mais recentes e dos 12 anteriores, e a variação entre eles, para os indicadores dos cartões.',
+    fn: (crimes_mensal) => {
+      const r = [...crimes_mensal].sort((a, b) => (a.mes < b.mes ? -1 : 1));
+      if (r.length < 24) return [];
+      const ult = r.slice(-12), ant = r.slice(-24, -12);
+      const out = { periodo_inicio: ult[0].mes, periodo_fim: ult[11].mes };
+      ['letalidade_violenta', 'total_roubos', 'total_furtos', 'hom_por_interv_policial', 'estupro'].forEach((k) => {
+        const a = d3.sum(ult, (x) => +x[k]), b = d3.sum(ant, (x) => +x[k]);
+        const v = Math.round((a / b - 1) * 1000) / 10;
+        out[k + '_12m'] = a;
+        out[k + '_12m_ant'] = b;
+        out[k + '_var_pct'] = v;
+        out[k + '_var_abs'] = Math.abs(v);
+      });
+      return [out];
+    },
+  });
+
+  function spMes(mes) {
+    const [a, m] = String(mes).split('-');
+    return `${MESES_LONGOS[+m - 1]} de ${a}`;
+  }
+
+  function spU12(name, fn) {
+    dash.draw(name, (el) => {
+      const s = dash.data('ultimos12');
+      el.classList.remove('dash-skeleton');
+      if (s.status !== 'ok' || !s.data || !s.data.length) { el.textContent = '—'; return; }
+      fn(el, s.data[0]);
+    });
+  }
+  spU12('c-fim', (el, d) => { el.textContent = spMes(d.periodo_fim); });
+  spU12('c-letal', (el, d) => { el.textContent = f0(d.letalidade_violenta_12m); });
+  spU12('c-letal-var', (el, d) => { el.textContent = f1(d.letalidade_violenta_var_abs); });
+  spU12('c-letal-dir', (el, d) => { el.textContent = d.letalidade_violenta_var_pct < 0 ? 'a menos' : 'a mais'; });
+  [['letal', 'letalidade_violenta'], ['roubos', 'total_roubos'], ['furtos', 'total_furtos'], ['interv', 'hom_por_interv_policial'], ['estupro', 'estupro']].forEach(([n, k]) => {
+    spU12('ct-' + n, (el, d) => { el.textContent = f0(d[k + '_12m']); });
+    spU12('ct-' + n + '-var', (el, d) => {
+      const v = d[k + '_var_pct'];
+      el.className = v < 0 ? 'sp-bom' : v > 0 ? 'sp-ruim' : '';
+      el.textContent = (v > 0 ? '+' : '') + f1(v);
+    });
+    spU12('ct-' + n + '-ant', (el, d) => { el.textContent = f0(d[k + '_12m_ant']); });
+  });
+
+  dash.draw('rank-ind', (el) => { el.textContent = (NOMES[window.spEstado.indCrime] || '').toLowerCase(); });
+  dash.draw('rank-min', (el) => { el.textContent = f0(RANK_POP_MIN); });
+
+  dash.draw('chart-mensal', (el) => {
+    const s = dash.data('crimes_mensal');
+    if (s.status !== 'ok') { if (s.status !== 'loading') spVazio(el, s.status); return; }
+    el.classList.remove('dash-skeleton');
+    const k = window.spEstado.indCrime;
+    const parse = d3.utcParse('%Y-%m');
+    const rows = s.data.map((r) => ({ mes: r.mes, d: parse(r.mes), v: +r[k] })).sort((a, b) => a.d - b.d);
+    rows.forEach((r, i) => { r.m12 = i >= 11 ? d3.mean(rows.slice(i - 11, i + 1), (x) => x.v) : null; });
+    const W = Math.max(280, el.clientWidth);
+    const H = 340, mt = 12, mb = 28, mr = 12;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `${NOMES[k]} por mês no estado do Rio, de ${spMes(rows[0].mes)} a ${spMes(rows[rows.length - 1].mes)}`);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v)]).nice().range([H - mb, mt]);
+    const ty = y.ticks(5);
+    const ml = Math.ceil(spLargura(svg, ty.map(f0))) + 10;
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([ml, W - mr]);
+    svg.append('g').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(f0))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('.tick line').attr('stroke-dasharray', '2,3'); });
+    svg.append('g').attr('transform', `translate(0,${H - mb})`)
+      .call(d3.axisBottom(x).ticks(W < 520 ? d3.utcYear.every(5) : d3.utcYear.every(2)).tickFormat(d3.utcFormat('%Y')).tickSizeOuter(0));
+    svg.append('path').datum(rows).attr('fill', 'none').style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 1)
+      .attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.v)));
+    svg.append('path').datum(rows.filter((r) => r.m12 != null)).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5)
+      .attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.m12)));
+    const foco = svg.append('g').attr('hidden', true);
+    foco.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-reference)');
+    foco.append('circle').attr('r', 4).style('fill', dash.colors[0]);
+    const tip = spTip(el);
+    const bis = d3.bisector((r) => r.d).center;
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mt - mb).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = rows[bis(rows, x.invert(px))];
+        foco.attr('hidden', null);
+        foco.select('line').attr('x1', x(r.d)).attr('x2', x(r.d));
+        foco.select('circle').attr('cx', x(r.d)).attr('cy', y(r.m12 ?? r.v));
+        tip.show(ev, [[spMes(r.mes)], [`${f0(r.v)} registros no mês`], r.m12 != null ? [`Média de 12 meses: ${f1(r.m12)}`] : ['']]);
+      })
+      .on('pointerleave', () => { foco.attr('hidden', true); tip.hide(); });
+  });
+
+  dash.draw('rank', (el) => {
+    const s = dash.data('crimes_municipios');
+    el.replaceChildren();
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Não foi possível carregar as áreas.' : ''; return; }
+    el.classList.remove('dash-skeleton');
+    const k = window.spEstado.indCrime;
+    const rows = s.data.filter((r) => +r.populacao >= RANK_POP_MIN)
+      .map((r) => ({ area: r.area, regiao: r.regiao, taxa: +r[k + '_taxa'], n: +r[k + '_12m'] }))
+      .sort((a, b) => b.taxa - a.taxa).slice(0, RANK_N);
+    const max = d3.max(rows, (r) => r.taxa) || 1;
+    rows.forEach((r, i) => {
+      const nome = document.createElement('div');
+      nome.className = 'sp-bnome';
+      nome.textContent = r.area;
+      const sub = document.createElement('small');
+      sub.textContent = r.regiao;
+      nome.appendChild(sub);
+      const trilho = document.createElement('div');
+      trilho.className = 'sp-btrilho';
+      const bar = document.createElement('div');
+      bar.className = 'sp-bbar';
+      bar.style.width = `calc((100% - 9rem) * ${r.taxa / max})`;
+      bar.style.background = dash.colors[0];
+      const val = document.createElement('span');
+      val.className = 'sp-bval';
+      val.textContent = `${f1(r.taxa)} (${f0(r.n)})`;
+      trilho.append(bar, val);
+      el.append(nome, trilho);
+    });
+  });
+
+  dash.draw('tabela-areas', (tb) => {
+    const s = dash.data('crimes_municipios');
+    tb.replaceChildren();
+    if (s.status !== 'ok') return;
+    [...s.data].sort((a, b) => b.letalidade_violenta_taxa - a.letalidade_violenta_taxa).forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.area, r.regiao, f0(+r.populacao), f0(+r.letalidade_violenta_12m), f2(+r.letalidade_violenta_taxa),
+       f2(+r.hom_por_interv_policial_taxa), f2(+r.total_roubos_taxa), f2(+r.total_furtos_taxa)].forEach((t) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  });
+</script>

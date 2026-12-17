@@ -1,0 +1,6 @@
+# Dados brutos: baixados de novo por scripts/baixar.sh
+dados/brutos/
+# Documentos gerados para publicar o painel
+painel/docs/
+__pycache__/
+*.pyc
