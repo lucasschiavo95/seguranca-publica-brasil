@@ -65,7 +65,7 @@ O site tem 27 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia 
 | Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
 | Latrocínio | Roubo seguido de morte | vítimas |
 | **Violência contra a pessoa** | | |
-| Tentativa de homicídio (inclui tentativa de feminicídio) | Tentativa de homicídio + tentativa de feminicídio (veja abaixo) | vítimas |
+| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio (veja abaixo) | vítimas |
 | Lesão corporal dolosa | Agressão intencional com ferimento | vítimas |
 | Estupro | Estupro | vítimas |
 | Ameaça | Ameaça | vítimas |
@@ -316,7 +316,7 @@ Por isso a seção de municípios tem estes indicadores:
 | Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte |
 | Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
 | Latrocínio | Roubo seguido de morte |
-| Tentativa de homicídio (inclui tentativa de feminicídio) | Tentativa de homicídio + tentativa de feminicídio |
+| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio |
 | Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
 | Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
 | Mandados de prisão cumpridos | Mandado de prisão cumprido |

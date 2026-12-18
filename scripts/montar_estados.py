@@ -30,7 +30,7 @@ INDICADORES = {
     "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas",
                           ["Morte por intervenção de Agente do Estado"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
-    "tentativa_homicidio": ("Tentativa de homicídio (inclui tentativa de feminicídio)", "vítimas",
+    "tentativa_homicidio": ("Tentativa de homicídio", "vítimas",
                             ["Tentativa de homicídio", "Tentativa de feminicídio"]),
     "estupro": ("Estupro (inclui estupro de vulnerável)", "vítimas", ["Estupro", "Estupro de vulnerável"]),
     "roubo_veiculo": ("Roubo de veículo", "ocorrências", ["Roubo de veículo"]),

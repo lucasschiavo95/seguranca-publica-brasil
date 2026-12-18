@@ -39,7 +39,7 @@ INDICADORES = {
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",
     # Violência contra a pessoa
-    "tentat_hom": "Tentativa de homicídio (inclui tentativa de feminicídio)",
+    "tentat_hom": "Tentativa de homicídio",
     "lesao_corp_dolosa": "Lesão corporal dolosa",
     "estupro": "Estupro",
     "ameaca": "Ameaça",

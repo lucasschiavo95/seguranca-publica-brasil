@@ -48,7 +48,7 @@ INDICADORES = {
     "mortes_violentas": ("Mortes violentas (sem as causadas por agentes do Estado)", "vítimas", MORTES),
     "homicidio": ("Homicídio doloso (inclui feminicídio)", "vítimas", ["Homicídio doloso", "Feminicídio"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
-    "tentativa_homicidio": ("Tentativa de homicídio (inclui tentativa de feminicídio)", "vítimas",
+    "tentativa_homicidio": ("Tentativa de homicídio", "vítimas",
                             ["Tentativa de homicídio", "Tentativa de feminicídio"]),
     "transito": ("Mortes no trânsito", "vítimas", ["Morte no trânsito ou em decorrência dele (exceto homicídio doloso)"]),
     "mortes_esclarecer": ("Mortes a esclarecer", "vítimas", ["Mortes a esclarecer (sem indício de crime)"]),
