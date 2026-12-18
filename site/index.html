@@ -168,7 +168,7 @@
         <div class="grafico" id="mu-grafico"></div>
         <ul class="legenda-linhas" id="mu-legenda" aria-label="Legenda do gráfico"></ul>
       </div>
-      <p class="aviso">Em municípios pequenos, poucos casos mudam muito a taxa: por isso o padrão é mostrar só os de 20 mil habitantes ou mais. A morte causada por policiais não entra nas mortes violentas por município porque o Sinesp só a publica por estado. Quando um estado deixa mais de 5% dos casos de um ano sem município, os municípios dele ficam sem o dado daquele ano.</p>
+      <p class="aviso">Em municípios pequenos, poucos casos mudam muito a taxa: por isso o padrão é mostrar só os de 20 mil habitantes ou mais. A morte causada por policiais não entra nas mortes violentas por município porque o Sinesp só a publica por estado. Quando um estado deixa mais de 5% dos casos de um ano sem município (e mais de 5 casos), os municípios dele ficam sem o dado daquele ano.</p>
     </section>
 
     <section id="gasto" class="secao">
@@ -178,6 +178,9 @@
         <h3>Gasto por habitante e mortes violentas nos estados</h3>
         <p class="sub">Cada ponto é um estado: quanto o governo estadual gastou com segurança por habitante (em reais de hoje) e a taxa de mortes violentas intencionais no mesmo ano, com dados do Sinesp.</p>
         <div class="controles">
+          <label class="campo">Estado em destaque
+            <select id="ge-uf"></select>
+          </label>
           <label class="campo">Ano
             <select id="ge-ano"></select>
           </label>

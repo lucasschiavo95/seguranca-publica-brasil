@@ -279,6 +279,8 @@ OK      todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos
         incompletos: nenhum
 OK      cada indicador de cada estado = soma dos meses dos eventos do Sinesp
         diferentes: nenhum
+OK      estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas
+        {'BA': [2018, 2019], 'MT': [2018], 'RO': [2018, 2019, 2021]}
 OK      Brasil = soma dos 27 estados
         mortes violentas intencionais em 2025: 41,223
 OK      RJ no Sinesp = ISP: Latrocínio
@@ -321,8 +323,8 @@ OK      um arquivo por estado
         27 arquivos
 OK      cada município do IBGE aparece uma vez (um criado há pouco pode não ter dado no Sinesp)
         5571 municípios; 0 repetidos; sem dado no Sinesp: ['Boa Esperança do Norte']
-OK      soma dos municípios = 95% a 100% do total do estado
-        conferido; 22 estado-ano-indicador sem dado por município
+OK      soma dos municípios = 95% a 100% do total do estado (ou até 5 casos a menos)
+        conferido; 59 estado-ano-indicador sem dado por município
 OK      população somada dos municípios = população do estado (até 0,1%)
         iguais
 OK      municípios com 100.000 habitantes ou mais

@@ -234,9 +234,9 @@ do Ministério da Justiça, que reúne os números que as secretarias de seguran
 enviam todo mês, em definições comuns. O site usa só o que a secretaria estadual informou
 (abrangência "Estadual"), sem os números da Polícia Federal e da Polícia Rodoviária Federal.
 
-Na seção, o visitante escolhe o estado em destaque (o RJ vem selecionado). A posição é a do
-estado entre os que informaram os 12 meses daquele ano, da maior taxa para a menor; estados
-com a mesma taxa (em geral zero) dividem a posição.
+Na seção, o visitante pode escolher um estado em destaque (nenhum vem selecionado). A posição
+é a do estado entre os que informaram os 12 meses daquele ano, da maior taxa para a menor;
+estados com a mesma taxa (em geral zero) dividem a posição.
 
 | Indicador | Eventos do Sinesp somados |
 |---|---|
@@ -276,6 +276,18 @@ com a mesma taxa (em geral zero) dividem a posição.
   comparação começa em 2018 e vai até o último ano completo. Quando falta um mês de outro
   evento, só aquele indicador fica em branco naquele estado e ano (acontece com a tentativa
   de homicídio de Tocantins em 2018), e também no total do Brasil.
+- **Zero no ano inteiro:** o Sinesp mostra zero quando o estado não enviou um evento. Em morte
+  por intervenção de agente do Estado, tentativa de homicídio, roubo e furto de veículo, mortes
+  a esclarecer, mortes no trânsito, pessoas desaparecidas, armas apreendidas e mandados de
+  prisão, um estado inteiro com zero no ano é tratado como dado não informado: fica em branco,
+  e o total do Brasil daquele ano também. Exemplos: a Bahia não tem mortes por intervenção em
+  2018 e 2019, Minas Gerais e Santa Catarina não usam "mortes a esclarecer", e o Ceará não tem
+  mandados de 2018 a 2020. Latrocínio, roubo de carga e fuzis ficam com o zero, porque um
+  estado pequeno pode passar um ano sem nenhum.
+- **Mortes violentas sem as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
+  (2018) e em Rondônia (2018, 2019 e 2021), as mortes violentas intencionais somam zero mortes
+  por intervenção de agentes do Estado, porque elas não foram informadas. O site mostra esses
+  anos com um aviso: a taxa do estado e a do Brasil ficam abaixo da real.
 - **O RJ no Sinesp e no ISP:** latrocínio, morte por intervenção de agente do Estado, roubo e
   furto de veículo são iguais nas duas fontes em todos os anos. O homicídio doloso do RJ no
   Sinesp fica acima do que o ISP publica, numa diferença muito próxima da soma dos encontros
@@ -316,8 +328,10 @@ Por isso a seção de municípios tem estes indicadores:
   mão (por exemplo, Açu, no Sinesp, é Assú no IBGE). Todos os municípios do Sinesp têm par
   no IBGE.
 - **Município não informado:** parte dos registros vem sem município. Quando passa de 5% do
-  total do estado num ano, os municípios daquele estado ficam sem o dado do indicador naquele
-  ano, porque as taxas sairiam baixas demais. Isso acontece, por exemplo, com Roraima de 2015
+  total do estado num ano, e são mais de 5 casos, os municípios daquele estado ficam sem o dado
+  do indicador naquele ano, porque as taxas sairiam baixas demais. Com até 5 casos sem
+  município, o dado fica (num indicador raro, como o latrocínio num estado pequeno, um caso
+  já passa de 5%). Isso acontece, por exemplo, com Roraima de 2015
   a 2018 e com os mandados de prisão do Distrito Federal.
 - **Taxa:** registros do ano ÷ população estimada do município no ano × 100 mil. Em
   municípios pequenos, poucos casos mudam muito a taxa; por isso o ranking mostra, por
@@ -450,6 +464,7 @@ inconsistências do próprio ISP.
    - Cada indicador de cada estado é igual à soma dos meses dos eventos do Sinesp, e o Brasil é
      a soma dos 27 estados.
    - Nos anos mostrados, todos os estados têm os 12 meses de homicídio, nenhum zerado.
+   - Nos indicadores em que zero quer dizer "não informado", nenhum estado fica com zero no ano.
    - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
      roubo e furto de veículo.
    - A população do RJ na comparação é a mesma do resto do site.
@@ -465,7 +480,8 @@ inconsistências do próprio ISP.
 11. **Municípios de todo o país:**
    - Há um arquivo por estado, e cada município do IBGE aparece uma vez.
    - Em cada estado, ano e indicador com dado por município, a soma dos municípios fica entre
-     95% e 100% do total do estado no Sinesp (o resto são os casos sem município).
+     95% e 100% do total do estado no Sinesp, ou no máximo 5 casos abaixo dele (o resto são os
+     casos sem município).
    - A população somada dos municípios é a do estado.
    - A lista dos municípios de 100 mil habitantes ou mais tem todos e só esses.
 10. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do

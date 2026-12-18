@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from gasto_estados import PARTES as PARTES_MSC
-from montar_base import SIGLAS, fatores_ipca
+from montar_base import SIGLAS, fatores_ipca, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -46,6 +46,11 @@ INDICADORES = {
 }
 # Indicadores cuja taxa é por 100 mil mulheres (os demais, por 100 mil habitantes)
 POR_MULHERES = {"mvi_mulheres"}
+# Indicadores em que um estado inteiro com zero no ano quer dizer que ele não informou (nenhum
+# estado passa um ano sem uma morte por intervenção policial, um mandado cumprido ou um veículo
+# roubado). Ficam nulos. Latrocínio, roubo de carga e fuzis podem mesmo ser zero num estado pequeno.
+ZERO_E_FALTA = {"morte_intervencao", "tentativa_homicidio", "roubo_veiculo", "furto_veiculo",
+                "mortes_esclarecer", "transito", "desaparecidos", "armas", "mandados"}
 
 REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
 
@@ -134,8 +139,16 @@ def main() -> None:
     gasto, mes_base = gasto_uf(anos)
     mulheres = parcela_mulheres()
     ufs = []
-    for uf in sorted(serie, key=lambda u: nomes[u]):
+    avisos: dict[str, list[int]] = {}
+    for uf in sorted(serie, key=lambda u: sem_acento(nomes[u])):
         valores = {k: [soma_ano(serie[uf], evs, a) for a in anos] for k, (_, _, evs) in INDICADORES.items()}
+        for k in ZERO_E_FALTA:
+            valores[k] = [None if v == 0 else v for v in valores[k]]
+        sem_intervencao = [a for a, v, h in zip(anos, valores["morte_intervencao"], valores["homicidio"])
+                           if v is None and h is not None]
+        # As mortes violentas desses anos somam zero mortes por intervenção: ficam abaixo do real
+        if sem_intervencao:
+            avisos[uf] = sem_intervencao
         cod = next(c for c, s in SIGLAS.items() if s == uf)
         ufs.append({"sigla": uf, "nome": nomes[uf], "regiao": REGIOES[cod[0]],
                     "populacao": [pop[uf][a] for a in anos],
@@ -151,6 +164,8 @@ def main() -> None:
         "indicadores": {k: {"nome": v[0], "unidade": v[1], "eventos": v[2],
                             "base": "mulheres" if k in POR_MULHERES else "habitantes"} for k, v in INDICADORES.items()},
         "ufs": ufs, "brasil": brasil, "mes_base_ipca": mes_base,
+        # Estados e anos sem as mortes por intervenção informadas (as mortes violentas ficam abaixo do real)
+        "sem_intervencao": avisos,
         "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",
                    "mulheres": "estimativa da população × proporção de mulheres no Censo 2022 (SIDRA 9514)",
                    "gasto": json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["fonte"],
@@ -172,6 +187,14 @@ def mensal(serie: dict, primeiro: int) -> None:
         return None if None in vs else sum(vs)
 
     ufs = {uf: {k: [valor(uf, evs, m) for m in meses] for k, (_, _, evs) in INDICADORES.items()} for uf in serie}
+    # Ano em que o estado só tem zeros num indicador de ZERO_E_FALTA: os meses ficam nulos
+    for d in ufs.values():
+        for k in ZERO_E_FALTA:
+            for a in {m[:4] for m in meses}:
+                idx = [i for i, m in enumerate(meses) if m.startswith(a) and d[k][i] is not None]
+                if idx and all(d[k][i] == 0 for i in idx):
+                    for i in idx:
+                        d[k][i] = None
     brasil = {k: [None if any(ufs[uf][k][i] is None for uf in ufs) else sum(ufs[uf][k][i] for uf in ufs)
                   for i in range(len(meses))] for k in INDICADORES}
     # Corta os meses do fim em que nenhum estado informou nada

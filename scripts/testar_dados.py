@@ -20,6 +20,7 @@ from pathlib import Path
 
 from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
+from montar_estados import ZERO_E_FALTA
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -311,9 +312,15 @@ for u in est["ufs"]:
         for i, a in enumerate(anos_uf):
             meses = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in ind["eventos"]]
             esperado = None if any(m is None or None in m for m in meses) else sum(sum(m) for m in meses)
+            if k in ZERO_E_FALTA and esperado == 0:
+                esperado = None  # zero no ano inteiro: o estado não informou
             if u["valores"][k][i] != esperado:
                 difs.append((u["sigla"], k, a))
 teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+sem_int = {u["sigla"]: [a for a, v in zip(anos_uf, u["valores"]["morte_intervencao"]) if v is None] for u in est["ufs"]}
+sem_int = {s: a for s, a in sem_int.items() if a}
+teste("estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas",
+      sem_int == est.get("sem_intervencao"), f"{sem_int or 'nenhum'}")
 br = est["brasil"]
 ok = all(br["valores"][k][i] == (None if any(u["valores"][k][i] is None for u in est["ufs"])
                                  else sum(u["valores"][k][i] for u in est["ufs"]))
@@ -428,7 +435,7 @@ teste("cada município do IBGE aparece uma vez (um criado há pouco pode não te
       len(codigos) == len(set(codigos)) and set(codigos) == pop_ibge and len(fora) <= 2,
       f"{len(set(codigos))} municípios; {len(codigos) - len(set(codigos))} repetidos; sem dado no Sinesp: {fora or 'nenhum'}")
 # A soma dos municípios fica entre 95% e 100% do total do estado no Sinesp (o resto é "município
-# não informado"); quando passa de 5%, os municípios ficam sem o dado
+# não informado"), ou a no máximo 5 casos dele; acima disso, os municípios ficam sem o dado
 ruins, nulos = [], 0
 for uf, d in arquivos_mun.items():
     for k, (_, _, evs) in IND_MUN.items():
@@ -441,9 +448,9 @@ for uf, d in arquivos_mun.items():
                 continue
             total = sum(sum(sinesp_uf[uf][ev][str(a)]) for ev in evs if ev in sinesp_uf[uf])
             soma = sum(vals)
-            if total and not 0.95 <= soma / total <= 1.0 or (not total and soma):
+            if soma > total or total - soma > max(0.05 * total, 5):
                 ruins.append(f"{uf} {k} {a}: {soma} de {total}")
-teste("soma dos municípios = 95% a 100% do total do estado", not ruins,
+teste("soma dos municípios = 95% a 100% do total do estado (ou até 5 casos a menos)", not ruins,
       f"{len(ruins)} diferenças: {ruins[:5]}" if ruins else f"conferido; {nulos} estado-ano-indicador sem dado por município")
 # População: a soma dos municípios é a do estado (mesma tabela do IBGE)
 pop_e = {u["sigla"]: u for u in est["ufs"]}

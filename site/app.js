@@ -192,13 +192,19 @@
       : 14;
     const y = d3.scaleLinear().domain([0, d3.max(todos, (p) => p.y) || 1]).nice().range([H - mb, mt]);
     const ty = y.ticks(5);
-    const ml = Math.ceil(larguraTextos(svg, ty.map(opc.fmtY))) + 12;
+    // Se o formato pedido repete rótulos (taxas pequenas com f0: 0, 1, 1, 2), usa as casas decimais do passo
+    let fmtY = opc.fmtY;
+    if (new Set(ty.map(fmtY)).size < ty.length) {
+      const casas = d3.precisionFixed(ty[1] - ty[0]);
+      fmtY = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    }
+    const ml = Math.ceil(larguraTextos(svg, ty.map(fmtY))) + 12;
     const tempo = opc.tipoX === 'tempo';
     const x = (tempo ? d3.scaleUtc() : d3.scaleLinear())
       .domain(d3.extent(todos, (p) => p.x)).range([ml, W - mr]);
 
     svg.append('g').attr('transform', `translate(${ml},0)`)
-      .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(opc.fmtY))
+      .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(fmtY))
       .call(gradeY);
     let eixoX;
     if (tempo) {
@@ -776,9 +782,9 @@
     const taxa = (u, k, i) => (u.valores[k][i] == null ? null : u.valores[k][i] / base(u, k, i) * 1e5);
     const uf = (s) => E.ufs.find((u) => u.sigla === s);
 
-    // Estado em destaque (começa no RJ) e linhas de comparação do gráfico de evolução
-    let foco = 'RJ';
-    let escolhidos = ['SP', 'MG'];
+    // Estado em destaque (começa sem nenhum: '') e linhas de comparação do gráfico de evolução
+    let foco = '';
+    let escolhidos = ['SP', 'MG', 'RJ'];
     // Link compartilhável: #estados?uf=SP&ind=mvi&ano=2025&com=RJ|MG
     let veioDoLink = false;
     if (location.hash.startsWith('#estados?')) {
@@ -791,7 +797,7 @@
       veioDoLink = true;
     }
     const selUf = $('#es-uf');
-    selUf.replaceChildren(...E.ufs.map((u) => new Option(u.nome, u.sigla, u.sigla === foco, u.sigla === foco)));
+    selUf.replaceChildren(new Option('Nenhum', '', !foco, !foco), ...E.ufs.map((u) => new Option(u.nome, u.sigla, u.sigla === foco, u.sigla === foco)));
     const endereco = () => {
       const q = new URLSearchParams({ uf: foco, ind: sel.value, ano: selAno.value, com: escolhidos.join('|') });
       return `${location.origin}${location.pathname}#estados?${q.toString()}`;
@@ -834,14 +840,14 @@
         const nome = el('div', { class: `nome ${classe}`, title: l.u.nome },
           el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), document.createTextNode(l.u.nome));
         const trilho = el('div', { class: `trilho ${classe}` });
-        if (l.t == null) trilho.append(el('span', { class: 'valor', text: 'sem dado completo' }));
+        if (l.t == null) trilho.append(el('span', { class: 'valor', text: 'não informado' }));
         else {
           const barra = el('div', { class: 'barra' });
           barra.style.width = `calc((100% - 5.5rem) * ${l.t / max})`;
           trilho.append(barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
           if (posBr) { const ref = el('span', { class: 'ref-linha' }); ref.style.left = posBr; trilho.append(ref); }
         }
-        const dica = (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'Sem os 12 meses informados' }] : [
+        const dica = (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'O estado não informou ao Sinesp os 12 meses' }] : [
           { texto: `${fmt(l.t)} por 100 mil ${porQuem(k)}` },
           { texto: `${f0(l.n)} ${IUF[k].unidade} em ${anos[i]}` },
           { texto: `${f0(base(l.u, k, i))} ${porQuem(k)}` },
@@ -856,7 +862,19 @@
       // Leitura (sem artigo antes do nome: "o Rio", "a Bahia", "São Paulo")
       const d = com.find((l) => l.u.sigla === foco);
       const leitura = $('#es-leitura');
-      if (!d) leitura.textContent = `${uf(foco).nome} não tem os 12 meses de ${IUF[k].nome.toLowerCase()} informados em ${anos[i]}.`;
+      if (!foco) {
+        // Sem estado em destaque: o Brasil, o maior e o menor
+        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}, Brasil: `));
+        if (br.t != null) leitura.append(el('b', { text: `${fmt(br.t)} por 100 mil ${porQuem(k)}` }), document.createTextNode(` (${f0(br.n)} ${IUF[k].unidade}). `));
+        else leitura.append(document.createTextNode('sem o total do país, porque nem todos os estados informaram esse dado. '));
+        if (com.length) {
+          const ult = com[com.length - 1];
+          leitura.append(document.createTextNode('Maior taxa: '), el('b', { text: `${com[0].u.nome} (${fmt(com[0].t)})` }),
+            document.createTextNode(`; menor: ${ult.u.nome} (${fmt(ult.t)}).`));
+        }
+        const b0 = taxa(E.brasil, k, 0);
+        if (i > 0 && b0 != null && br.t != null) leitura.append(document.createTextNode(` Em ${anos[0]}, a taxa do Brasil era ${fmt(b0)}.`));
+      } else if (!d) leitura.textContent = `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${IUF[k].nome.toLowerCase()} em ${anos[i]}.`;
       else {
         leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}, ${d.u.nome}: `), el('b', { text: `${fmt(d.t)} por 100 mil ${porQuem(k)}` }),
           document.createTextNode(` (${f0(d.n)} ${IUF[k].unidade}), a `), el('b', { text: `${maiorF(d.pos)} taxa` }),
@@ -869,6 +887,12 @@
           const pos0 = E.ufs.map((u) => taxa(u, k, 0)).filter((v) => v != null && v > r0).length + 1;
           leitura.append(document.createTextNode(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${maiorF(pos0)}.`));
         }
+      }
+
+      // Estados que não informaram as mortes por intervenção no ano: o total deles fica abaixo do real
+      const semInt = Object.entries(E.sem_intervencao || {}).filter(([, as]) => as.includes(anos[i])).map(([s]) => uf(s).nome);
+      if ((k === 'mvi' || k === 'mvi_mulheres') && semInt.length) {
+        leitura.append(document.createTextNode(` ${listaE(semInt)} não ${semInt.length > 1 ? 'informaram' : 'informou'} ao Sinesp as mortes por intervenção de agentes do Estado em ${anos[i]}: ${semInt.length > 1 ? 'as taxas deles ficam' : 'a taxa fica'} abaixo da real, e a do Brasil também.`));
       }
 
       // Tabela
@@ -891,18 +915,20 @@
     const opcoesAdd = () => {
       selAdd.replaceChildren(...E.ufs.filter((u) => u.sigla !== foco && !escolhidos.includes(u.sigla))
         .map((u) => new Option(u.nome, u.sigla)));
-      $('#es-rotulo-add').textContent = `Comparar ${uf(foco).nome} e o Brasil com`;
+      $('#es-rotulo-add').textContent = foco ? `Comparar ${uf(foco).nome} e o Brasil com` : 'Comparar o Brasil com';
     };
     const noEv = $('#es-grafico');
     function desenharEvolucao() {
       $('#es-titulo-ev').textContent = `Evolução da taxa por 100 mil ${porQuem(sel.value)}`;
       const k = sel.value;
-      const linhas = [uf(foco), E.brasil, ...escolhidos.map(uf)];
-      $('#es-fichas').replaceChildren(...linhas.map((u, j) => {
+      // Cores pelo papel: o destaque na 1ª, o Brasil na 2ª e os comparados nas seguintes
+      const linhas = [...(foco ? [uf(foco)] : []), E.brasil, ...escolhidos.map(uf)];
+      const corDe = (u) => cor(u === E.brasil ? 1 : u.sigla === foco ? 0 : 2 + escolhidos.indexOf(u.sigla));
+      $('#es-fichas').replaceChildren(...linhas.map((u) => {
         const c = el('span', { class: 'cor' });
-        c.style.background = cor(j);
+        c.style.background = corDe(u);
         const li = el('li', null, c, el('span', { text: u.nome }));
-        if (j > 1) {
+        if (escolhidos.includes(u.sigla)) {
           const b = el('button', { type: 'button', 'aria-label': `Tirar ${u.nome}`, title: 'Tirar' }, '×');
           b.addEventListener('click', () => { escolhidos.splice(escolhidos.indexOf(u.sigla), 1); mexeu = true; opcoesAdd(); desenharEvolucao(); guardar(); });
           li.append(b);
@@ -910,8 +936,8 @@
         return li;
       }));
       const fmt = d3.max(linhas, (u) => d3.max(anos.map((_, i) => taxa(u, k, i)))) < 10 ? f2 : f1;
-      graficoLinhas(noEv, linhas.map((u, j) => ({
-        nome: u.nome, cor: cor(j), marcadores: true, rotuloFinal: u.nome,
+      graficoLinhas(noEv, linhas.map((u) => ({
+        nome: u.nome, cor: corDe(u), marcadores: true, rotuloFinal: u.nome,
         pontos: anos.map((a, i) => ({ x: a, y: taxa(u, k, i), rotulo: String(a) })),
       })), {
         tipoX: 'ano', altura: 320, fmtY: fmt, fmtDica: (p) => `${fmt(p.y)} por 100 mil`,
@@ -929,15 +955,15 @@
     });
     opcoesAdd();
 
-    // Trocar o destaque: o anterior vira uma das linhas de comparação (o RJ não some do gráfico)
+    // Trocar o destaque: o anterior vira uma das linhas de comparação (não some do gráfico)
     selUf.addEventListener('change', () => {
       const antes = foco;
       foco = selUf.value;
-      escolhidos = [antes, ...escolhidos.filter((s) => s !== foco && s !== antes)].slice(0, 3);
+      escolhidos = [antes, ...escolhidos.filter((s) => s !== foco && s !== antes)].filter(Boolean).slice(0, 3);
       mexeu = true;
       opcoesAdd();
       desenharRanking();
-      anunciar(`${uf(foco).nome} em destaque`);
+      anunciar(foco ? `${uf(foco).nome} em destaque` : 'Nenhum estado em destaque');
     });
     sel.addEventListener('change', () => { mexeu = true; desenharRanking(); });
     selAno.addEventListener('change', () => { mexeu = true; desenharRanking(); });
@@ -1147,6 +1173,10 @@
     const selAno = $('#ge-ano');
     selAno.replaceChildren(...[...comGasto].reverse().map((a, i) => new Option(String(a), String(a), i === 0, i === 0)));
     const selMed = $('#ge-medida');
+    // Estado em destaque no gráfico (começa sem nenhum)
+    const selUf = $('#ge-uf');
+    selUf.replaceChildren(new Option('Nenhum', '', true, true), ...E.ufs.map((u) => new Option(u.nome, u.sigla)));
+    let foco = '';
     const no = $('#ge-grafico');
 
     const desenhar = () => {
@@ -1159,17 +1189,23 @@
       const posT = (p) => pts.filter((q) => q.t > p.t).length + 1;
 
       // Leitura
-      const rj = pts.find((p) => p.u.sigla === 'RJ');
+      const d = pts.find((p) => p.u.sigla === foco);
       const oQue = med === 'sem' ? 'sem contar aposentadorias e pensões' : 'contando tudo o que entra na função segurança pública';
       const leitura = $('#ge-leitura');
       const maisG = pts.reduce((a, b) => (b.g > a.g ? b : a)), menosG = pts.reduce((a, b) => (b.g < a.g ? b : a));
-      if (!rj) leitura.textContent = `Não há o gasto do RJ separado das aposentadorias em ${anos[i]}.`;
-      else {
+      const extremos = `Maior gasto: ${maisG.u.nome} (R$ ${f0(maisG.g)}); menor: ${menosG.u.nome} (R$ ${f0(menosG.g)}).`;
+      if (!foco) {
+        leitura.replaceChildren(document.createTextNode(`Gasto com segurança por habitante em ${anos[i]}, ${oQue}, nos ${pts.length} estados do gráfico. `),
+          el('b', { text: extremos }), document.createTextNode(' Escolha um estado para ver a posição dele.'));
+      } else if (foco === FORA) {
+        leitura.textContent = 'O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, e esse gasto não aparece nas contas do DF.';
+      } else if (!d) {
+        leitura.textContent = `${nomeUf(E, foco)}: sem o gasto ${med === 'sem' ? 'separado das aposentadorias ' : ''}em ${anos[i]}. ${extremos}`;
+      } else {
         leitura.replaceChildren(
-          document.createTextNode(`Em ${anos[i]}, o governo do RJ gastou `), el('b', { text: `R$ ${f0(rj.g)} por habitante` }),
-          document.createTextNode(` com segurança, ${oQue}: o ${maiorM(posG(rj))} gasto entre os ${pts.length} estados do gráfico. A taxa de mortes violentas foi `),
-          el('b', { text: `${f1(rj.t)} por 100 mil` }), document.createTextNode(`, a ${maiorF(posT(rj))} entre eles. `),
-          document.createTextNode(`Maior gasto: ${maisG.u.nome} (R$ ${f0(maisG.g)}); menor: ${menosG.u.nome} (R$ ${f0(menosG.g)}).`));
+          document.createTextNode(`Em ${anos[i]}, ${d.u.nome}: `), el('b', { text: `R$ ${f0(d.g)} por habitante` }),
+          document.createTextNode(` com segurança, ${oQue}, o ${maiorM(posG(d))} gasto entre os ${pts.length} estados do gráfico. Taxa de mortes violentas: `),
+          el('b', { text: `${f1(d.t)} por 100 mil` }), document.createTextNode(`, a ${maiorF(posT(d))} entre eles. ${extremos}`));
       }
       $('#ge-fora').textContent = `Fora do gráfico: Distrito Federal (pago em grande parte pela União)` +
         (semDado.length ? `; ${listaE(semDado)} (${med === 'sem' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'}).` : '.');
@@ -1193,14 +1229,15 @@
         .text(`Gasto por habitante (R$ de ${base})`);
       svg.append('text').attr('class', 'titulo-eixo').attr('x', ml + 4).attr('y', mt + 4).attr('dy', '0.7em')
         .text('Mortes violentas por 100 mil hab.');
-      const ordem = [...pts].sort((a, b) => (a.u.sigla === 'RJ') - (b.u.sigla === 'RJ'));
+      const eh = (p) => p.u.sigla === foco;
+      const ordem = [...pts].sort((a, b) => eh(a) - eh(b));
       const g = svg.append('g').selectAll('g').data(ordem).join('g')
         .attr('transform', (p) => `translate(${x(p.g)},${y(p.t)})`);
-      g.append('circle').attr('r', (p) => (p.u.sigla === 'RJ' ? 7 : 5))
-        .style('fill', (p) => (p.u.sigla === 'RJ' ? 'var(--destaque)' : 'var(--apagado)'))
-        .style('opacity', (p) => (p.u.sigla === 'RJ' ? 1 : 0.7));
+      g.append('circle').attr('r', (p) => (eh(p) ? 7 : 5))
+        .style('fill', (p) => (eh(p) ? 'var(--destaque)' : 'var(--apagado)'))
+        .style('opacity', (p) => (eh(p) ? 1 : 0.7));
       // Rótulos: à direita do ponto, ou à esquerda se bater em outro; se não couber, só na dica.
-      // O RJ é posto primeiro e sempre aparece.
+      // O estado em destaque é posto primeiro e sempre aparece.
       const caixas = [], larg = 22, alt = 12;
       const bate = (bx, by) => caixas.some((c) => bx < c.x + c.w && bx + larg > c.x && by < c.y + alt && by + alt > c.y)
         || pts.some((q) => { const qx = x(q.g), qy = y(q.t); return qx > bx - 4 && qx < bx + larg + 4 && qy > by - 4 && qy < by + alt + 4; });
@@ -1209,7 +1246,7 @@
         const px = x(p.g), py = y(p.t) - alt / 2;
         for (const [dx, ancora] of [[8, 'start'], [-8, 'end']]) {
           const bx = ancora === 'start' ? px + dx : px + dx - larg;
-          if (p.u.sigla === 'RJ' || (!bate(bx, py) && bx > ml && bx + larg < W - mr + 4)) {
+          if (eh(p) || (!bate(bx, py) && bx > ml && bx + larg < W - mr + 4)) {
             caixas.push({ x: bx, y: py, w: larg });
             lado.set(p, [dx, ancora]);
             break;
@@ -1218,8 +1255,8 @@
       }
       g.filter((p) => lado.has(p)).append('text').attr('class', 'rotulo').attr('dy', '0.35em')
         .attr('x', (p) => lado.get(p)[0]).attr('text-anchor', (p) => lado.get(p)[1])
-        .style('font-weight', (p) => (p.u.sigla === 'RJ' ? 700 : null))
-        .style('fill', (p) => (p.u.sigla === 'RJ' ? 'var(--destaque)' : null))
+        .style('font-weight', (p) => (eh(p) ? 700 : null))
+        .style('fill', (p) => (eh(p) ? 'var(--destaque)' : null))
         .text((p) => p.u.sigla);
       g.append('circle').attr('r', 14).attr('fill', 'transparent')
         .on('pointermove', (ev, p) => {
@@ -1242,7 +1279,7 @@
         el('thead', null, el('tr', null, ...['Estado', 'Gasto total (R$ bi)', 'Aposentadorias e pensões (R$ bi)', `Por habitante (${med === 'sem' ? 'sem aposentadorias' : 'total'})`, 'Mortes violentas por 100 mil'].map((s) => el('th', { text: s })))),
         el('tbody', null, ...linhas.map((l) => {
           const gt = l.u.gasto, tot = gt.total[i], ina = gt.inativos[i];
-          return el('tr', { class: l.u.sigla === 'RJ' ? 'destaque' : '' },
+          return el('tr', { class: l.u.sigla === foco ? 'destaque' : '' },
             el('td', { text: l.u.sigla === FORA ? `${l.u.nome} (fora do gráfico)` : l.u.nome }),
             el('td', { text: tot == null ? '—' : f2(tot / 1e9) }),
             el('td', { text: tot == null ? '—' : ina == null ? 'não separável' : ina === 0 ? 'nenhuma' : `${f2(ina / 1e9)} (${f0(ina / tot * 100)}%)` }),
@@ -1252,6 +1289,7 @@
     };
     selAno.addEventListener('change', desenhar);
     selMed.addEventListener('change', desenhar);
+    selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); });
     aoRedimensionar(no, desenhar);
     desenhar();
 
@@ -1585,7 +1623,7 @@
       const k = estado.ind, IM = D.indicadores, anos = D.anos;
       const i = anos.indexOf(estado.ano);
       const fmt = (v) => (v < 10 ? f2(v) : f1(v));
-      const lugar = estado.uf === 'BR' ? 'do Brasil' : `de ${nomeUf(E, estado.uf)}`;
+      const lugar = estado.uf === 'BR' ? 'do Brasil' : `do estado (${nomeUf(E, estado.uf)})`;
       // No Brasil todo, só os municípios grandes vêm no arquivo
       const minimo = Math.max(estado.min, D.minimo || 0);
       const lista = D.municipios.map((m) => ({ m, n: m.valores[k][i], t: taxa(m, k, i), pop: m.populacao[i] }))
@@ -1599,22 +1637,25 @@
 
       // Leitura
       const leitura = $('#mu-leitura');
-      if (!com.length) leitura.textContent = `${nomeUf(E, estado.uf)} não tem ${IM[k].nome.toLowerCase()} por município em ${estado.ano}: o estado não informou os 12 meses ou deixou muitos casos sem município.`;
+      if (com.length && !com[0].t) leitura.textContent = `${IM[k].nome} em ${estado.ano}, ${nomeUf(E, estado.uf)}: nenhum dos ${f0(com.length)} municípios${filtro} registrou caso.`;
+      else if (!com.length) leitura.textContent = `${nomeUf(E, estado.uf)} não tem ${IM[k].nome.toLowerCase()} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
       else {
         const zero = com.filter((l) => l.n === 0).length;
-        leitura.replaceChildren(document.createTextNode(`${IM[k].nome} em ${estado.ano}, entre os ${f0(com.length)} municípios ${lugar}${filtro}: a maior taxa foi a de `),
+        leitura.replaceChildren(document.createTextNode(`${IM[k].nome} em ${estado.ano}, ${nomeUf(E, estado.uf)}: entre os ${f0(com.length)} municípios${filtro}, a maior taxa foi a de `),
           el('b', { text: `${com[0].m.nome}${estado.uf === 'BR' ? ` (${com[0].m.uf})` : ''}` }), document.createTextNode(', com '),
           el('b', { text: `${fmt(com[0].t)} por 100 mil habitantes` }), document.createTextNode(` (${f0(com[0].n)} ${IM[k].unidade}).`),
           document.createTextNode(ref == null ? '' : ` A taxa ${estado.uf === 'BR' ? 'do Brasil' : 'do estado'} foi ${fmt(ref)}.`),
           document.createTextNode(zero ? ` ${f0(zero)} ${zero > 1 ? 'municípios não registraram nenhum caso' : 'município não registrou nenhum caso'}.` : ''));
       }
 
-      // Barras: as 20 maiores taxas
+      // Barras: as 20 maiores taxas (sem os municípios com zero, que a leitura já conta)
       const N = 20;
-      $('#mu-titulo-barras').textContent = `As ${Math.min(N, com.length)} maiores taxas por 100 mil habitantes`;
+      const top = com.filter((l) => l.t > 0).slice(0, N);
+      const titulo = $('#mu-titulo-barras');
+      titulo.textContent = top.length > 1 ? `As ${top.length} maiores taxas por 100 mil habitantes` : '';
+      titulo.hidden = top.length <= 1;
       const box = $('#mu-barras');
       box.replaceChildren();
-      const top = com.slice(0, N);
       const max = d3.max([...top.map((l) => l.t), ref || 0]) || 1;
       const posRef = ref == null ? null : `calc((100% - 5.5rem) * ${ref / max})`;
       if (posRef && top.length) {
@@ -1624,8 +1665,9 @@
         box.append(el('div', { class: 'nome' }), el('div', { class: 'trilho ref-topo' }, rotulo));
       }
       for (const l of top) {
-        const nome = el('div', { class: 'nome', title: l.m.nome }, el('span', { class: 'pos', text: `${l.pos}º` }),
-          document.createTextNode(estado.uf === 'BR' ? `${l.m.nome} (${l.m.uf})` : l.m.nome));
+        const nome = el('div', { class: 'nome', title: estado.uf === 'BR' ? `${l.m.nome} (${l.m.uf})` : l.m.nome },
+          el('span', { class: 'pos', text: `${l.pos}º` }), el('span', { class: 'nome-texto', text: l.m.nome }),
+          ...(estado.uf === 'BR' ? [el('span', { class: 'nome-uf', text: `(${l.m.uf})` })] : []));
         const barra = el('div', { class: 'barra' });
         barra.style.width = `calc((100% - 5.5rem) * ${l.t / max})`;
         const trilho = el('div', { class: 'trilho' }, barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
@@ -1642,7 +1684,7 @@
       for (const c of box.children) c.setAttribute('role', 'listitem');
 
       const aviso = $('#mu-aviso');
-      const pequenos = com.slice(0, N).filter((l) => l.pop < 20000).length;
+      const pequenos = top.filter((l) => l.pop < 20000).length;
       aviso.textContent = pequenos ? `${pequenos} dos municípios acima ${pequenos > 1 ? 'têm' : 'tem'} menos de 20 mil habitantes: poucos casos mudam muito a taxa.` : '';
       aviso.hidden = !pequenos;
 
@@ -1677,12 +1719,12 @@
       }
       $('#mu-busca').value = `${m.nome}${estado.uf === 'BR' ? ` (${m.uf})` : ''}`;
       const ufM = m.uf || estado.uf;
-      const series = [{ nome: m.nome, cor: 'var(--destaque)', espessura: 2.5, marcadores: true,
+      const series = [{ nome: `${m.nome} (${ufM})`, cor: 'var(--destaque)', espessura: 2.5, marcadores: true,
         pontos: anos.map((a, j) => ({ x: a, y: taxa(m, k, j), rotulo: String(a) })) }];
       const desenharFicha = (dUf) => {
-        if (dUf) series.push({ nome: nomeUf(E, ufM), cor: 'var(--serie-2)', espessura: 2,
+        if (dUf) series.push({ nome: ufM === 'DF' ? 'Distrito Federal (todo)' : `${nomeUf(E, ufM)} (estado)`, cor: 'var(--serie-3)', espessura: 2,
           pontos: anos.map((a, j) => ({ x: a, y: dUf.estado.valores[k][j] == null ? null : dUf.estado.valores[k][j] / dUf.estado.populacao[j] * 1e5, rotulo: String(a) })) });
-        series.push({ nome: 'Brasil', cor: 'var(--serie-3)', espessura: 2, pontos: anos.map((a) => ({ x: a, y: brasilTaxa(k, a), rotulo: String(a) })) });
+        series.push({ nome: 'Brasil', cor: 'var(--serie-2)', espessura: 2, pontos: anos.map((a) => ({ x: a, y: brasilTaxa(k, a), rotulo: String(a) })) });
         const fmt = (v) => (v < 10 ? f2(v) : f1(v));
         graficoLinhas(noG, series, { tipoX: 'ano', altura: 300, fmtY: f0, fmtDica: (p) => fmt(p.y),
           descricao: `${IM[k].nome} por 100 mil habitantes em ${m.nome}, ${nomeUf(E, ufM)} e no Brasil, de ${anos[0]} a ${anos[anos.length - 1]}` });

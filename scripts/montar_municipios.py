@@ -16,9 +16,12 @@ Saídas, em site/dados/municipios/:
 Regras:
 - Os anos são os da comparação entre estados (os 27 informaram todos os meses de homicídio).
 - Um ano só entra se o estado informou os 12 meses dos eventos do indicador.
-- Se mais de 5% do total do estado num ano está como "município não informado", os municípios
-  daquele estado ficam sem o dado do indicador naquele ano: a parte sem município é grande
-  demais para as taxas serem confiáveis. Fica nulo, não zero.
+- Se mais de 5% do total do estado num ano está como "município não informado" (e são mais de
+  5 casos), os municípios daquele estado ficam sem o dado do indicador naquele ano: a parte sem
+  município é grande demais para as taxas serem confiáveis. Fica nulo, não zero. Com até 5
+  casos sem município, o dado fica: nenhum município pode estar subestimado em mais do que isso.
+- Em tentativas de homicídio, trânsito, mortes a esclarecer e mandados, um estado com zero no ano
+  inteiro não informou: os municípios ficam sem o dado.
 
     cd scripts && python3 montar_municipios.py
 """
@@ -34,7 +37,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "dados" / "municipios"
 NAO_INFORMADO = "NÃO INFORMADO"
 LIMITE_NAO_INFORMADO = 0.05
+TOLERANCIA_NAO_INFORMADO = 5  # casos sem município aceitos mesmo acima de 5% (indicadores raros)
 MINIMO_GRANDES = 100_000
+# Estado inteiro com zero no ano: não informou (como em montar_estados.ZERO_E_FALTA)
+ZERO_E_FALTA = {"tentativa_homicidio", "transito", "mortes_esclarecer", "mandados"}
 
 MORTES = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte"]
 # Indicador: (nome, unidade, eventos do Sinesp somados)
@@ -117,8 +123,10 @@ def main() -> None:
         # Anos sem os 12 meses, ou com muito "não informado", ficam nulos em todos os municípios
         for k in INDICADORES:
             for j, a in enumerate(anos):
-                parte = nao_inf[k][j] / total_uf[k][j] if nao_inf and total_uf[k][j] else 0
-                if not completo(uf, k, a) or parte > LIMITE_NAO_INFORMADO:
+                sem_mun = nao_inf[k][j] if nao_inf else 0
+                parte = sem_mun / total_uf[k][j] if total_uf[k][j] else 0
+                if (not completo(uf, k, a) or (parte > LIMITE_NAO_INFORMADO and sem_mun > TOLERANCIA_NAO_INFORMADO)
+                        or (k in ZERO_E_FALTA and total_uf[k][j] == 0)):
                     nulos += 1
                     for m in lista:
                         m["valores"][k][j] = None
@@ -140,7 +148,7 @@ def main() -> None:
         grandes += [{"uf": uf, **m} for m in lista if m["populacao"][-1] >= MINIMO_GRANDES]
 
     assert not sem_par, f"municípios do Sinesp sem par no IBGE: {sem_par}"
-    grandes.sort(key=lambda m: (m["uf"], sem_acento(m["nome"])))
+    grandes.sort(key=lambda m: (sem_acento(m["nome"]), m["uf"]))
     (SAIDA / "grandes.json").write_text(json.dumps(
         {"anos": anos, "minimo": MINIMO_GRANDES, "indicadores": {k: {"nome": n, "unidade": u, "eventos": e}
                                                                 for k, (n, u, e) in INDICADORES.items()},

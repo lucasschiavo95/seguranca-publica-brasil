@@ -137,12 +137,26 @@ async function textoSemFalhas(p, nome) {
         // Todos os indicadores dos estados desenham sem erro
         for (const k of await p.$$eval('#es-indicador option', (os) => os.map((o) => o.value))) {
           await p.selectOption('#es-indicador', k);
-          ok(await p.locator('#es-barras .ref-linha').count() > 0, `Brasil: indicador dos estados "${k}"`);
+          ok(await p.locator('#es-barras .barra').count() > 20, `Brasil: indicador dos estados "${k}"`);
         }
         await textoSemFalhas(p, 'Brasil, depois de trocar os indicadores dos estados');
-        // Gasto dos estados: as duas medidas
+        // Sem estado em destaque, a leitura fala do Brasil
+        await p.selectOption('#es-uf', '');
+        ok((await p.textContent('#es-leitura')).includes('Brasil:'), 'Brasil: sem estado em destaque, a leitura dos estados fala do Brasil');
+        // Gasto dos estados: as duas medidas e o estado em destaque
         await p.selectOption('#ge-medida', 'total');
         ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'Brasil: gasto total dos estados tem pelo menos 25 pontos');
+        await p.selectOption('#ge-uf', 'BA');
+        ok((await p.textContent('#ge-leitura')).includes('Bahia'), 'Brasil: o estado em destaque no gasto muda a leitura');
+        // Estado e ano sem dado por município: aviso, sem barras nem título
+        await p.selectOption('#mu-uf', 'DF');
+        await p.waitForFunction(() => document.querySelector('#mu-ano option'));
+        await p.selectOption('#mu-indicador', 'mandados');
+        ok((await p.textContent('#mu-leitura')).includes('não tem') && await p.locator('#mu-barras .barra').count() === 0 && await p.$eval('#mu-titulo-barras', (e) => e.hidden),
+          'Brasil: estado sem dado por município mostra o aviso no lugar das barras');
+        // Os estados vêm em ordem alfabética (Pará antes de Paraíba e de Paraná)
+        const ufs = await p.$$eval('#mu-uf option', (os) => os.slice(1).map((o) => o.textContent));
+        ok(ufs.join() === [...ufs].sort((a, b) => a.localeCompare(b, 'pt-BR')).join(), 'Brasil: estados em ordem alfabética');
         // Link compartilhado abre a comparação pedida (about:blank antes, para recarregar a página)
         await p.goto('about:blank');
         await p.goto(base + '/#estados?uf=MG&ind=fuzis&ano=2024&com=RJ');
