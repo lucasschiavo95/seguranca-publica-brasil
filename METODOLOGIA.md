@@ -51,19 +51,17 @@ registra, e uma mudança na disposição de registrar muda a série sem que o cr
 
 ## Indicadores
 
-O site tem 29 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia do ISP.
+O site tem 27 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia do ISP.
 
 | Indicador no site | Como o ISP conta | Unidade |
 |---|---|---|
 | **Mortes violentas** | | |
 | Letalidade violenta | Homicídio doloso + feminicídio + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
 | Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio (veja abaixo) | vítimas |
-| Feminicídio (desde out. 2024) | Feminicídio, em coluna própria desde outubro de 2024 | vítimas |
 | Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
 | Latrocínio | Roubo seguido de morte | vítimas |
 | **Violência contra a pessoa** | | |
 | Tentativa de homicídio (inclui tentativa de feminicídio) | Tentativa de homicídio + tentativa de feminicídio (veja abaixo) | vítimas |
-| Tentativa de feminicídio (desde out. 2024) | Tentativa de feminicídio, em coluna própria desde outubro de 2024 | vítimas |
 | Lesão corporal dolosa | Agressão intencional com ferimento | vítimas |
 | Estupro | Estupro | vítimas |
 | Ameaça | Ameaça | vítimas |
@@ -96,9 +94,9 @@ Cuidados com indicadores específicos:
   14.994/2024), e o ISP passou a contá-lo à parte do homicídio doloso. Antes, os feminicídios
   estavam dentro do homicídio doloso. Para a série não cair de forma artificial em outubro de
   2024, o site soma as duas colunas. A letalidade violenta do ISP já inclui o feminicídio.
-  O feminicídio também aparece como indicador próprio, só a partir de outubro de 2024: antes
-  disso o dado não existe nesse arquivo, e o site deixa os meses em branco em vez de mostrar
-  zero. Por isso o feminicídio não aparece na parte de gasto, que compara anos desde 2014.
+  O feminicídio não aparece como indicador à parte: a série própria só começa em outubro de
+  2024, curta demais para comparar com os anos anteriores. Quem quiser a série pode usar a
+  coluna `feminicidio` do arquivo do ISP.
 - **Tentativa de feminicídio:** pela mesma lei, desde outubro de 2024 o ISP publica a tentativa
   de feminicídio à parte da tentativa de homicídio. O site soma as duas na tentativa de
   homicídio. Somadas, a série não tem quebra (média de 345 por mês de julho a setembro de 2024
@@ -232,7 +230,6 @@ com a mesma taxa (em geral zero) dividem a posição.
 |---|---|
 | Mortes violentas intencionais | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
 | Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
-| Feminicídio | Feminicídio |
 | Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
 | Latrocínio | Roubo seguido de morte |
 | Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio |
@@ -275,7 +272,8 @@ com a mesma taxa (em geral zero) dividem a posição.
   letalidade violenta do resto do site. O roubo de carga também difere desde 2023.
 - **Cuidados:** cada estado registra e classifica as ocorrências do seu jeito, e a qualidade
   dos dados varia. Onde há muitas mortes a esclarecer, homicídios podem estar escondidos nessa
-  categoria. O feminicídio ainda é classificado de formas muito diferentes entre os estados.
+  categoria. O feminicídio ainda é classificado de formas muito diferentes entre os estados; por isso ele
+  entra somado ao homicídio doloso, e não à parte.
 - **Atualização:** cada planilha anual do Sinesp tem cerca de 25 MB. Os anos já somados ficam
   em `dados/sinesp_uf.json`, e a atualização semanal baixa de novo só o ano passado e o
   corrente (`scripts/somar_sinesp.py` e `scripts/montar_estados.py`). Se o download falhar, o

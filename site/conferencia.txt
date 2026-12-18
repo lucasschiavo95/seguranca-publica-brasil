@@ -27,16 +27,12 @@ OK      letalidade_violenta, 2003-01 a 2026-11
         0 meses diferentes; total nosso 139,872, ISP 139,872
 OK      hom_doloso, 2003-01 a 2026-11
         0 meses diferentes; total nosso 111,574, ISP 111,574
-OK      feminicidio, 2003-01 a 2026-11
-        0 meses diferentes; total nosso 229, ISP 229
 OK      hom_por_interv_policial, 2003-01 a 2026-11
         0 meses diferentes; total nosso 23,584, ISP 23,584
 OK      latrocinio, 2003-01 a 2026-11
         0 meses diferentes; total nosso 3,611, ISP 3,611
 OK      tentat_hom, 2003-01 a 2026-11
         0 meses diferentes; total nosso 108,775, ISP 108,775
-OK      tentativa_feminicidio, 2003-01 a 2026-11
-        0 meses diferentes; total nosso 694, ISP 694
 OK      lesao_corp_dolosa, 2003-01 a 2026-11
         0 meses diferentes; total nosso 1,716,144, ISP 1,716,144
 OK      estupro, 2003-01 a 2026-11
@@ -88,16 +84,12 @@ OK      letalidade_violenta: estado = soma das 82 áreas = série estadual
         total 65,796 registros desde 2014-01
 OK      hom_doloso: estado = soma das 82 áreas = série estadual
         total 50,054 registros desde 2014-01
-OK      feminicidio: estado = soma das 82 áreas = série estadual
-        total 229 registros desde 2024-10
 OK      hom_por_interv_policial: estado = soma das 82 áreas = série estadual
         total 13,517 registros desde 2014-01
 OK      latrocinio: estado = soma das 82 áreas = série estadual
         total 1,617 registros desde 2014-01
 OK      tentat_hom: estado = soma das 82 áreas = série estadual
         total 62,551 registros desde 2014-01
-OK      tentativa_feminicidio: estado = soma das 82 áreas = série estadual
-        total 694 registros desde 2024-10
 OK      lesao_corp_dolosa: estado = soma das 82 áreas = série estadual
         total 838,911 registros desde 2014-01
 OK      estupro: estado = soma das 82 áreas = série estadual

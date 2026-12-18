@@ -61,9 +61,7 @@
     total_furtos: 'Todos os furtos, isto é, subtrações sem violência: de veículo, de celular, a pedestres, em coletivos e outros. Boa parte não é registrada. Conta casos.',
     estupro: 'Estupros registrados, contra vítimas de qualquer idade. É um crime com muita subnotificação. Conta vítimas.',
     pol_militares_mortos_serv: 'Policiais militares mortos durante o serviço. Conta vítimas.',
-    feminicidio: 'Assassinato de mulher por razões da condição de sexo feminino, como violência doméstica. Virou crime autônomo em outubro de 2024 (Lei 14.994/2024), quando o ISP passou a publicá-lo à parte; antes estava dentro do homicídio doloso. Conta vítimas.',
     tentat_hom: 'Tentativas de assassinato em que a vítima sobreviveu, incluindo as tentativas de feminicídio, que o ISP publica à parte desde outubro de 2024. Conta vítimas.',
-    tentativa_feminicidio: 'Tentativas de feminicídio. O ISP as publica à parte desde outubro de 2024; antes estavam dentro da tentativa de homicídio. Conta vítimas.',
     lesao_corp_dolosa: 'Agressões intencionais que causam ferimento, inclusive as de violência doméstica. Conta vítimas.',
     ameaca: 'Ameaças de causar mal grave, por palavra, gesto ou escrito. Depende muito de a vítima registrar. Conta vítimas.',
     roubo_transeunte: 'Roubos a pessoas na rua, sem contar os de celular, que o ISP separa. Conta casos.',
@@ -748,7 +746,6 @@
   const DESCRICOES_UF = {
     mvi: 'Homicídio doloso, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. É o que mais se parece com a letalidade violenta do ISP. Conta vítimas.',
     homicidio: 'Homicídio doloso e feminicídio somados. Conta vítimas.',
-    feminicidio: 'Assassinato de mulher pela condição de ser mulher. A forma de classificar ainda varia muito entre os estados. Conta vítimas.',
     morte_intervencao: 'Mortes causadas por policiais e outros agentes do Estado, informadas pela secretaria estadual. Conta vítimas.',
     latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
     tentativa_homicidio: 'Tentativas de homicídio e de feminicídio. Conta vítimas.',

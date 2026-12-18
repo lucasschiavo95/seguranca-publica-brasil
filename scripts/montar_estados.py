@@ -25,7 +25,6 @@ MVI = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio
 INDICADORES = {
     "mvi": ("Mortes violentas intencionais", "vítimas", MVI),
     "homicidio": ("Homicídio doloso (inclui feminicídio)", "vítimas", ["Homicídio doloso", "Feminicídio"]),
-    "feminicidio": ("Feminicídio", "vítimas", ["Feminicídio"]),
     "mvi_mulheres": ("Mortes violentas intencionais de mulheres", "vítimas",
                      [f"{ev} | mulheres" for ev in MVI]),
     "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas",

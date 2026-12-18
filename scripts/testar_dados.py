@@ -18,7 +18,7 @@ from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import INDICADORES, INICIO, existe, nomes_ibge, numero, valor
+from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -79,10 +79,10 @@ for total, partes in regras.items():
           f"{len(erradas)} de {len(cisp)} linhas não fecham"
           + (f", nos meses {', '.join(meses_errados)} (erro do ISP; o site usa o total publicado)" if erradas else ""),
           aviso=total == "total_furtos")
-for c in INICIO:
+for c, desde in COLUNA_PROPRIA_DESDE.items():
     antes = [l for l in cisp if n(l, c) and not existe(c, chave(l))]
-    teste(f"{c} aparece em coluna própria só a partir de {INICIO[c]} (Lei 14.994/2024)", not antes,
-          f"{len(antes)} linhas com valor antes de {INICIO[c]}")
+    teste(f"{c} aparece em coluna própria só a partir de {desde} (Lei 14.994/2024)", not antes,
+          f"{len(antes)} linhas com valor antes de {desde}")
 # Quando a tentativa de feminicídio ganhou coluna própria, a tentativa de homicídio somada a ela
 # não deve ter caído de repente (sinal de que o ISP a tirou da tentativa de homicídio)
 th = defaultdict(float)

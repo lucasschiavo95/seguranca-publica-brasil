@@ -36,12 +36,10 @@ INDICADORES = {
     # Mortes violentas
     "letalidade_violenta": "Letalidade violenta",
     "hom_doloso": "Homicídio doloso (inclui feminicídio)",
-    "feminicidio": "Feminicídio (desde out. 2024)",
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",
     # Violência contra a pessoa
     "tentat_hom": "Tentativa de homicídio (inclui tentativa de feminicídio)",
-    "tentativa_feminicidio": "Tentativa de feminicídio (desde out. 2024)",
     "lesao_corp_dolosa": "Lesão corporal dolosa",
     "estupro": "Estupro",
     "ameaca": "Ameaça",
@@ -71,8 +69,8 @@ INDICADORES = {
 
 # Grupos dos menus do site, na ordem de INDICADORES
 GRUPOS = {
-    "Mortes violentas": ["letalidade_violenta", "hom_doloso", "feminicidio", "hom_por_interv_policial", "latrocinio"],
-    "Violência contra a pessoa": ["tentat_hom", "tentativa_feminicidio", "lesao_corp_dolosa", "estupro", "ameaca"],
+    "Mortes violentas": ["letalidade_violenta", "hom_doloso", "hom_por_interv_policial", "latrocinio"],
+    "Violência contra a pessoa": ["tentat_hom", "lesao_corp_dolosa", "estupro", "ameaca"],
     "Roubos": ["total_roubos", "roubo_rua", "roubo_transeunte", "roubo_celular", "roubo_em_coletivo", "roubo_veiculo",
                "roubo_carga", "roubo_comercio", "roubo_residencia"],
     "Furtos e golpes": ["total_furtos", "furto_transeunte", "furto_celular", "furto_veiculos", "estelionato", "extorsao"],
@@ -81,13 +79,17 @@ GRUPOS = {
 }
 assert [k for g in GRUPOS.values() for k in g] == list(INDICADORES), "GRUPOS e INDICADORES não batem"
 
-# Indicadores que só existem a partir de um mês. Antes dele o dado não existe (não é zero).
-INICIO = {"feminicidio": "2024-10", "tentativa_feminicidio": "2024-10"}
+# Colunas do ISP que só existem a partir de um mês (antes delas o dado não existe; não é zero).
+# O feminicídio e a tentativa de feminicídio ganharam coluna própria com a Lei 14.994/2024; o
+# site não os mostra à parte, e sim somados ao homicídio e à tentativa de homicídio (ver valor()).
+COLUNA_PROPRIA_DESDE = {"feminicidio": "2024-10", "tentativa_feminicidio": "2024-10"}
+# Indicadores do site que só existem a partir de um mês (hoje, nenhum)
+INICIO = {c: m for c, m in COLUNA_PROPRIA_DESDE.items() if c in INDICADORES}
 
 
 def existe(coluna: str, mes: str) -> bool:
     """Se o indicador já existia no mês (AAAA-MM)."""
-    return mes >= INICIO.get(coluna, "")
+    return mes >= COLUNA_PROPRIA_DESDE.get(coluna, "")
 
 
 def numero(texto: str) -> float:
