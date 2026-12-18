@@ -20,6 +20,8 @@ conferências descritas no fim deste documento.
 | Armas apreendidas, por delegacia e mês, desde 2007 | ISP-RJ | `ArmasApreendidasEvolucaoCisp.csv` |
 | Policiais mortos em serviço, por delegacia e mês, desde 2003 | ISP-RJ | `PoliciaisMortos.csv` |
 | Taxa de elucidação da letalidade violenta, por semestre | ISP-RJ | `base_elucidacao.csv` (no site do ISP, `base_elucidacao..csv`) |
+| Os 27 estados, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
+| População dos estados | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_uf.json` |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
 
 `scripts/baixar.sh` baixa todos os arquivos para `dados/brutos/`.
@@ -213,6 +215,54 @@ intraorçamentária: pagamentos entre órgãos do próprio estado, como a contri
 ao seu fundo de previdência. Por isso o aumento de 2021 para 2022 é de R$ 3,8 bilhões na DCA e de
 R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o total da MSC.
 
+## Comparação com os outros estados
+
+O ISP só cobre o Rio de Janeiro. Para comparar com os outros estados, o site usa o Sinesp VDE,
+do Ministério da Justiça, que reúne os números que as secretarias de segurança dos 27 estados
+enviam todo mês, em definições comuns. O site usa só o que a secretaria estadual informou
+(abrangência "Estadual"), sem os números da Polícia Federal e da Polícia Rodoviária Federal.
+
+| Indicador | Eventos do Sinesp somados |
+|---|---|
+| Mortes violentas intencionais | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
+| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
+| Feminicídio | Feminicídio |
+| Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
+| Latrocínio | Roubo seguido de morte |
+| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio |
+| Estupro | Estupro + estupro de vulnerável |
+| Roubo de veículo, furto de veículo, roubo de carga | O evento de mesmo nome |
+| Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
+| Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
+| Pessoas desaparecidas | Pessoa desaparecida |
+| Armas de fogo apreendidas | Arma de fogo apreendida |
+
+- **Mortes violentas intencionais** é o mesmo conjunto que o Anuário do Fórum Brasileiro de
+  Segurança Pública usa com esse nome. É o indicador que mais se parece com a letalidade
+  violenta do ISP.
+- **Taxa:** `registros do ano ÷ população do estado no ano × 100.000`. A população é a
+  estimativa do IBGE para cada estado, com 2022 e 2023 interpolados entre 2021 e 2024, como
+  nos municípios. O Brasil é a soma dos 27 estados.
+- **Período:** um ano só entra se os 27 estados tiverem os 12 meses de homicídio, nenhum com
+  zero. Um mês sem homicídio num estado inteiro é sinal de que ele não enviou os dados: o
+  Espírito Santo não tem 2015, e Goiás e Roraima têm meses zerados até 2017. Por isso a
+  comparação começa em 2018 e vai até o último ano completo. Quando falta um mês de outro
+  evento, só aquele indicador fica em branco naquele estado e ano (acontece com a tentativa
+  de homicídio de Tocantins em 2018), e também no total do Brasil.
+- **O RJ no Sinesp e no ISP:** latrocínio, morte por intervenção de agente do Estado, roubo e
+  furto de veículo são iguais nas duas fontes em todos os anos. O homicídio doloso do RJ no
+  Sinesp fica acima do que o ISP publica, numa diferença muito próxima da soma dos encontros
+  de cadáver e de ossada do ISP (em 2025: 3.447 no Sinesp; 2.949 no ISP; 3.446 no ISP somando
+  os encontros). Por isso o total de mortes violentas do RJ nesta seção é maior que a
+  letalidade violenta do resto do site. O roubo de carga também difere desde 2023.
+- **Cuidados:** cada estado registra e classifica as ocorrências do seu jeito, e a qualidade
+  dos dados varia. Onde há muitas mortes a esclarecer, homicídios podem estar escondidos nessa
+  categoria. O feminicídio ainda é classificado de formas muito diferentes entre os estados.
+- **Atualização:** cada planilha anual do Sinesp tem cerca de 25 MB. Os anos já somados ficam
+  em `dados/sinesp_uf.json`, e a atualização semanal baixa de novo só o ano passado e o
+  corrente (`scripts/somar_sinesp.py` e `scripts/montar_estados.py`). Se o download falhar, o
+  site continua com o que já estava somado.
+
 ## Ação policial
 
 Estes números contam o que a polícia registrou ter feito: prisões, apreensões e veículos
@@ -297,7 +347,14 @@ inconsistências do próprio ISP.
    - Os semestres da taxa de elucidação são seguidos e as taxas ficam entre 0% e 100%.
    - Aviso: o arquivo próprio de policiais mortos e o arquivo por delegacia diferem em abril
      a junho de 2021.
-8. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
+8. **Outros estados:**
+   - Cada indicador de cada estado é igual à soma dos meses dos eventos do Sinesp, e o Brasil é
+     a soma dos 27 estados.
+   - Nos anos mostrados, todos os estados têm os 12 meses de homicídio, nenhum zerado.
+   - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
+     roubo e furto de veículo.
+   - A população do RJ na comparação é a mesma do resto do site.
+9. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP. As diferenças de 1 a 3 registros vêm das revisões que o
    ISP faz depois de divulgar um mês.
 
@@ -316,7 +373,7 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 montar_estados.py && python3 testar_dados.py
 ```
 
 ## Como o site se atualiza

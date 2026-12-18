@@ -1,5 +1,5 @@
 Conferência dos dados do site Segurança pública no RJ
-Gerada em 18/12/2026, com crimes até 11/2026 e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
+Gerada em 18/12/2026, com crimes até [46, 69, 95, 57, 92, 60, 77]/[50, 113, 85, 40] e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
 OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;
 FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.
 
@@ -278,6 +278,29 @@ AVISO   policiais mortos: arquivo próprio do ISP = arquivo por delegacia
         diferem em 2021-04 (3 x 0), 2021-05 (2 x 0), 2021-06 (2 x 0) (arquivo próprio x arquivo por delegacia); o site usa o arquivo próprio
 OK      elucidação: semestres seguidos, sem lacuna, e taxas entre 0% e 100%
         metodologia Carta do Rio, 1º sem. 2018 a 2º sem. 2024; letalidade violenta no último: 26.9%
+
+10. Comparação com os outros estados (Sinesp)
+
+OK      27 estados, anos seguidos
+        27 estados, 2018 a 2025
+OK      todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos mostrados
+        incompletos: nenhum
+OK      cada indicador de cada estado = soma dos meses dos eventos do Sinesp
+        diferentes: nenhum
+OK      Brasil = soma dos 27 estados
+        mortes violentas intencionais em 2025: 41,135
+OK      RJ no Sinesp = ISP: Latrocínio
+        iguais de 2018 a 2025
+OK      RJ no Sinesp = ISP: Morte por intervenção de agente do Estado
+        iguais de 2018 a 2025
+OK      RJ no Sinesp = ISP: Roubo de veículo
+        iguais de 2018 a 2025
+OK      RJ no Sinesp = ISP: Furto de veículo
+        iguais de 2018 a 2025
+OK      RJ, homicídio em 2025: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada
+        Sinesp 3,447; ISP 2,949; ISP + cadáver e ossada 3,446
+OK      população do RJ na comparação = a do resto do site (diferença até 0,1%)
+        iguais
 
 0 teste(s) falharam.
 3 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia

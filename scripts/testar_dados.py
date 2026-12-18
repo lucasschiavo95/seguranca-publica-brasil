@@ -295,6 +295,58 @@ teste("elucidação: semestres seguidos, sem lacuna, e taxas entre 0% e 100%",
       f"metodologia {acoes['elucidacao']['metodologia']}, {sems[0]['semestre']}º sem. {sems[0]['ano']} a "
       f"{sems[-1]['semestre']}º sem. {sems[-1]['ano']}; letalidade violenta no último: {sems[-1]['letalidade_violenta']}%")
 
+mostrar("\n10. Comparação com os outros estados (Sinesp)\n")
+est = json.loads((SITE / "estados.json").read_text())
+sinesp = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())["serie"]
+anos_uf = est["anos"]
+teste("27 estados, anos seguidos", len(est["ufs"]) == 27 and anos_uf == list(range(anos_uf[0], anos_uf[-1] + 1)),
+      f"{len(est['ufs'])} estados, {anos_uf[0]} a {anos_uf[-1]}")
+incompletos = [(u, a) for u in sinesp for a in anos_uf
+               if not all(v and v > 0 for v in sinesp[u]["Homicídio doloso"].get(str(a), [None]))]
+teste("todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos mostrados", not incompletos,
+      f"incompletos: {incompletos or 'nenhum'}")
+difs = []
+for u in est["ufs"]:
+    for k, ind in est["indicadores"].items():
+        for i, a in enumerate(anos_uf):
+            meses = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in ind["eventos"]]
+            esperado = None if any(m is None or None in m for m in meses) else sum(sum(m) for m in meses)
+            if u["valores"][k][i] != esperado:
+                difs.append((u["sigla"], k, a))
+teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+br = est["brasil"]
+ok = all(br["valores"][k][i] == (None if any(u["valores"][k][i] is None for u in est["ufs"])
+                                 else sum(u["valores"][k][i] for u in est["ufs"]))
+         for k in est["indicadores"] for i in range(len(anos_uf)))
+teste("Brasil = soma dos 27 estados", ok, f"mortes violentas intencionais em {anos_uf[-1]}: {br['valores']['mvi'][-1]:,}")
+# O RJ no Sinesp contra o ISP, nos indicadores com a mesma definição
+rj = next(u for u in est["ufs"] if u["sigla"] == "RJ")
+isp_ano: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+for l in cisp:
+    for c in ("latrocinio", "lesao_corp_morte", "hom_por_interv_policial", "roubo_veiculo", "furto_veiculos",
+              "hom_doloso", "feminicidio", "encontro_cadaver", "encontro_ossada"):
+        isp_ano[int(l["ano"])][c] += n(l, c)
+pares = {"latrocinio": ["latrocinio"], "morte_intervencao": ["hom_por_interv_policial"],
+         "roubo_veiculo": ["roubo_veiculo"], "furto_veiculo": ["furto_veiculos"]}
+for k, cols in pares.items():
+    difs = [(a, rj["valores"][k][i], sum(isp_ano[a][c] for c in cols)) for i, a in enumerate(anos_uf)
+            if rj["valores"][k][i] != sum(isp_ano[a][c] for c in cols)]
+    teste(f"RJ no Sinesp = ISP: {est['indicadores'][k]['nome']}", not difs,
+          f"diferentes: {[(a, s, int(i)) for a, s, i in difs]}" if difs else f"iguais de {anos_uf[0]} a {anos_uf[-1]}",
+          aviso=True)
+a = anos_uf[-1]
+hom_s = rj["valores"]["homicidio"][-1]
+hom_i = isp_ano[a]["hom_doloso"] + isp_ano[a]["feminicidio"]
+cad = isp_ano[a]["encontro_cadaver"] + isp_ano[a]["encontro_ossada"]
+teste(f"RJ, homicídio em {a}: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada",
+      hom_s >= hom_i and abs(hom_s - hom_i - cad) <= 0.1 * cad,
+      f"Sinesp {hom_s:,}; ISP {hom_i:,.0f}; ISP + cadáver e ossada {hom_i + cad:,.0f}")
+pop_isp = estado["populacao"]
+difs = [(a, rj["populacao"][i], pop_isp.get(str(a))) for i, a in enumerate(anos_uf)
+        if pop_isp.get(str(a)) and abs(rj["populacao"][i] / pop_isp[str(a)] - 1) > 0.001]
+teste("população do RJ na comparação = a do resto do site (diferença até 0,1%)", not difs,
+      f"diferentes: {difs}" if difs else "iguais")
+
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
 cabecalho = [

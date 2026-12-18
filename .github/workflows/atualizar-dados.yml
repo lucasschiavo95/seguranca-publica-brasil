@@ -32,6 +32,9 @@ jobs:
         run: |
           echo "mes=$(python3 -c "import json; print(json.load(open('site/dados/estado_mensal.json'))['meses'][-1])")" >> "$GITHUB_OUTPUT"
 
+      - name: Instalar o leitor de planilhas (Sinesp)
+        run: python3 -m pip install --user openpyxl==3.1.5
+
       - name: Baixar as bases
         run: scripts/baixar.sh
 
@@ -42,6 +45,8 @@ jobs:
           python3 montar_crimes.py
           python3 decompor_gasto.py
           python3 montar_site.py
+          python3 somar_sinesp.py
+          python3 montar_estados.py
 
       - name: Conferir os dados
         working-directory: scripts

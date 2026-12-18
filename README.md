@@ -17,6 +17,9 @@ etapa de build.
 - **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em
   barras, com filtros de população e região, tabela ordenável e CSV. Clicar numa área leva
   à consulta.
+- **Outros estados:** o RJ no ranking dos 27 estados e do Brasil, por taxa por 100 mil
+  habitantes, de 2018 até o último ano completo, com dados do Sinesp (Ministério da Justiça),
+  e a evolução do RJ ao lado de até três estados.
 - **Ação policial:** prisões, mandados cumpridos, apreensões de drogas e de armas, veículos
   recuperados e policiais mortos em serviço, para o estado ou qualquer área, e a taxa de
   elucidação da letalidade violenta. A seção avisa que esses números medem trabalho da
@@ -72,18 +75,20 @@ https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
 | Inflação | IBGE, IPCA número-índice (SIDRA 1737) |
 | Limites dos municípios, para o mapa | IBGE, via [geodata-br](https://github.com/tbrugz/geodata-br) (domínio público, CC0) |
 | Armas apreendidas, policiais mortos e taxa de elucidação | ISP-RJ, `ArmasApreendidasEvolucaoCisp.csv`, `PoliciaisMortos.csv` e `base_elucidacao..csv` |
+| Os 27 estados | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça; população dos estados do IBGE (SIDRA 6579) |
 | Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
 
 ## Como rodar
 
-Precisa de Python 3.11 ou mais recente e de `curl`. Não há dependências externas.
+Precisa de Python 3.11 ou mais recente, de `curl` e, para ler as planilhas do Sinesp, do
+pacote `openpyxl` (`python3 -m pip install openpyxl`). O site em si não tem dependências.
 
 ```bash
 scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 montar_estados.py && python3 testar_dados.py
 ```
 
 `testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas

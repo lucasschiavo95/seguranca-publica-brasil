@@ -37,6 +37,27 @@ baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/last
 # Estimativas anuais da população por município (IBGE), para as taxas do site
 baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/all" -o pop_estimativas.json
 
+# População estimada dos 27 estados (IBGE), para a comparação com outros estados
+baixar "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/p/all" -o pop_uf.json
+
+# Sinesp VDE (Ministério da Justiça), para a comparação com outros estados. Só o ano passado e o
+# corrente: os anteriores já estão somados em dados/sinesp_uf.json. O servidor do gov.br costuma
+# cortar a transferência, por isso o download é retomado (-C -) até a planilha estar inteira.
+# Se não der, o ano fica de fora desta vez e o site continua com o que já estava somado.
+mkdir -p sinesp
+for ano in $(( $(date +%Y) - 1 )) $(date +%Y); do
+  arq="sinesp/bancovde-$ano.xlsx"
+  rm -f "$arq"
+  for tentativa in 1 2 3 4 5 6 7 8; do
+    curl -sSL -C - --max-time 300 -A "Mozilla/5.0" -o "$arq" \
+      "https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/bancovde-$ano.xlsx/@@download/file" || true
+    if python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).testzip()" "$arq" 2>/dev/null; then break; fi
+    sleep 15
+  done
+  python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).testzip()" "$arq" 2>/dev/null \
+    || { echo "aviso: Sinesp $ano não baixou inteiro; fica o que já estava somado"; rm -f "$arq"; }
+done
+
 # Arquivos oficiais do ISP usados só para conferir os dados (testar_dados.py)
 mkdir -p conferencia
 for f in DOMensalEstadoDesde1991.csv BaseMunicipioMensal.csv BaseMunicipioTaxaAno.csv; do

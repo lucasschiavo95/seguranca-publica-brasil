@@ -1,0 +1,119 @@
+"""Gera site/dados/estados.json: os 27 estados e o Brasil, por ano, com dados do Sinesp VDE.
+
+Rode depois de somar_sinesp.py. A população é a estimativa do IBGE para cada estado (SIDRA
+6579), com 2022 e 2023 interpolados entre 2021 e 2024, como na população dos municípios.
+
+Um ano só entra se os 27 estados tiverem os 12 meses de homicídio, nenhum deles com zero. Um
+mês sem homicídio num estado inteiro é sinal de que o estado não enviou os dados (aconteceu com
+Goiás e Roraima até 2017; o Espírito Santo não tem 2015). Se faltar algum mês de outro evento,
+só aquele indicador fica em branco naquele estado e ano (e no total do Brasil).
+"""
+
+import json
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+BRUTOS = RAIZ / "dados" / "brutos"
+SAIDA = RAIZ / "site" / "dados" / "estados.json"
+
+# Indicador do site: (nome, unidade, eventos do Sinesp somados)
+INDICADORES = {
+    "mvi": ("Mortes violentas intencionais", "vítimas",
+            ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)",
+             "Lesão corporal seguida de morte", "Morte por intervenção de Agente do Estado"]),
+    "homicidio": ("Homicídio doloso (inclui feminicídio)", "vítimas", ["Homicídio doloso", "Feminicídio"]),
+    "feminicidio": ("Feminicídio", "vítimas", ["Feminicídio"]),
+    "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas",
+                          ["Morte por intervenção de Agente do Estado"]),
+    "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
+    "tentativa_homicidio": ("Tentativa de homicídio (inclui tentativa de feminicídio)", "vítimas",
+                            ["Tentativa de homicídio", "Tentativa de feminicídio"]),
+    "estupro": ("Estupro (inclui estupro de vulnerável)", "vítimas", ["Estupro", "Estupro de vulnerável"]),
+    "roubo_veiculo": ("Roubo de veículo", "ocorrências", ["Roubo de veículo"]),
+    "furto_veiculo": ("Furto de veículo", "ocorrências", ["Furto de veículo"]),
+    "roubo_carga": ("Roubo de carga", "ocorrências", ["Roubo de carga"]),
+    "mortes_esclarecer": ("Mortes a esclarecer", "vítimas", ["Mortes a esclarecer (sem indício de crime)"]),
+    "transito": ("Mortes no trânsito", "vítimas",
+                 ["Morte no trânsito ou em decorrência dele (exceto homicídio doloso)"]),
+    "desaparecidos": ("Pessoas desaparecidas", "vítimas", ["Pessoa Desaparecida"]),
+    "armas": ("Armas de fogo apreendidas", "armas", ["Arma de Fogo Apreendida"]),
+}
+
+# Código IBGE do estado -> sigla
+SIGLAS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA",
+          "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA",
+          "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR", "42": "SC", "43": "RS", "50": "MS",
+          "51": "MT", "52": "GO", "53": "DF"}
+REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
+
+
+def populacao_uf(anos: list[int]) -> tuple[dict[str, dict[int, int]], dict[str, str]]:
+    """População de cada estado por ano, e o nome de cada um."""
+    linhas = json.loads((BRUTOS / "pop_uf.json").read_text())[1:]
+    est: dict[str, dict[int, int]] = {}
+    nomes = {}
+    for l in linhas:
+        if l["V"].isdigit():
+            est.setdefault(SIGLAS[l["D1C"]], {})[int(l["D3C"])] = int(l["V"])
+            nomes[SIGLAS[l["D1C"]]] = l["D1N"]
+    saida = {}
+    for uf, pop in est.items():
+        saida[uf] = {}
+        for ano in anos:
+            if ano in pop:
+                saida[uf][ano] = pop[ano]
+            elif ano in (2022, 2023) and 2021 in pop and 2024 in pop:
+                saida[uf][ano] = round(pop[2021] + (ano - 2021) / 3 * (pop[2024] - pop[2021]))
+            else:
+                saida[uf][ano] = pop[max(a for a in pop if a < ano)]
+    return saida, nomes
+
+
+def anos_completos(serie: dict) -> list[int]:
+    """Anos em que os 27 estados têm os 12 meses de homicídio, todos acima de zero."""
+    todos = sorted({int(a) for evs in serie.values() for anos in evs.values() for a in anos})
+    bons = [a for a in todos
+            if len(serie) == 27 and all(
+                all(v is not None and v > 0 for v in serie[uf]["Homicídio doloso"].get(str(a), [None]))
+                for uf in serie)]
+    # Só a sequência sem buracos que termina no último ano bom
+    seguidos = [bons[-1]]
+    while seguidos[0] - 1 in bons:
+        seguidos.insert(0, seguidos[0] - 1)
+    return seguidos
+
+
+def soma_ano(eventos: dict, nomes: list[str], ano: int) -> int | None:
+    """Soma dos eventos no ano; None se faltar algum mês de algum deles."""
+    meses = [eventos.get(ev, {}).get(str(ano)) for ev in nomes]
+    if any(m is None or None in m for m in meses):
+        return None
+    return sum(sum(m) for m in meses)
+
+
+def main() -> None:
+    base = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())
+    serie = base["serie"]
+    anos = anos_completos(serie)
+    pop, nomes = populacao_uf(anos)
+    ufs = []
+    for uf in sorted(serie, key=lambda u: nomes[u]):
+        valores = {k: [soma_ano(serie[uf], evs, a) for a in anos] for k, (_, _, evs) in INDICADORES.items()}
+        cod = next(c for c, s in SIGLAS.items() if s == uf)
+        ufs.append({"sigla": uf, "nome": nomes[uf], "regiao": REGIOES[cod[0]],
+                    "populacao": [pop[uf][a] for a in anos], "valores": valores})
+    brasil = {"sigla": "BR", "nome": "Brasil", "regiao": "Brasil",
+              "populacao": [sum(u["populacao"][i] for u in ufs) for i in range(len(anos))],
+              "valores": {k: [None if any(u["valores"][k][i] is None for u in ufs) else sum(u["valores"][k][i] for u in ufs)
+                              for i in range(len(anos))] for k in INDICADORES}}
+    SAIDA.write_text(json.dumps({
+        "anos": anos,
+        "indicadores": {k: {"nome": v[0], "unidade": v[1], "eventos": v[2]} for k, v in INDICADORES.items()},
+        "ufs": ufs, "brasil": brasil,
+        "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados"},
+    }, ensure_ascii=False, separators=(",", ":")))
+    print(f"estados.json: {len(ufs)} estados, {anos[0]} a {anos[-1]}, {SAIDA.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()

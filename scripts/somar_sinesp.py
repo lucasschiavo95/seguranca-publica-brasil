@@ -1,0 +1,108 @@
+"""Soma as planilhas do Sinesp VDE por estado, evento e mês.
+
+O Sinesp VDE (Validador de Dados Estatísticos, Ministério da Justiça) reúne os números que as
+secretarias de segurança dos 27 estados enviam em definições comuns. Cada planilha anual tem
+cerca de 25 MB e uma linha por município, evento e mês. Este script guarda só os totais por
+estado em dados/sinesp_uf.json, que fica no repositório: assim a atualização semanal baixa só o
+ano corrente e o anterior (scripts/baixar.sh) e mantém os anos antigos já somados.
+
+Entram só as linhas de abrangência "Estadual", isto é, o que a secretaria do estado informou.
+Ficam de fora as da Polícia Federal e da Polícia Rodoviária Federal, que alguns eventos trazem
+à parte.
+
+    cd scripts && python3 somar_sinesp.py
+"""
+
+import json
+import sys
+import zipfile
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import openpyxl
+
+RAIZ = Path(__file__).resolve().parent.parent
+PASTA = RAIZ / "dados" / "brutos" / "sinesp"
+SAIDA = RAIZ / "dados" / "sinesp_uf.json"
+COLUNAS = ("uf", "evento", "data_referencia", "total_vitima", "total", "abrangencia")
+# Eventos guardados (os demais, como vistorias e atendimentos dos bombeiros, ficam de fora)
+EVENTOS = {
+    "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
+    "Morte por intervenção de Agente do Estado", "Tentativa de homicídio", "Tentativa de feminicídio", "Estupro",
+    "Estupro de vulnerável", "Roubo de veículo", "Furto de veículo", "Roubo de carga",
+    "Mortes a esclarecer (sem indício de crime)", "Arma de Fogo Apreendida", "Pessoa Desaparecida",
+    "Morte no trânsito ou em decorrência dele (exceto homicídio doloso)",
+}
+
+
+def somar(arquivo: Path) -> tuple[int, dict]:
+    """Totais de um ano: {uf: {evento: {AAAA-MM: valor}}}.
+
+    Cada evento é contado numa só coluna: vítimas (total_vitima) para mortes, estupros e
+    desaparecimentos, ocorrências ou itens (total) para roubos, furtos e apreensões.
+    """
+    ano = int(arquivo.stem.removeprefix("bancovde-"))
+    ws = openpyxl.load_workbook(arquivo, read_only=True).active
+    linhas = ws.iter_rows(values_only=True)
+    cab = next(linhas)
+    i = {c: cab.index(c) for c in COLUNAS}
+    vitimas: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+    ocorrencias: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+    for l in linhas:
+        if l[i["abrangencia"]] != "Estadual" or not l[i["uf"]]:
+            continue
+        data = l[i["data_referencia"]]
+        mes = f"{data.year}-{data.month:02d}"
+        assert data.year == ano, f"{arquivo.name}: linha de {mes}"
+        uf, ev = l[i["uf"]].strip(), l[i["evento"]].strip()
+        if ev not in EVENTOS:
+            continue
+        vitimas[uf][ev][mes] += l[i["total_vitima"]] or 0
+        ocorrencias[uf][ev][mes] += l[i["total"]] or 0
+    saida: dict = defaultdict(dict)
+    eventos = {ev for uf in vitimas for ev in vitimas[uf]}
+    for ev in eventos:
+        tem_v = any(v for uf in vitimas for v in vitimas[uf][ev].values())
+        tem_o = any(v for uf in ocorrencias for v in ocorrencias[uf][ev].values())
+        assert not (tem_v and tem_o), f"{arquivo.name}: {ev} tem vítimas e ocorrências"
+        fonte = vitimas if tem_v else ocorrencias
+        for uf in vitimas:
+            saida[uf][ev] = {m: int(v) for m, v in sorted(fonte[uf][ev].items())}
+    return ano, dict(saida)
+
+
+def main() -> None:
+    # Planilha cortada no download não é um zip válido: fica de fora, e o ano guardado continua
+    arquivos = []
+    for a in sorted(PASTA.glob("bancovde-*.xlsx")):
+        try:
+            zipfile.ZipFile(a).testzip()
+            arquivos.append(a)
+        except zipfile.BadZipFile:
+            print(f"aviso: {a.name} está incompleto e foi ignorado")
+    if not arquivos and not SAIDA.exists():
+        sys.exit(f"nenhuma planilha em {PASTA}")
+    # Formato guardado: serie[uf][evento][ano] = os 12 meses (null no mês sem dado)
+    base = json.loads(SAIDA.read_text()) if SAIDA.exists() else {"serie": {}}
+    with ProcessPoolExecutor() as ex:
+        for ano, dados in ex.map(somar, arquivos):
+            # O ano baixado de novo substitui o que estava guardado (o Sinesp revisa os números)
+            for evs in base["serie"].values():
+                for anos in evs.values():
+                    anos.pop(str(ano), None)
+            for uf, evs in dados.items():
+                for ev, meses in evs.items():
+                    doze = [meses.get(f"{ano}-{m:02d}") for m in range(1, 13)]
+                    base["serie"].setdefault(uf, {}).setdefault(ev, {})[str(ano)] = doze
+            print(f"{ano}: {len(dados)} estados, {len({e for d in dados.values() for e in d})} eventos")
+    base["anos"] = sorted({int(a) for evs in base["serie"].values() for anos in evs.values() for a in anos})
+    base["fonte"] = ("Ministério da Justiça, Sinesp VDE (bancovde-AAAA.xlsx), somente abrangência Estadual, "
+                     "somado por scripts/somar_sinesp.py")
+    SAIDA.write_text(json.dumps(base, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+    print(f"{SAIDA.name}: {len(base['serie'])} estados, anos {base['anos'][0]} a {base['anos'][-1]}, "
+          f"{SAIDA.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()

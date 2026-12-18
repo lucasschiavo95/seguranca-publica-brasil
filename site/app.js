@@ -727,6 +727,153 @@
     desenhar();
   }
 
+  // ---------- outros estados ----------
+  const DESCRICOES_UF = {
+    mvi: 'Homicídio doloso, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. É o que mais se parece com a letalidade violenta do ISP. Conta vítimas.',
+    homicidio: 'Homicídio doloso e feminicídio somados. Conta vítimas.',
+    feminicidio: 'Assassinato de mulher pela condição de ser mulher. A forma de classificar ainda varia muito entre os estados. Conta vítimas.',
+    morte_intervencao: 'Mortes causadas por policiais e outros agentes do Estado, informadas pela secretaria estadual. Conta vítimas.',
+    latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
+    tentativa_homicidio: 'Tentativas de homicídio e de feminicídio. Conta vítimas.',
+    estupro: 'Estupro e estupro de vulnerável (vítima menor de 14 anos ou sem condição de resistir). É um crime com muita subnotificação. Conta vítimas.',
+    roubo_veiculo: 'Roubos de carros, motos e outros veículos. Conta ocorrências.',
+    furto_veiculo: 'Furtos de carros, motos e outros veículos. Conta ocorrências.',
+    roubo_carga: 'Roubos de carga. Conta ocorrências.',
+    mortes_esclarecer: 'Mortes registradas sem indício de crime e sem causa definida. Muitas mortes a esclarecer podem esconder homicídios e tornam a comparação menos confiável. Conta vítimas.',
+    transito: 'Mortes no trânsito e em decorrência dele, exceto homicídio doloso, informadas pela secretaria estadual. Conta vítimas.',
+    desaparecidos: 'Registros de desaparecimento de pessoas. Conta vítimas.',
+    armas: 'Armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
+  };
+
+  function estados(E) {
+    const IUF = E.indicadores;
+    const anos = E.anos;
+    const todos = [...E.ufs, E.brasil];
+    const sel = $('#es-indicador');
+    sel.replaceChildren(...Object.entries(IUF).map(([k, v]) => new Option(v.nome, k, k === 'mvi', k === 'mvi')));
+    const selAno = $('#es-ano');
+    selAno.replaceChildren(...[...anos].reverse().map((a, i) => new Option(String(a), String(a), i === 0, i === 0)));
+    const taxa = (u, k, i) => (u.valores[k][i] == null ? null : u.valores[k][i] / u.populacao[i] * 1e5);
+    const ord = (n) => `${n}ª`;
+
+    const desenharRanking = () => {
+      const k = sel.value;
+      const i = anos.indexOf(+selAno.value);
+      $('#es-desc').textContent = DESCRICOES_UF[k] || '';
+      const linhas = E.ufs.map((u) => ({ u, n: u.valores[k][i], t: taxa(u, k, i) }));
+      const com = linhas.filter((l) => l.t != null).sort((a, b) => b.t - a.t);
+      com.forEach((l, j) => { l.pos = j + 1; });
+      const sem = linhas.filter((l) => l.t == null);
+      const br = { u: E.brasil, n: E.brasil.valores[k][i], t: taxa(E.brasil, k, i) };
+      // O Brasil entra na lista na posição da sua taxa, sem número de posição
+      const lista = [...com];
+      if (br.t != null) lista.splice(lista.findIndex((l) => l.t < br.t) < 0 ? lista.length : lista.findIndex((l) => l.t < br.t), 0, br);
+      const max = d3.max(lista, (l) => l.t) || 1;
+      const fmt = max < 10 ? f2 : f1;
+      const box = $('#es-barras');
+      box.replaceChildren();
+      for (const l of [...lista, ...sem]) {
+        const classe = l.u.sigla === 'RJ' ? 'rj' : l.u === E.brasil ? 'br' : '';
+        const nome = el('div', { class: `nome ${classe}`, title: l.u.nome },
+          el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), document.createTextNode(l.u.nome));
+        const trilho = el('div', { class: `trilho ${classe}` });
+        if (l.t == null) trilho.append(el('span', { class: 'valor', text: 'sem dado completo' }));
+        else {
+          const barra = el('div', { class: 'barra' });
+          barra.style.width = `calc((100% - 5.5rem) * ${l.t / max})`;
+          trilho.append(barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
+        }
+        const dica = (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'Sem os 12 meses informados' }] : [
+          { texto: `${fmt(l.t)} por 100 mil hab.` },
+          { texto: `${f0(l.n)} ${IUF[k].unidade} em ${anos[i]}` },
+          { texto: `${f0(l.u.populacao[i])} habitantes` },
+          ...(l.pos ? [{ texto: `${ord(l.pos)} maior taxa entre ${com.length} estados` }] : []),
+        ]);
+        for (const c of [nome, trilho]) { c.addEventListener('pointermove', dica); c.addEventListener('pointerleave', esconderDica); }
+        box.append(nome, trilho);
+      }
+      box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil habitantes em ${anos[i]}, do maior para o menor`);
+
+      // Leitura
+      const rj = com.find((l) => l.u.sigla === 'RJ');
+      const leitura = $('#es-leitura');
+      if (!rj) leitura.textContent = '';
+      else {
+        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}: o Rio de Janeiro teve `), el('b', { text: `${fmt(rj.t)} por 100 mil habitantes` }),
+          document.createTextNode(` (${f0(rj.n)} ${IUF[k].unidade}), a `), el('b', { text: `${ord(rj.pos)} maior taxa` }),
+          document.createTextNode(` entre os ${com.length} estados.`));
+        if (br.t != null) leitura.append(document.createTextNode(` No Brasil, a taxa foi ${fmt(br.t)}.`));
+        const r0 = taxa(E.ufs.find((u) => u.sigla === 'RJ'), k, 0);
+        if (i > 0 && r0 != null) {
+          const pos0 = E.ufs.map((u) => taxa(u, k, 0)).filter((v) => v != null).sort((a, b) => b - a).indexOf(r0) + 1;
+          leitura.append(document.createTextNode(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${ord(pos0)} maior.`));
+        }
+      }
+
+      // Tabela
+      const cols = ['Posição', 'Estado', 'Região', 'População', `Registros em ${anos[i]}`, 'Por 100 mil hab.', i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'];
+      $('#es-tabela').replaceChildren(el('thead', null, el('tr', null, ...cols.map((c) => el('th', { text: c })))),
+        el('tbody', null, ...[...lista, ...sem].map((l) => {
+          const ant = i > 0 ? taxa(l.u, k, i - 1) : null;
+          const v = ant && l.t != null ? (l.t / ant - 1) * 100 : null;
+          return el('tr', null, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.u.nome }), el('td', { text: l.u.regiao }),
+            el('td', { text: f0(l.u.populacao[i]) }), el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) }),
+            el('td', { text: v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}%` }));
+        })));
+      desenharEvolucao();
+    };
+
+    // Evolução: RJ e Brasil sempre, mais até três estados
+    const escolhidos = ['SP', 'MG'];
+    const selAdd = $('#es-add');
+    const opcoesAdd = () => selAdd.replaceChildren(...E.ufs.filter((u) => u.sigla !== 'RJ' && !escolhidos.includes(u.sigla))
+      .map((u) => new Option(u.nome, u.sigla)));
+    const noEv = $('#es-grafico');
+    function desenharEvolucao() {
+      const k = sel.value;
+      const linhas = [E.ufs.find((u) => u.sigla === 'RJ'), E.brasil, ...escolhidos.map((s) => E.ufs.find((u) => u.sigla === s))];
+      $('#es-fichas').replaceChildren(...linhas.map((u, j) => {
+        const c = el('span', { class: 'cor' });
+        c.style.background = cor(j);
+        const li = el('li', null, c, el('span', { text: u.nome }));
+        if (j > 1) {
+          const b = el('button', { type: 'button', 'aria-label': `Tirar ${u.nome}`, title: 'Tirar' }, '×');
+          b.addEventListener('click', () => { escolhidos.splice(escolhidos.indexOf(u.sigla), 1); opcoesAdd(); desenharEvolucao(); });
+          li.append(b);
+        }
+        return li;
+      }));
+      const fmt = d3.max(linhas, (u) => d3.max(anos.map((_, i) => taxa(u, k, i)))) < 10 ? f2 : f1;
+      graficoLinhas(noEv, linhas.map((u, j) => ({
+        nome: u.nome, cor: cor(j), marcadores: true, rotuloFinal: u.nome,
+        pontos: anos.map((a, i) => ({ x: a, y: taxa(u, k, i), rotulo: String(a) })),
+      })), {
+        tipoX: 'ano', altura: 320, fmtY: fmt, fmtDica: (p) => `${fmt(p.y)} por 100 mil`,
+        descricao: `${IUF[k].nome} por 100 mil habitantes, ${anos[0]} a ${anos[anos.length - 1]}, em ${linhas.map((u) => u.nome).join(', ')}`,
+      });
+    }
+    $('#es-adicionar').addEventListener('click', () => {
+      if (!selAdd.value) return;
+      if (escolhidos.length >= 3) escolhidos.shift();
+      escolhidos.push(selAdd.value);
+      opcoesAdd();
+      desenharEvolucao();
+    });
+    opcoesAdd();
+
+    sel.addEventListener('change', desenharRanking);
+    selAno.addEventListener('change', desenharRanking);
+    $('#es-baixar').addEventListener('click', () => {
+      const linhas = [];
+      for (const u of todos) for (const [k, ind] of Object.entries(IUF)) anos.forEach((a, i) => {
+        linhas.push([u.sigla, u.nome, a, ind.nome, u.valores[k][i] ?? '', u.populacao[i], csvNum(taxa(u, k, i), 2)]);
+      });
+      baixarCSV('estados_sinesp.csv', ['uf', 'estado', 'ano', 'indicador', 'registros', 'populacao', 'taxa_por_100_mil'], linhas);
+    });
+    aoRedimensionar(noEv, desenharEvolucao);
+    desenharRanking();
+  }
+
   // ---------- ação policial ----------
   function cartaoNeutro(titulo, unidade, s, meses) {
     const a = somaUltimos(s, 12, 0), b = somaUltimos(s, 12, 12);
@@ -980,6 +1127,10 @@
     }
     const m = ESTADO.meses[ESTADO.meses.length - 1];
     $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(m)}. Gasto até ${GASTO.anos[GASTO.anos.length - 1].ano}.`;
+    // A comparação com os estados também vem à parte
+    fetch('dados/estados.json').then((r) => { if (!r.ok) throw new Error(`estados.json: ${r.status}`); return r.json(); })
+      .then(estados)
+      .catch((erro) => { $('#es-leitura').textContent = 'Não foi possível carregar a comparação com os estados.'; console.error(erro); });
     // A ação policial vem num arquivo à parte, carregado depois, para não atrasar o resto
     fetch('dados/acoes.json').then((r) => { if (!r.ok) throw new Error(`acoes.json: ${r.status}`); return r.json(); })
       .then(acaoPolicial)
