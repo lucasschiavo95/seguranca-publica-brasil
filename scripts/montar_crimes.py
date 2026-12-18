@@ -17,7 +17,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import INDICADORES, valor
+from montar_base import INDICADORES, existe, valor
 
 # Nomes que o ISP grafa diferente do IBGE
 GRAFIAS_ISP = {"Paty dos Alferes": "Paty do Alferes"}
@@ -61,7 +61,7 @@ def main() -> None:
             mensal[m][c] += valor(l, c)
     meses = sorted(mensal)
     ultimo = meses[-1]
-    serie = [{"mes": m, **{c: int(mensal[m][c]) for c in INDICADORES}} for m in meses]
+    serie = [{"mes": m, **{c: int(mensal[m][c]) if existe(c, m) else None for c in INDICADORES}} for m in meses]
 
     # Por município: últimos 12 meses e os 12 anteriores
     atuais = set(meses_para_tras(ultimo, 12))

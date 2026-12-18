@@ -18,7 +18,7 @@ from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import INDICADORES, nomes_ibge, numero, valor
+from montar_base import INDICADORES, INICIO, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -79,18 +79,30 @@ for total, partes in regras.items():
           f"{len(erradas)} de {len(cisp)} linhas não fecham"
           + (f", nos meses {', '.join(meses_errados)} (erro do ISP; o site usa o total publicado)" if erradas else ""),
           aviso=total == "total_furtos")
-fem = [l for l in cisp if n(l, "feminicidio") and chave(l) < "2024-10"]
-teste("feminicídio aparece em coluna própria só a partir de out/2024 (Lei 14.994/2024)", not fem,
-      f"{len(fem)} linhas com feminicídio antes de out/2024")
+for c in INICIO:
+    antes = [l for l in cisp if n(l, c) and not existe(c, chave(l))]
+    teste(f"{c} aparece em coluna própria só a partir de {INICIO[c]} (Lei 14.994/2024)", not antes,
+          f"{len(antes)} linhas com valor antes de {INICIO[c]}")
+# Quando a tentativa de feminicídio ganhou coluna própria, a tentativa de homicídio somada a ela
+# não deve ter caído de repente (sinal de que o ISP a tirou da tentativa de homicídio)
+th = defaultdict(float)
+for l in cisp:
+    th[chave(l)] += valor(l, "tentat_hom")
+antes = sum(th[m] for m in ("2024-07", "2024-08", "2024-09")) / 3
+depois = sum(th[m] for m in ("2024-10", "2024-11", "2024-12")) / 3
+teste("tentativa de homicídio + de feminicídio sem quebra em out/2024", abs(depois / antes - 1) < 0.15,
+      f"média de jul. a set. de 2024: {antes:.0f}; de out. a dez.: {depois:.0f}")
 
 mostrar("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
 oficial = {chave(l): l for l in ler_csv(CONF / "DOMensalEstadoDesde1991.csv")}
 meses = estado_mensal["meses"]
 for c in INDICADORES:
-    difs = [(m, estado_mensal["serie"][c][i] - valor(oficial[m], c)) for i, m in enumerate(meses)]
-    ruins = [(m, d) for m, d in difs if d]
-    total_nosso = sum(estado_mensal["serie"][c])
-    total_isp = sum(valor(oficial[m], c) for m in meses)
+    serie_c = estado_mensal["serie"][c]
+    nulos_certos = all((v is None) == (not existe(c, m)) for v, m in zip(serie_c, meses))
+    difs = [(m, serie_c[i] - valor(oficial[m], c)) for i, m in enumerate(meses) if serie_c[i] is not None]
+    ruins = [(m, d) for m, d in difs if d] + ([("meses sem dado fora do lugar", 0)] if not nulos_certos else [])
+    total_nosso = sum(v for v in serie_c if v is not None)
+    total_isp = sum(valor(oficial[m], c) for m in meses if existe(c, m))
     # Diferença de poucos registros em todo o período é inconsistência entre arquivos do ISP
     pequena = abs(total_nosso - total_isp) <= max(2, total_isp * 1e-5)
     teste(f"{c}, {meses[0]} a {meses[-1]}", not ruins,
@@ -100,11 +112,12 @@ for c in INDICADORES:
 mostrar("\n3. Áreas do site\n")
 estado, lista = areas["areas"][0], areas["areas"][1:]
 for c in INDICADORES:
-    soma = [sum(a["serie"][c][i] for a in lista) for i in range(len(areas["meses"]))]
+    soma = [None if any(a["serie"][c][i] is None for a in lista) else sum(a["serie"][c][i] for a in lista)
+            for i in range(len(areas["meses"]))]
     i0 = meses.index(areas["meses"][0])
     ok = soma == estado["serie"][c] == estado_mensal["serie"][c][i0:]
     teste(f"{c}: estado = soma das {len(lista)} áreas = série estadual", ok,
-          f"total {sum(estado['serie'][c]):,.0f} registros desde {areas['meses'][0]}")
+          f"total {sum(v or 0 for v in estado['serie'][c]):,.0f} registros desde {max(areas['meses'][0], INICIO.get(c, ''))}")
 municipios = [m for a in lista for m in a["municipios"]]
 teste("cada município do estado aparece em uma área só", len(municipios) == len(set(municipios)) == 92,
       f"{len(set(municipios))} municípios em {len(lista)} áreas, {len(municipios) - len(set(municipios))} repetidos")

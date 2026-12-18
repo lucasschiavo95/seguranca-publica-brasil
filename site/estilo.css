@@ -224,7 +224,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .cartao .tendencia { font-size: 0.75rem; color: var(--texto-2); margin: 0.15rem 0 0; }
 /* Ação policial: variação sem juízo de bom ou ruim */
 .neutro { color: var(--texto); font-weight: 600; }
-@media (min-width: 52rem) { #ap-cartoes { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 52rem) { #ap-cartoes, #cartoes { grid-template-columns: repeat(3, 1fr); } }
 .legenda-linhas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; }
 .legenda-linhas li { display: flex; align-items: center; gap: 0.4rem; }
 .amostra-linha { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }

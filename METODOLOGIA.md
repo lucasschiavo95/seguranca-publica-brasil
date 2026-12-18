@@ -47,18 +47,43 @@ registra, e uma mudança na disposição de registrar muda a série sem que o cr
 
 ## Indicadores
 
+O site tem 29 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia do ISP.
+
 | Indicador no site | Como o ISP conta | Unidade |
 |---|---|---|
+| **Mortes violentas** | | |
 | Letalidade violenta | Homicídio doloso + feminicídio + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
 | Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio (veja abaixo) | vítimas |
+| Feminicídio (desde out. 2024) | Feminicídio, em coluna própria desde outubro de 2024 | vítimas |
 | Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
 | Latrocínio | Roubo seguido de morte | vítimas |
+| **Violência contra a pessoa** | | |
+| Tentativa de homicídio (inclui tentativa de feminicídio) | Tentativa de homicídio + tentativa de feminicídio (veja abaixo) | vítimas |
+| Tentativa de feminicídio (desde out. 2024) | Tentativa de feminicídio, em coluna própria desde outubro de 2024 | vítimas |
+| Lesão corporal dolosa | Agressão intencional com ferimento | vítimas |
+| Estupro | Estupro | vítimas |
+| Ameaça | Ameaça | vítimas |
+| **Roubos** | | |
 | Roubos (total) | Soma de 13 tipos: a transeunte, de celular, em coletivo, de veículo, de carga, a comércio, a residência, a banco, de caixa eletrônico, com condução para saque, após saque, de bicicleta e outros | casos |
 | Roubos de rua | Roubo a transeunte + roubo de celular + roubo em coletivo | casos |
+| Roubo a pedestre | Roubo a transeunte (sem os de celular, que o ISP separa) | casos |
+| Roubo de celular | Roubo de telefone celular | casos |
+| Roubo em ônibus e outros coletivos | Roubo em coletivo | casos |
 | Roubo de veículo | Roubo de veículo | casos |
 | Roubo de carga | Roubo de carga, de carga de combustível, de veículo com carga e parcial de carga | casos |
+| Roubo a estabelecimento comercial | Roubo a estabelecimento comercial | casos |
+| Roubo a residência | Roubo a residência | casos |
+| **Furtos e golpes** | | |
 | Furtos (total) | Soma de 6 tipos: de veículo, a transeunte, em coletivo, de celular, de bicicleta e outros | casos |
-| Estupro | Estupro | vítimas |
+| Furto a pedestre | Furto a transeunte (sem os de celular) | casos |
+| Furto de celular | Furto de telefone celular | casos |
+| Furto de veículo | Furto de veículo | casos |
+| Estelionato (golpes) | Estelionato | casos |
+| Extorsão | Extorsão | casos |
+| **Trânsito e outros registros** | | |
+| Homicídio culposo no trânsito | Homicídio culposo de trânsito: atropelamento, colisão e outros | vítimas |
+| Lesão corporal culposa no trânsito | Lesão corporal culposa de trânsito | vítimas |
+| Pessoas desaparecidas | Registro de pessoa desaparecida (não é crime) | vítimas |
 | Policiais militares mortos em serviço | Policiais militares mortos em serviço | vítimas |
 
 Cuidados com indicadores específicos:
@@ -67,6 +92,16 @@ Cuidados com indicadores específicos:
   14.994/2024), e o ISP passou a contá-lo à parte do homicídio doloso. Antes, os feminicídios
   estavam dentro do homicídio doloso. Para a série não cair de forma artificial em outubro de
   2024, o site soma as duas colunas. A letalidade violenta do ISP já inclui o feminicídio.
+  O feminicídio também aparece como indicador próprio, só a partir de outubro de 2024: antes
+  disso o dado não existe nesse arquivo, e o site deixa os meses em branco em vez de mostrar
+  zero. Por isso o feminicídio não aparece na parte de gasto, que compara anos desde 2014.
+- **Tentativa de feminicídio:** pela mesma lei, desde outubro de 2024 o ISP publica a tentativa
+  de feminicídio à parte da tentativa de homicídio. O site soma as duas na tentativa de
+  homicídio. Somadas, a série não tem quebra (média de 345 por mês de julho a setembro de 2024
+  e de 346 de outubro a dezembro), sinal de que o ISP de fato tirou uma da outra.
+- **Crimes que dependem de a vítima ir à delegacia,** como estelionato, ameaça e furto, mudam
+  também quando fica mais fácil ou mais difícil registrar. Uma alta pode ser mais crime, mais
+  registro ou as duas coisas.
 - **Estupro antes de 2009:** em 2009 a lei passou a tratar o atentado violento ao pudor como
   estupro. Antes de 2009, o ISP soma os dois na mesma coluna. Isso só afeta a série do estado
   (o gráfico da visão geral), porque a série por área começa em 2014.

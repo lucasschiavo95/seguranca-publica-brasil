@@ -21,18 +21,61 @@ PRIMEIRO_ANO = 2014
 
 # Indicadores do ISP-RJ usados no painel: coluna -> nome para exibir
 INDICADORES = {
+    # Mortes violentas
     "letalidade_violenta": "Letalidade violenta",
     "hom_doloso": "Homicídio doloso (inclui feminicídio)",
+    "feminicidio": "Feminicídio (desde out. 2024)",
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",
+    # Violência contra a pessoa
+    "tentat_hom": "Tentativa de homicídio (inclui tentativa de feminicídio)",
+    "tentativa_feminicidio": "Tentativa de feminicídio (desde out. 2024)",
+    "lesao_corp_dolosa": "Lesão corporal dolosa",
+    "estupro": "Estupro",
+    "ameaca": "Ameaça",
+    # Roubos
     "total_roubos": "Roubos (total)",
     "roubo_rua": "Roubos de rua",
+    "roubo_transeunte": "Roubo a pedestre",
+    "roubo_celular": "Roubo de celular",
+    "roubo_em_coletivo": "Roubo em ônibus e outros coletivos",
     "roubo_veiculo": "Roubo de veículo",
     "roubo_carga": "Roubo de carga",
+    "roubo_comercio": "Roubo a estabelecimento comercial",
+    "roubo_residencia": "Roubo a residência",
+    # Furtos e golpes
     "total_furtos": "Furtos (total)",
-    "estupro": "Estupro",
+    "furto_transeunte": "Furto a pedestre",
+    "furto_celular": "Furto de celular",
+    "furto_veiculos": "Furto de veículo",
+    "estelionato": "Estelionato (golpes)",
+    "extorsao": "Extorsão",
+    # Trânsito e outros registros
+    "hom_culposo": "Homicídio culposo no trânsito",
+    "lesao_corp_culposa": "Lesão corporal culposa no trânsito",
+    "pessoas_desaparecidas": "Pessoas desaparecidas",
     "pol_militares_mortos_serv": "Policiais militares mortos em serviço",
 }
+
+# Grupos dos menus do site, na ordem de INDICADORES
+GRUPOS = {
+    "Mortes violentas": ["letalidade_violenta", "hom_doloso", "feminicidio", "hom_por_interv_policial", "latrocinio"],
+    "Violência contra a pessoa": ["tentat_hom", "tentativa_feminicidio", "lesao_corp_dolosa", "estupro", "ameaca"],
+    "Roubos": ["total_roubos", "roubo_rua", "roubo_transeunte", "roubo_celular", "roubo_em_coletivo", "roubo_veiculo",
+               "roubo_carga", "roubo_comercio", "roubo_residencia"],
+    "Furtos e golpes": ["total_furtos", "furto_transeunte", "furto_celular", "furto_veiculos", "estelionato", "extorsao"],
+    "Trânsito e outros registros": ["hom_culposo", "lesao_corp_culposa", "pessoas_desaparecidas",
+                                    "pol_militares_mortos_serv"],
+}
+assert [k for g in GRUPOS.values() for k in g] == list(INDICADORES), "GRUPOS e INDICADORES não batem"
+
+# Indicadores que só existem a partir de um mês. Antes dele o dado não existe (não é zero).
+INICIO = {"feminicidio": "2024-10", "tentativa_feminicidio": "2024-10"}
+
+
+def existe(coluna: str, mes: str) -> bool:
+    """Se o indicador já existia no mês (AAAA-MM)."""
+    return mes >= INICIO.get(coluna, "")
 
 
 def numero(texto: str) -> float:
@@ -49,10 +92,14 @@ def valor(linha: dict, coluna: str) -> float:
     contá-lo em hom_doloso, passando a publicá-lo na coluna feminicidio. Antes disso a coluna
     vem zerada e os feminicídios estão dentro de hom_doloso. Somar as duas mantém a série de
     homicídio comparável ao longo do tempo. A letalidade violenta do ISP já inclui o feminicídio.
+    O mesmo vale para a tentativa: desde outubro de 2024 a tentativa de feminicídio sai da
+    tentativa de homicídio e vai para a coluna tentativa_feminicidio.
     """
     v = numero(linha[coluna])
     if coluna == "hom_doloso":
         v += numero(linha.get("feminicidio"))
+    elif coluna == "tentat_hom":
+        v += numero(linha.get("tentativa_feminicidio"))
     return v
 
 
@@ -167,13 +214,16 @@ def main() -> None:
             "gasto_real_por_habitante": round(gasto[ano] * fator / pop, 2),
         }
         for coluna in INDICADORES:
-            linha[coluna] = int(crimes[ano][coluna])
-            linha[f"{coluna}_taxa"] = round(crimes[ano][coluna] / pop * 100_000, 2)
+            # Ano com algum mês anterior ao início do indicador fica vazio
+            completo = existe(coluna, f"{ano}-01")
+            linha[coluna] = int(crimes[ano][coluna]) if completo else None
+            linha[f"{coluna}_taxa"] = round(crimes[ano][coluna] / pop * 100_000, 2) if completo else None
         linhas.append(linha)
 
     saida = {
         "mes_base_ipca": mes_base,
         "indicadores": INDICADORES,
+        "inicio": INICIO,
         "anos": linhas,
         "fontes": {
             "gasto": "SICONFI/Tesouro Nacional, DCA Anexo I-E, função 06, despesa liquidada, Governo do Estado do RJ",

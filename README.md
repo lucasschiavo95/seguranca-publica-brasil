@@ -10,7 +10,8 @@ etapa de build.
 
 - **Visão geral:** os últimos 12 meses comparados com os 12 anteriores e a série mensal do
   estado desde 2003.
-- **Consulta:** qualquer indicador para até cinco áreas lado a lado, por ano ou por mês, em
+- **Consulta:** qualquer um dos 29 indicadores (mortes violentas, violência contra a pessoa,
+  roubos, furtos e golpes, trânsito) para até cinco áreas lado a lado, por ano ou por mês, em
   taxa por 100 mil habitantes ou em registros, no período escolhido. A consulta fica no
   endereço da página, para compartilhar, e pode ser baixada em CSV.
 - **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em

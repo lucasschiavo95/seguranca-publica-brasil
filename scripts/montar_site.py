@@ -20,7 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import gerar_metodologia
-from montar_base import INDICADORES, estimativas_municipais, nomes_ibge, valor
+from montar_base import GRUPOS, INDICADORES, INICIO, estimativas_municipais, existe, nomes_ibge, valor
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -103,6 +103,10 @@ def acao_policial(area_da_linha: dict[tuple[str, str], str], meses_estado: list[
                 serie = areas[area][k]
                 serie[i_area[mes]] = (serie[i_area[mes]] or 0) + v
     inicio = {k: meses_estado[next(i for i, v in enumerate(s) if v is not None)] for k, s in estado.items()}
+    # Numa área, um mês sem linha na fonte depois do início do indicador é zero
+    for serie_area in areas.values():
+        for k, s in serie_area.items():
+            serie_area[k] = [0 if v is None and m >= inicio[k] else v for v, m in zip(s, meses_areas)]
 
     # Roubos e furtos de veículo, para dar a escala dos veículos recuperados
     subtraidos = [0] * len(meses_estado)
@@ -206,6 +210,12 @@ def main() -> None:
             a["serie"][c][idx[chave(l)]] += int(valor(l, c))
         area_da_linha[(l["cisp"].strip(), chave(l))] = nome
 
+    # Antes do início de um indicador, o mês fica nulo (o dado não existia)
+    for a in areas.values():
+        for c in INICIO:
+            a["serie"][c] = [v if existe(c, m) else None for v, m in zip(a["serie"][c], meses)]
+    soma = lambda vs: None if any(v is None for v in vs) else sum(vs)
+
     lista = []
     for nome, a in sorted(areas.items(), key=lambda kv: sem_acento(kv[0])):
         pop = {ano: sum(pop_mun[m][ano] for m in a["isp"]) for ano in anos}
@@ -213,17 +223,18 @@ def main() -> None:
                       "populacao": pop, "serie": a["serie"]})
     total = {"nome": "Estado do Rio de Janeiro", "regiao": "Estado", "municipios": [], "codigos": [],
              "populacao": {ano: sum(x["populacao"][ano] for x in lista) for ano in anos},
-             "serie": {c: [sum(x["serie"][c][i] for x in lista) for i in range(len(meses))] for c in INDICADORES}}
+             "serie": {c: [soma([x["serie"][c][i] for x in lista]) for i in range(len(meses))] for c in INDICADORES}}
 
     (SAIDA / "areas.json").write_text(json.dumps({
-        "meses": meses, "indicadores": INDICADORES, "areas": [total] + lista,
+        "meses": meses, "indicadores": INDICADORES, "grupos": GRUPOS, "inicio": INICIO, "areas": [total] + lista,
         "fontes": {"crimes": "ISP-RJ, BaseDPEvolucaoMensalCisp.csv",
                    "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados"},
     }, ensure_ascii=False, separators=(",", ":")))
 
     (SAIDA / "estado_mensal.json").write_text(json.dumps({
-        "meses": meses_estado, "indicadores": INDICADORES, "meses_sem_errata": sem_errata,
-        "serie": {c: [int(estado[m][c]) for m in meses_estado] for c in INDICADORES},
+        "meses": meses_estado, "indicadores": INDICADORES, "grupos": GRUPOS, "inicio": INICIO,
+        "meses_sem_errata": sem_errata,
+        "serie": {c: [int(estado[m][c]) if existe(c, m) else None for m in meses_estado] for c in INDICADORES},
     }, ensure_ascii=False, separators=(",", ":")))
 
     serie_anual = json.loads((RAIZ / "dados" / "serie_anual.json").read_text())

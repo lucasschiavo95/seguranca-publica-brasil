@@ -14,8 +14,12 @@ OK      total_roubos = soma das partes
         0 de 38684 linhas não fecham
 AVISO   total_furtos = soma das partes
         146 de 38684 linhas não fecham, nos meses 2025-09, 2025-10, 2025-11, 2025-12 (erro do ISP; o site usa o total publicado)
-OK      feminicídio aparece em coluna própria só a partir de out/2024 (Lei 14.994/2024)
-        0 linhas com feminicídio antes de out/2024
+OK      feminicidio aparece em coluna própria só a partir de 2024-10 (Lei 14.994/2024)
+        0 linhas com valor antes de 2024-10
+OK      tentativa_feminicidio aparece em coluna própria só a partir de 2024-10 (Lei 14.994/2024)
+        0 linhas com valor antes de 2024-10
+OK      tentativa de homicídio + de feminicídio sem quebra em out/2024
+        média de jul. a set. de 2024: 345; de out. a dez.: 346
 
 2. Soma das delegacias contra o arquivo estadual oficial do ISP
 
@@ -23,22 +27,58 @@ OK      letalidade_violenta, 2003-01 a 2026-11
         0 meses diferentes; total nosso 139,872, ISP 139,872
 OK      hom_doloso, 2003-01 a 2026-11
         0 meses diferentes; total nosso 111,574, ISP 111,574
+OK      feminicidio, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 229, ISP 229
 OK      hom_por_interv_policial, 2003-01 a 2026-11
         0 meses diferentes; total nosso 23,584, ISP 23,584
 OK      latrocinio, 2003-01 a 2026-11
         0 meses diferentes; total nosso 3,611, ISP 3,611
+OK      tentat_hom, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 108,775, ISP 108,775
+OK      tentativa_feminicidio, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 694, ISP 694
+OK      lesao_corp_dolosa, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 1,716,144, ISP 1,716,144
+OK      estupro, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 114,228, ISP 114,228
+OK      ameaca, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 1,607,712, ISP 1,607,712
 AVISO   total_roubos, 2003-01 a 2026-11
         1 meses diferentes; total nosso 3,240,503, ISP 3,240,504; ex.: [('2026-04', -1.0)]
 OK      roubo_rua, 2003-01 a 2026-11
         0 meses diferentes; total nosso 1,817,049, ISP 1,817,049
+OK      roubo_transeunte, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 1,279,527, ISP 1,279,527
+OK      roubo_celular, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 331,504, ISP 331,504
+OK      roubo_em_coletivo, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 206,018, ISP 206,018
 OK      roubo_veiculo, 2003-01 a 2026-11
         0 meses diferentes; total nosso 731,858, ISP 731,858
 OK      roubo_carga, 2003-01 a 2026-11
         0 meses diferentes; total nosso 117,264, ISP 117,264
+OK      roubo_comercio, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 115,760, ISP 115,760
+OK      roubo_residencia, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 30,666, ISP 30,666
 OK      total_furtos, 2003-01 a 2026-11
         0 meses diferentes; total nosso 3,767,912, ISP 3,767,912
-OK      estupro, 2003-01 a 2026-11
-        0 meses diferentes; total nosso 114,228, ISP 114,228
+OK      furto_transeunte, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 522,190, ISP 522,190
+OK      furto_celular, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 503,278, ISP 503,278
+OK      furto_veiculos, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 423,425, ISP 423,425
+OK      estelionato, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 1,273,249, ISP 1,273,249
+OK      extorsao, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 46,876, ISP 46,876
+OK      hom_culposo, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 54,143, ISP 54,143
+OK      lesao_corp_culposa, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 821,464, ISP 821,464
+OK      pessoas_desaparecidas, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 125,766, ISP 125,766
 OK      pol_militares_mortos_serv, 2003-01 a 2026-11
         0 meses diferentes; total nosso 509, ISP 509
 
@@ -48,22 +88,58 @@ OK      letalidade_violenta: estado = soma das 82 áreas = série estadual
         total 65,796 registros desde 2014-01
 OK      hom_doloso: estado = soma das 82 áreas = série estadual
         total 50,054 registros desde 2014-01
+OK      feminicidio: estado = soma das 82 áreas = série estadual
+        total 229 registros desde 2024-10
 OK      hom_por_interv_policial: estado = soma das 82 áreas = série estadual
         total 13,517 registros desde 2014-01
 OK      latrocinio: estado = soma das 82 áreas = série estadual
         total 1,617 registros desde 2014-01
+OK      tentat_hom: estado = soma das 82 áreas = série estadual
+        total 62,551 registros desde 2014-01
+OK      tentativa_feminicidio: estado = soma das 82 áreas = série estadual
+        total 694 registros desde 2024-10
+OK      lesao_corp_dolosa: estado = soma das 82 áreas = série estadual
+        total 838,911 registros desde 2014-01
+OK      estupro: estado = soma das 82 áreas = série estadual
+        total 69,361 registros desde 2014-01
+OK      ameaca: estado = soma das 82 áreas = série estadual
+        total 822,914 registros desde 2014-01
 OK      total_roubos: estado = soma das 82 áreas = série estadual
         total 1,899,412 registros desde 2014-01
 OK      roubo_rua: estado = soma das 82 áreas = série estadual
         total 1,095,045 registros desde 2014-01
+OK      roubo_transeunte: estado = soma das 82 áreas = série estadual
+        total 730,166 registros desde 2014-01
+OK      roubo_celular: estado = soma das 82 áreas = série estadual
+        total 245,874 registros desde 2014-01
+OK      roubo_em_coletivo: estado = soma das 82 áreas = série estadual
+        total 119,005 registros desde 2014-01
 OK      roubo_veiculo: estado = soma das 82 áreas = série estadual
         total 425,640 registros desde 2014-01
 OK      roubo_carga: estado = soma das 82 áreas = série estadual
         total 76,113 registros desde 2014-01
+OK      roubo_comercio: estado = soma das 82 áreas = série estadual
+        total 56,278 registros desde 2014-01
+OK      roubo_residencia: estado = soma das 82 áreas = série estadual
+        total 12,884 registros desde 2014-01
 OK      total_furtos: estado = soma das 82 áreas = série estadual
         total 2,053,732 registros desde 2014-01
-OK      estupro: estado = soma das 82 áreas = série estadual
-        total 69,361 registros desde 2014-01
+OK      furto_transeunte: estado = soma das 82 áreas = série estadual
+        total 257,307 registros desde 2014-01
+OK      furto_celular: estado = soma das 82 áreas = série estadual
+        total 309,176 registros desde 2014-01
+OK      furto_veiculos: estado = soma das 82 áreas = série estadual
+        total 208,161 registros desde 2014-01
+OK      estelionato: estado = soma das 82 áreas = série estadual
+        total 1,024,297 registros desde 2014-01
+OK      extorsao: estado = soma das 82 áreas = série estadual
+        total 29,812 registros desde 2014-01
+OK      hom_culposo: estado = soma das 82 áreas = série estadual
+        total 26,186 registros desde 2014-01
+OK      lesao_corp_culposa: estado = soma das 82 áreas = série estadual
+        total 364,567 registros desde 2014-01
+OK      pessoas_desaparecidas: estado = soma das 82 áreas = série estadual
+        total 69,537 registros desde 2014-01
 OK      pol_militares_mortos_serv: estado = soma das 82 áreas = série estadual
         total 244 registros desde 2014-01
 OK      cada município do estado aparece em uma área só

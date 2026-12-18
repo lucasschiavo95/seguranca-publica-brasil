@@ -17,7 +17,7 @@
   const cor = (i) => `var(${CORES[i % CORES.length]})`;
   const $ = (sel) => document.querySelector(sel);
 
-  let AREAS, ESTADO, GASTO, IND, MAPA;
+  let AREAS, ESTADO, GASTO, IND, MAPA, INICIO;
 
   // Ação policial: o que cada número conta (detalhes em metodologia.html)
   const DESCRICOES_ACOES = {
@@ -47,6 +47,24 @@
     total_furtos: 'Todos os furtos, isto é, subtrações sem violência: de veículo, de celular, a pedestres, em coletivos e outros. Boa parte não é registrada. Conta casos.',
     estupro: 'Estupros registrados, contra vítimas de qualquer idade. É um crime com muita subnotificação. Conta vítimas.',
     pol_militares_mortos_serv: 'Policiais militares mortos durante o serviço. Conta vítimas.',
+    feminicidio: 'Assassinato de mulher por razões da condição de sexo feminino, como violência doméstica. Virou crime autônomo em outubro de 2024 (Lei 14.994/2024), quando o ISP passou a publicá-lo à parte; antes estava dentro do homicídio doloso. Conta vítimas.',
+    tentat_hom: 'Tentativas de assassinato em que a vítima sobreviveu, incluindo as tentativas de feminicídio, que o ISP publica à parte desde outubro de 2024. Conta vítimas.',
+    tentativa_feminicidio: 'Tentativas de feminicídio. O ISP as publica à parte desde outubro de 2024; antes estavam dentro da tentativa de homicídio. Conta vítimas.',
+    lesao_corp_dolosa: 'Agressões intencionais que causam ferimento, inclusive as de violência doméstica. Conta vítimas.',
+    ameaca: 'Ameaças de causar mal grave, por palavra, gesto ou escrito. Depende muito de a vítima registrar. Conta vítimas.',
+    roubo_transeunte: 'Roubos a pessoas na rua, sem contar os de celular, que o ISP separa. Conta casos.',
+    roubo_celular: 'Roubos em que o celular foi levado. Conta casos.',
+    roubo_em_coletivo: 'Roubos dentro de ônibus, vans e outros veículos de transporte coletivo. Conta casos.',
+    roubo_comercio: 'Roubos a lojas, bares, farmácias e outros estabelecimentos comerciais. Conta casos.',
+    roubo_residencia: 'Roubos dentro de casas e apartamentos. Conta casos.',
+    furto_transeunte: 'Furtos a pessoas na rua, sem violência, sem contar os de celular. Conta casos.',
+    furto_celular: 'Furtos de celular, sem violência ou ameaça. Conta casos.',
+    furto_veiculos: 'Furtos de carros, motos e outros veículos, sem violência. Conta casos.',
+    estelionato: 'Golpes para obter vantagem enganando a vítima, como fraudes por telefone, internet e Pix. Conta casos.',
+    extorsao: 'Constranger alguém, com violência ou ameaça, a entregar dinheiro ou bens. Inclui a cobrança de "taxas" por grupos armados quando registrada. Conta casos.',
+    hom_culposo: 'Mortes no trânsito sem intenção de matar: atropelamentos, colisões e outros acidentes registrados na polícia. Conta vítimas.',
+    lesao_corp_culposa: 'Feridos no trânsito sem intenção de ferir: atropelamentos, colisões e outros acidentes. Conta vítimas.',
+    pessoas_desaparecidas: 'Registros de desaparecimento de pessoas. Não é crime em si; muitas pessoas são encontradas depois. Conta vítimas.',
   };
 
   // ---------- utilidades ----------
@@ -61,8 +79,15 @@
     return e;
   }
 
-  function preencherIndicadores(select, padrao) {
-    select.replaceChildren(...Object.entries(IND).map(([k, v]) => new Option(v, k, k === padrao, k === padrao)));
+  // Menus de indicador agrupados por tipo. Com soAnuais, ficam de fora os indicadores que
+  // começam depois de 2014 e por isso não têm a série anual completa.
+  function preencherIndicadores(select, padrao, soAnuais) {
+    const grupos = Object.entries(AREAS.grupos).map(([nome, ks]) => {
+      const g = el('optgroup', { label: nome });
+      for (const k of ks) if (!soAnuais || !INICIO[k]) g.append(new Option(IND[k], k, k === padrao, k === padrao));
+      return g;
+    }).filter((g) => g.children.length);
+    select.replaceChildren(...grupos);
   }
 
   function ligarDescricao(select, alvo) {
@@ -253,7 +278,7 @@
 
   function somaUltimos(serie, n, desloc) {
     const fim = serie.length - desloc;
-    return d3.sum(serie.slice(fim - n, fim));
+    return fim - n < 0 ? null : somaCompleta(serie.slice(fim - n, fim));
   }
 
   // ---------- visão geral ----------
@@ -261,8 +286,11 @@
     estupro: 'Até 2008 o ISP somava o atentado violento ao pudor ao estupro; em 2009 a lei passou a tratar os dois como estupro. A comparação com os anos anteriores a 2009 não é direta.',
   };
 
-  // Soma móvel de 12 meses: cada mês com os 11 anteriores
-  const soma12 = (s) => s.map((_, i) => (i >= 11 ? d3.sum(s.slice(i - 11, i + 1)) : null));
+  // Soma móvel de 12 meses: cada mês com os 11 anteriores (nula se faltar algum mês)
+  const somaCompleta = (vs) => (vs.some((v) => v == null) ? null : d3.sum(vs));
+  const soma12 = (s) => s.map((_, i) => (i >= 11 ? somaCompleta(s.slice(i - 11, i + 1)) : null));
+  // Índice do primeiro mês com dado
+  const primeiroComDado = (s) => Math.max(0, s.findIndex((v) => v != null));
 
   function minigrafico(valores) {
     const W = 200, H = 34;
@@ -289,6 +317,7 @@
       ['total_roubos', 'Roubos'],
       ['total_furtos', 'Furtos'],
       ['estupro', 'Estupros'],
+      ['estelionato', 'Estelionatos (golpes)'],
     ];
     const box = $('#cartoes');
     box.replaceChildren();
@@ -326,7 +355,9 @@
     const no = $('#vg-grafico');
     const desenhar = () => {
       const k = sel.value;
-      const serie = ESTADO.serie[k];
+      const i0 = primeiroComDado(ESTADO.serie[k]);
+      const meses = ESTADO.meses.slice(i0);
+      const serie = ESTADO.serie[k].slice(i0);
       const pts = meses.map((m, i) => ({ x: parseMes(m), y: serie[i], rotulo: nomeMes(m), mes: m }));
       const mov = soma12(serie);
       const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
@@ -341,20 +372,25 @@
       // O que o gráfico mostra, em uma frase
       const atual = mov[mov.length - 1];
       const validos = mov.map((d, i) => [d, i]).filter(([d]) => d != null);
-      const [pico, iPico] = validos.reduce((m, c) => (c[0] > m[0] ? c : m));
-      const [piso] = validos.reduce((m, c) => (c[0] < m[0] ? c : m));
       const leitura = $('#vg-leitura');
       leitura.replaceChildren(document.createTextNode(`${IND[k]}: `), el('b', { text: f0(atual) }),
         document.createTextNode(' registros nos últimos 12 meses'));
-      if (atual >= pico) leitura.append(document.createTextNode(', o maior nível da série.'));
+      // Pico e piso só fazem sentido com alguns anos de série
+      if (validos.length < 36) leitura.append(document.createTextNode('.'));
       else {
-        leitura.append(document.createTextNode(', '), el('b', { text: `${f0((1 - atual / pico) * 100)}%` }),
-          document.createTextNode(` abaixo do pico (${f0(pico)} nos 12 meses até ${nomeMes(meses[iPico])})`));
-        leitura.append(document.createTextNode(atual <= piso ? ' e o menor nível desde 2003.' : '.'));
+        const [pico, iPico] = validos.reduce((m, c) => (c[0] > m[0] ? c : m));
+        const [piso] = validos.reduce((m, c) => (c[0] < m[0] ? c : m));
+        if (atual >= pico) leitura.append(document.createTextNode(', o maior nível da série.'));
+        else {
+          leitura.append(document.createTextNode(', '), el('b', { text: `${f0((1 - atual / pico) * 100)}%` }),
+            document.createTextNode(` abaixo do pico (${f0(pico)} nos 12 meses até ${nomeMes(meses[iPico])})`));
+          leitura.append(document.createTextNode(atual <= piso ? ` e o menor nível desde ${anoDe(meses[0])}.` : '.'));
+        }
       }
       const aviso = $('#vg-aviso');
-      aviso.textContent = AVISOS[k] || '';
-      aviso.hidden = !AVISOS[k];
+      const avisoTexto = AVISOS[k] || (INICIO[k] ? `O ISP só publica este indicador à parte desde ${nomeMesLongo(INICIO[k])}.` : '');
+      aviso.textContent = avisoTexto;
+      aviso.hidden = !avisoTexto;
 
       // Tabela: totais dos anos completos
       const porAno = d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])
@@ -407,13 +443,18 @@
           const m = meses[i];
           const pop = a.populacao[anoDe(m)];
           const n = a.serie[estado.ind][i];
-          linhas.push({ area: a.nome, periodo: m, rotulo: nomeMes(m), x: parseMes(m), registros: n, populacao: pop, taxa: n / pop * 1e5 });
+          linhas.push({ area: a.nome, periodo: m, rotulo: nomeMes(m), x: parseMes(m), registros: n, populacao: pop, taxa: n == null ? null : n / pop * 1e5 });
         }
       }
     } else {
       const porAno = d3.group(d3.range(i0, i1 + 1), (i) => anoDe(meses[i]));
-      const completos = [...porAno].filter(([, idx]) => idx.length === 12).map(([ano]) => ano);
-      anosIncompletos = [...porAno.keys()].filter((ano) => !completos.includes(ano));
+      // Ano completo: os 12 meses no período e o indicador já existente em todos eles
+      const ind = estado.ind;
+      const completos = [...porAno].filter(([, idx]) => idx.length === 12
+        && areas.every((a) => idx.every((i) => a.serie[ind][i] != null))).map(([ano]) => ano);
+      // Anos de antes de o indicador existir já são explicados no aviso do início
+      const desde = INICIO[ind] ? anoDe(INICIO[ind]) : 0;
+      anosIncompletos = [...porAno.keys()].filter((ano) => !completos.includes(ano) && ano > desde);
       for (const a of areas) {
         for (const ano of completos) {
           const n = d3.sum(porAno.get(ano), (i) => a.serie[estado.ind][i]);
@@ -451,7 +492,9 @@
     const { linhas, anosIncompletos } = dadosConsulta();
     const aviso = $('#cs-aviso');
     const msgs = [];
-    if (anosIncompletos.length) msgs.push(`${anosIncompletos.join(' e ')} ${anosIncompletos.length > 1 ? 'ficam' : 'fica'} de fora porque o período não cobre o ano inteiro. Para ver ${anosIncompletos.length > 1 ? 'esses anos' : 'esse ano'}, agrupe por mês.`);
+    if (INICIO[estado.ind]) msgs.push(`O ISP só publica este indicador à parte desde ${nomeMesLongo(INICIO[estado.ind])}; antes disso ele não aparece no gráfico.`);
+    const lista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : String(xs[0]));
+    if (anosIncompletos.length) msgs.push(`${lista(anosIncompletos)} ${anosIncompletos.length > 1 ? 'ficam' : 'fica'} de fora porque o período não cobre o ano inteiro. Para ver ${anosIncompletos.length > 1 ? 'esses anos' : 'esse ano'}, agrupe por mês.`);
     const pequenas = estado.areas.map((n) => AREAS.areas.find((a) => a.nome === n)).filter((a) => a.populacao[anoDe(AREAS.meses[AREAS.meses.length - 1])] < 50000);
     if (pequenas.length && estado.medida === 'taxa') msgs.push(`${pequenas.map((a) => a.nome).join(', ')} ${pequenas.length > 1 ? 'têm' : 'tem'} menos de 50 mil habitantes: poucos casos mudam muito a taxa.`);
     aviso.textContent = msgs.join(' ');
@@ -477,7 +520,7 @@
       ...estado.areas.map((n) => el('th', { text: `${n} (${unidade})` })));
     const corpo = periodos.map((p) => el('tr', null,
       el('td', { text: estado.agrupar === 'mes' ? nomeMes(p) : p }),
-      ...estado.areas.map((n) => { const l = linhas.find((q) => q.area === n && q.periodo === p); return el('td', { text: l ? fmt(l[medida]) : '—' }); })));
+      ...estado.areas.map((n) => { const l = linhas.find((q) => q.area === n && q.periodo === p); return el('td', { text: l && l[medida] != null ? fmt(l[medida]) : '—' }); })));
     tab.replaceChildren(el('thead', null, cab), el('tbody', null, ...corpo));
     atualizarConsulta.linhas = linhas;
   }
@@ -525,7 +568,7 @@
       const linhas = atualizarConsulta.linhas || [];
       baixarCSV(`consulta_${estado.ind}.csv`,
         ['area', 'periodo', 'indicador', 'registros', 'populacao', 'taxa_por_100_mil'],
-        linhas.map((l) => [l.area, l.periodo, IND[estado.ind], l.registros, l.populacao, csvNum(l.taxa, 3)]));
+        linhas.map((l) => [l.area, l.periodo, IND[estado.ind], l.registros ?? '', l.populacao, csvNum(l.taxa, 3)]));
     });
     $('#cs-copiar').addEventListener('click', async () => {
       const ok = $('#cs-copiado');
@@ -834,7 +877,7 @@
       `a queda começou antes do maior aumento do gasto, em 2022.`;
 
     const sel = $('#gs-indicador');
-    preencherIndicadores(sel, 'letalidade_violenta');
+    preencherIndicadores(sel, 'letalidade_violenta', true);
     const no = $('#gs-grafico');
     const desenhar = () => {
       const k = sel.value;
@@ -922,7 +965,7 @@
     if (!r.ok) throw new Error(`${u}: ${r.status}`);
     return r.json();
   }))).then(([areas, estadoMensal, gastoDados, mapa]) => {
-    AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores; MAPA = mapa;
+    AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores; MAPA = mapa; INICIO = areas.inicio || {};
     const revisar = ESTADO.meses_sem_errata || [];
     if (revisar.length) {
       // "outubro e novembro de 2026" quando os meses são do mesmo ano
