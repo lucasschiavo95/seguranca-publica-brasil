@@ -288,7 +288,7 @@ OK      todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos
 OK      cada indicador de cada estado = soma dos meses dos eventos do Sinesp
         diferentes: nenhum
 OK      Brasil = soma dos 27 estados
-        mortes violentas intencionais em 2025: 41,135
+        mortes violentas intencionais em 2025: 41,223
 OK      RJ no Sinesp = ISP: Latrocínio
         iguais de 2018 a 2025
 OK      RJ no Sinesp = ISP: Morte por intervenção de agente do Estado
