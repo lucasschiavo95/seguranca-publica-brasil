@@ -33,12 +33,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
+from montar_base import SIGLAS
+
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "dados" / "gasto_uf.json"
 API = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
 PRIMEIRO_ANO = 2019  # a MSC dos estados começa em 2019
-UFS = ["11", "12", "13", "14", "15", "16", "17", "21", "22", "23", "24", "25", "26", "27", "28", "29",
-       "31", "32", "33", "35", "41", "42", "43", "50", "51", "52", "53"]
+UFS = list(SIGLAS)
 LIQUIDADA = {"622130300", "622130400"}
 PARTES = ("ativos", "inativos", "custeio", "investimento", "outros")
 

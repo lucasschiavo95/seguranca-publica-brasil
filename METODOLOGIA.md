@@ -414,11 +414,13 @@ inconsistências do próprio ISP.
    - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
      aviso e as aposentadorias não são separadas.
    - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
-10. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
-   feitas a partir dos dados do ISP. As diferenças de 1 a 3 registros vêm das revisões que o
-   ISP faz depois de divulgar um mês.
+10. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
+   próprio ISP (item 1). Como checagem extra, os números abaixo foram comparados com notícias
+   feitas a partir dos dados do ISP; elas são fonte secundária e servem só para mostrar que o
+   site chega aos mesmos totais que a imprensa. As diferenças de 1 a 3 registros vêm das
+   revisões que o ISP faz depois de divulgar um mês.
 
-| Número | Site | Divulgado | Fonte |
+| Número | Site | Divulgado | Notícia |
 |---|---|---|---|
 | Letalidade violenta em 2024 | 3.809 | 3.809 | [LexLegal](https://lexlegal.com.br/?p=53397), com dados do ISP |
 | Mortes por intervenção do Estado em 2024 | 703 | 703 | [LexLegal](https://lexlegal.com.br/?p=53397) |

@@ -186,7 +186,7 @@ teste("a parte de gasto usa a mesma população que a consulta", all(a == b for 
 
 mostrar("\n6. Taxas\n")
 ultimo_ano = int(areas["meses"][-1][:4])
-for a in [estado] + [x for x in lista if x["nome"] in ("Rio de Janeiro", "Niterói", "Duque de Caxias")]:
+for a in [estado] + [x for x in lista if x["municipios"] in (["Rio de Janeiro"], ["Niterói"], ["Duque de Caxias"])]:
     c = "letalidade_violenta"
     registros = sum(a["serie"][c][-12:])
     taxa = registros / a["populacao"][str(ultimo_ano)] * 1e5
@@ -200,7 +200,7 @@ difs = []
 for a in lista:
     if len(a["municipios"]) != 1 or a["populacao"][str(ano_cmp)] < 100_000:
         continue
-    l = taxas_isp.get((sem_acento(a["nome"]), ano_cmp))
+    l = taxas_isp.get((sem_acento(a["municipios"][0]), ano_cmp))
     if not l:
         continue
     nossa = sum(a["serie"]["letalidade_violenta"][i] for i in i_ano) / a["populacao"][str(ano_cmp)] * 1e5

@@ -12,12 +12,24 @@ Saída: dados/serie_anual.json e dados/serie_anual.csv
 import csv
 import io
 import json
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
 PRIMEIRO_ANO = 2014
+
+# Código IBGE do estado -> sigla
+SIGLAS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA",
+          "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA",
+          "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR", "42": "SC", "43": "RS", "50": "MS",
+          "51": "MT", "52": "GO", "53": "DF"}
+
+
+def sem_acento(texto: str) -> str:
+    """Texto sem acentos, em minúsculas: para casar nomes de municípios entre fontes."""
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower().strip()
 
 # Indicadores do ISP-RJ usados no painel: coluna -> nome para exibir
 INDICADORES = {
@@ -191,19 +203,30 @@ def ipca_numero_indice() -> tuple[dict[str, float], str]:
     return indice, max(indice)
 
 
+def fatores_ipca(anos) -> tuple[dict[int, float], str]:
+    """Fator que leva valores de cada ano a reais do último mês do IPCA: o índice desse mês
+    dividido pela média do índice nos 12 meses do ano. Anos sem os 12 meses ficam de fora."""
+    indice, mes_base = ipca_numero_indice()
+    fator = {}
+    for a in anos:
+        meses = [f"{a}{m:02d}" for m in range(1, 13)]
+        if all(m in indice for m in meses):
+            fator[a] = indice[mes_base] / (sum(indice[m] for m in meses) / 12)
+    return fator, mes_base
+
+
 def main() -> None:
     gasto = gasto_por_ano()
     crimes, meses = crimes_por_ano()
-    indice, mes_base = ipca_numero_indice()
+    fatores, mes_base = fatores_ipca(gasto)
     # Anos com gasto publicado, os 12 meses de crimes e os 12 meses de IPCA
-    anos = [a for a in sorted(gasto) if meses.get(a) == 12 and all(f"{a}{m:02d}" in indice for m in range(1, 13))]
+    anos = [a for a in sorted(gasto) if meses.get(a) == 12 and a in fatores]
     assert anos == list(range(PRIMEIRO_ANO, anos[-1] + 1)), f"falta algum ano na série: {anos}"
     populacao = populacao_por_ano(anos)
 
     linhas = []
     for ano in anos:
-        media_ano = sum(indice[f"{ano}{m:02d}"] for m in range(1, 13)) / 12
-        fator = indice[mes_base] / media_ano
+        fator = fatores[ano]
         pop = populacao[ano]
         linha = {
             "ano": ano,

@@ -1,0 +1,133 @@
+/* Testes do site no navegador (Playwright + axe-core).
+
+   Abre site/ num servidor local e confere, no tema claro, no escuro e no celular:
+   - cada seção monta o seu gráfico, mapa ou tabela;
+   - nenhum erro de JavaScript;
+   - nenhum "NaN", "undefined" ou "null" no texto da página;
+   - nenhuma violação de acessibilidade (WCAG 2 A e AA) apontada pelo axe-core;
+   - os controles principais funcionam (trocar estado, indicador, medida do gasto, link da comparação).
+
+   Para rodar: cd testes && npm install && npx playwright install chromium && npm test
+   Termina com erro se algum teste falhar. */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const SITE = path.resolve(__dirname, '..', 'site');
+const AXE = fs.readFileSync(process.env.AXE_PATH || require.resolve('axe-core/axe.min.js'), 'utf8');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+
+let falhas = 0;
+const ok = (cond, msg) => { console.log(`${cond ? 'OK   ' : 'FALHA'} ${msg}`); if (!cond) falhas += 1; };
+
+// Servidor estático mínimo, só para os testes
+function servir() {
+  const srv = http.createServer((req, res) => {
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const arq = path.join(SITE, url.endsWith('/') ? url + 'index.html' : url);
+    if (!arq.startsWith(SITE) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+    fs.createReadStream(arq).pipe(res);
+  });
+  return new Promise((r) => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+// O que precisa aparecer em cada seção depois de carregar
+const PRONTO = {
+  'destaques do topo': '#destaques li',
+  'cartões da visão geral': '#cartoes .cartao',
+  'gráfico da visão geral': '#vg-grafico svg path',
+  'gráfico da consulta': '#cs-grafico svg path',
+  'mapa': '#rk-mapa svg path',
+  'ranking dos estados': '#es-barras .ref-linha',
+  'tabela dos estados': '#es-tabela tr.referencia',
+  'evolução dos estados': '#es-grafico svg path',
+  'cartões da ação policial': '#ap-cartoes .cartao',
+  'gráfico da ação policial': '#ap-grafico svg path',
+  'gráfico da elucidação': '#el-grafico svg path',
+  'gráfico do gasto do RJ': '#gs-grafico svg rect',
+  'tabela do salto de 2022': '#gs-decomposicao tr',
+  'gasto dos estados': '#ge-grafico svg circle',
+};
+
+async function axe(p, nome) {
+  await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  await p.addScriptTag({ content: AXE });
+  const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'best-practice'], resultTypes: ['violations'] })).violations
+    .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
+  ok(v.length === 0, `${nome}: acessibilidade (axe)${v.length ? '\n      ' + v.join('\n      ') : ''}`);
+}
+
+async function textoSemFalhas(p, nome) {
+  const ruins = await p.evaluate(() => (document.body.innerText.match(/[^\n]{0,40}\b(NaN|undefined|null|Infinity)\b[^\n]{0,40}/g) || []));
+  ok(ruins.length === 0, `${nome}: nenhum NaN, undefined ou null no texto${ruins.length ? ': ' + ruins.slice(0, 3).join(' / ') : ''}`);
+}
+
+(async () => {
+  const srv = await servir();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const navegador = await chromium.launch();
+  const modos = [
+    ['claro', { viewport: { width: 1280, height: 900 }, colorScheme: 'light' }],
+    ['escuro', { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' }],
+    ['celular', { viewport: { width: 390, height: 844 }, colorScheme: 'light', isMobile: true, hasTouch: true }],
+  ];
+  try {
+    for (const [modo, opcoes] of modos) {
+      const p = await navegador.newPage(opcoes);
+      const erros = [];
+      p.on('pageerror', (e) => erros.push(String(e)));
+      p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+      await p.goto(base + '/');
+      for (const [parte, seletor] of Object.entries(PRONTO)) {
+        const achou = await p.waitForSelector(seletor, { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+        ok(achou, `${modo}: ${parte}`);
+      }
+      await textoSemFalhas(p, modo);
+
+      if (modo === 'claro') {
+        // Estados: trocar o estado em destaque muda a leitura e o link
+        const antes = await p.textContent('#es-leitura');
+        await p.selectOption('#es-uf', 'SP');
+        ok((await p.textContent('#es-leitura')) !== antes && (await p.textContent('#es-leitura')).includes('São Paulo'), 'claro: trocar o estado em destaque atualiza a leitura');
+        ok((await p.evaluate(() => location.hash)).includes('uf=SP'), 'claro: o link da comparação guarda o estado');
+        // Todos os indicadores dos estados desenham sem erro
+        for (const k of await p.$$eval('#es-indicador option', (os) => os.map((o) => o.value))) {
+          await p.selectOption('#es-indicador', k);
+          ok(await p.locator('#es-barras .ref-linha').count() > 0, `claro: indicador dos estados "${k}"`);
+        }
+        await textoSemFalhas(p, 'claro, depois de trocar os indicadores dos estados');
+        // Gasto dos estados: as duas medidas
+        await p.selectOption('#ge-medida', 'total');
+        ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'claro: gasto total dos estados tem pelo menos 25 pontos');
+        // Visão geral: todos os indicadores
+        for (const k of await p.$$eval('#vg-indicador option', (os) => os.map((o) => o.value))) {
+          await p.selectOption('#vg-indicador', k);
+          ok(await p.locator('#vg-grafico svg path').count() > 0, `claro: indicador da visão geral "${k}"`);
+        }
+        await textoSemFalhas(p, 'claro, depois de trocar os indicadores');
+        // Link compartilhado abre a comparação pedida (about:blank antes, para recarregar a página)
+        await p.goto('about:blank');
+        await p.goto(base + '/#estados?uf=MG&ind=fuzis&ano=2024&com=RJ');
+        await p.waitForSelector('#es-barras .ref-linha', { state: 'attached' });
+        ok(await p.$eval('#es-uf', (s) => s.value) === 'MG' && await p.$eval('#es-indicador', (s) => s.value) === 'fuzis' && await p.$eval('#es-ano', (s) => s.value) === '2024',
+          'claro: o link #estados?uf=MG&ind=fuzis&ano=2024 abre essa comparação');
+        await p.goto(base + '/');
+        await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
+      }
+      await axe(p, modo);
+      ok(erros.length === 0, `${modo}: nenhum erro de JavaScript${erros.length ? ': ' + erros.slice(0, 3).join(' / ') : ''}`);
+      await p.close();
+    }
+    const m = await navegador.newPage();
+    await m.goto(base + '/metodologia.html');
+    ok((await m.locator('h2').count()) >= 10, 'metodologia: página com as seções');
+    await axe(m, 'metodologia');
+  } finally {
+    await navegador.close();
+    srv.close();
+  }
+  console.log(`\n${falhas} teste(s) falharam.`);
+  process.exit(falhas ? 1 : 0);
+})();

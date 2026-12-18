@@ -15,12 +15,11 @@ import csv
 import io
 import json
 import math
-import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
 import gerar_metodologia
-from montar_base import GRUPOS, INDICADORES, INICIO, estimativas_municipais, existe, nomes_ibge, valor
+from montar_base import GRUPOS, INDICADORES, INICIO, estimativas_municipais, existe, nomes_ibge, sem_acento, valor
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -48,10 +47,6 @@ ACOES = {
 }
 
 
-def sem_acento(texto: str) -> str:
-    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower().strip()
-
-
 def ler_isp(nome: str = "BaseDPEvolucaoMensalCisp.csv") -> list[dict]:
     texto = (BRUTOS / nome).read_text(encoding="latin1")
     return list(csv.DictReader(io.StringIO(texto), delimiter=";"))
@@ -75,6 +70,10 @@ def fontes_acoes() -> dict[str, list[tuple[str, str, dict]]]:
         saida[fonte] = [(l[col_cisp].strip(), f"{int(l[col_ano])}-{int(l['mes']):02d}", l)
                         for l in linhas if (l[col_ano] or "").strip()]
     return saida
+
+
+# Nome de área que precisa de um complemento para não ser confundido com outra coisa
+ROTULOS = {"Rio de Janeiro": "Rio de Janeiro (capital)"}
 
 
 def acao_policial(area_da_linha: dict[tuple[str, str], str], meses_estado: list[str],
@@ -203,6 +202,8 @@ def main() -> None:
         # Nomes oficiais do IBGE (o ISP grafa alguns de outro jeito)
         membros = sorted((oficial[codigo[m]] for m in grupo), key=sem_acento)
         nome = " e ".join([", ".join(membros[:-1]), membros[-1]]) if len(membros) > 1 else membros[0]
+        # A capital tem o mesmo nome do estado: o rótulo evita confundir as duas na consulta
+        nome = ROTULOS.get(nome, nome)
         a = areas.setdefault(nome, {"regiao": regiao[sorted(grupo)[0]], "municipios": membros, "isp": sorted(grupo),
                                     "codigos": sorted(codigo[m] for m in grupo),
                                     "serie": {c: [0] * len(meses) for c in INDICADORES}})

@@ -12,7 +12,8 @@ só aquele indicador fica em branco naquele estado e ano (e no total do Brasil).
 import json
 from pathlib import Path
 
-from montar_base import ipca_numero_indice
+from gasto_estados import PARTES as PARTES_MSC
+from montar_base import SIGLAS, fatores_ipca
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -46,11 +47,6 @@ INDICADORES = {
 # Indicadores cuja taxa é por 100 mil mulheres (os demais, por 100 mil habitantes)
 POR_MULHERES = {"mvi_mulheres"}
 
-# Código IBGE do estado -> sigla
-SIGLAS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA",
-          "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA",
-          "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR", "42": "SC", "43": "RS", "50": "MS",
-          "51": "MT", "52": "GO", "53": "DF"}
 REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
 
 
@@ -107,7 +103,6 @@ def soma_ano(eventos: dict, nomes: list[str], ano: int) -> int | None:
     return sum(sum(m) for m in meses)
 
 
-PARTES_MSC = ("ativos", "inativos", "custeio", "investimento", "outros")
 MSC_TOLERANCIA = 0.10
 
 
@@ -115,9 +110,7 @@ def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
     """Gasto de cada estado com segurança, em reais do último mês do IPCA: o total da função 06
     (DCA) e, dele, as aposentadorias e pensões (MSC). Ano sem dado ou sem os 12 meses de IPCA
     fica None. Vem de gasto_estados.py."""
-    indice, mes_base = ipca_numero_indice()
-    fator = {a: indice[mes_base] / (sum(indice[f"{a}{m:02d}"] for m in range(1, 13)) / 12)
-             for a in anos if all(f"{a}{m:02d}" in indice for m in range(1, 13))}
+    fator, mes_base = fatores_ipca(anos)
     dados = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
     saida = {}
     for cod, por_ano in dados.items():

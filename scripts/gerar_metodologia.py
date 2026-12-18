@@ -68,7 +68,7 @@ def converter(md: str) -> tuple[str, str, list[tuple[str, str]]]:
             j = i + 1
             while not linhas[j].startswith("```"):
                 j += 1
-            saida.append(f"<pre><code>{html.escape(chr(10).join(linhas[i + 1:j]))}</code></pre>")
+            saida.append(f"<pre tabindex=\"0\"><code>{html.escape(chr(10).join(linhas[i + 1:j]))}</code></pre>")
             i = j + 1
             continue
         bloco = []
@@ -86,7 +86,7 @@ def converter(md: str) -> tuple[str, str, list[tuple[str, str]]]:
         elif primeira.startswith("|"):
             saida.append(tabela(bloco))
         elif primeira.startswith("    "):
-            saida.append(f"<pre><code>{html.escape(chr(10).join(b[4:] for b in bloco))}</code></pre>")
+            saida.append(f"<pre tabindex=\"0\"><code>{html.escape(chr(10).join(b[4:] for b in bloco))}</code></pre>")
         elif re.match(r"(- |\d+\. )", primeira):
             saida.append(lista(bloco))
         else:

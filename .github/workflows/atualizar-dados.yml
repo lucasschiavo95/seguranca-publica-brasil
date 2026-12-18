@@ -1,8 +1,8 @@
 # Atualiza os dados do site toda semana.
 #
 # Baixa as bases do ISP-RJ, do Tesouro e do IBGE, remonta os arquivos de site/dados/ e roda a
-# conferência (scripts/testar_dados.py). Só publica se a conferência passar e se a série não
-# tiver recuado. A publicação é um commit no main, que a Vercel ou a Netlify transformam numa
+# conferência (scripts/testar_dados.py) e os testes do site no navegador (testes/). Só publica
+# se tudo passar e se a série não tiver recuado. A publicação é um commit no main, que a Vercel ou a Netlify transformam numa
 # nova versão do site. Se algo falhar, nada é publicado e o GitHub avisa por e-mail.
 #
 # Para rodar na hora: aba Actions > Atualizar dados > Run workflow.
@@ -52,6 +52,17 @@ jobs:
       - name: Conferir os dados
         working-directory: scripts
         run: python3 testar_dados.py
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Testar o site no navegador
+        working-directory: testes
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
 
       - name: Conferir que a série não recuou
         id: depois

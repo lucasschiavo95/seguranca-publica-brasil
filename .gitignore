@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 # Capturas de tela de testes
 /*.png
+# Dependências dos testes do site
+testes/node_modules/

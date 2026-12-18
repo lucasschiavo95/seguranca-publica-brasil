@@ -13,11 +13,10 @@ Saídas:
 import csv
 import io
 import json
-import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import INDICADORES, existe, valor
+from montar_base import INDICADORES, existe, sem_acento, valor
 
 # Nomes que o ISP grafa diferente do IBGE
 GRAFIAS_ISP = {"Paty dos Alferes": "Paty do Alferes"}
@@ -29,10 +28,6 @@ BRUTOS = RAIZ / "dados" / "brutos"
 def ler_isp() -> list[dict]:
     texto = (BRUTOS / "BaseDPEvolucaoMensalCisp.csv").read_text(encoding="latin1")
     return list(csv.DictReader(io.StringIO(texto), delimiter=";"))
-
-
-def sem_acento(texto: str) -> str:
-    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower().strip()
 
 
 def chave_mes(ano: int, mes: int) -> str:

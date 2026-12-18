@@ -68,30 +68,20 @@ commit no `main`. A Vercel ou a Netlify publicam esse commit. Se algo falhar, na
 e o GitHub avisa por e-mail. O resultado da última conferência fica em
 `site/conferencia.txt`.
 
-## Painel no claude.ai
-
-Uma versão anterior, em formato de painel, está em
-https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
-
-## O que o painel do claude.ai mostra
-
-- **Criminalidade:** os últimos 12 meses comparados com os 12 anteriores, a série mensal
-  desde 2003 e o ranking das áreas com as maiores taxas por 100 mil habitantes.
-- **Gasto:** o gasto anual do estado com segurança desde 2014, corrigido pela inflação,
-  ao lado dos indicadores de crime, e a explicação do salto de 2022.
-
 ## Fontes
 
 | Dado | Fonte |
 |---|---|
 | Crimes registrados, por delegacia e mês | [ISP-RJ](https://www.ispdados.rj.gov.br/), `BaseDPEvolucaoMensalCisp.csv` |
 | Gasto com segurança (função 06) | [SICONFI/Tesouro Nacional](https://apidatalake.tesouro.gov.br/docs/siconfi/), DCA Anexo I-E |
-| Gasto por tipo de despesa | SICONFI, Matriz de Saldos Contábeis (MSCC) |
+| Gasto por tipo de despesa | SICONFI, Matriz de Saldos Contábeis (MSC) |
 | População por município e do estado | IBGE, estimativas (SIDRA 6579) |
 | Inflação | IBGE, IPCA número-índice (SIDRA 1737) |
 | Limites dos municípios, para o mapa | IBGE, via [geodata-br](https://github.com/tbrugz/geodata-br) (domínio público, CC0) |
 | Armas apreendidas, policiais mortos e taxa de elucidação | ISP-RJ, `ArmasApreendidasEvolucaoCisp.csv`, `PoliciaisMortos.csv` e `base_elucidacao..csv` |
 | Os 27 estados | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça; população dos estados do IBGE (SIDRA 6579) |
+| Mulheres em cada estado | IBGE, Censo 2022 (SIDRA 9514) |
+| Gasto dos 27 estados com segurança | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado |
 | Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
 
 ## Como rodar
@@ -110,6 +100,17 @@ cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 deco
 `testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas
 do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste confere está em
 [METODOLOGIA.md](METODOLOGIA.md#como-os-dados-foram-conferidos).
+
+Os testes do site no navegador ficam em `testes/`: abrem o site no tema claro, no escuro e no
+celular e conferem que cada seção monta, que não há erro de JavaScript nem "NaN" no texto, e
+que o axe-core não aponta problema de acessibilidade. Precisam do Node 22.
+
+```bash
+cd testes && npm ci && npx playwright install chromium && npm test
+```
+
+O GitHub roda esses testes a cada mudança no `main` (`.github/workflows/testar-site.yml`) e
+antes de publicar cada atualização semanal dos dados.
 
 `montar_site.py` gera os dados do site em `site/dados/` e a página `site/metodologia.html`. Os demais arquivos gerados ficam em `dados/`:
 

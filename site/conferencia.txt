@@ -199,7 +199,7 @@ OK      taxa de letalidade_violenta em Duque de Caxias, últimos 12 meses = regi
         260 / 866,167 × 100 mil = 30.02
 OK      taxa de letalidade_violenta em Niterói, últimos 12 meses = registros / população × 100 mil
         64 / 516,820 × 100 mil = 12.38
-OK      taxa de letalidade_violenta em Rio de Janeiro, últimos 12 meses = registros / população × 100 mil
+OK      taxa de letalidade_violenta em Rio de Janeiro (capital), últimos 12 meses = registros / população × 100 mil
         1,403 / 6,731,133 × 100 mil = 20.84
 OK      letalidade violenta por 100 mil em 2020, municípios com 100 mil+ hab.: site x ISP
         29 municípios; diferença mediana 0.0%; maiores: Nova Friburgo 9.4 x 9.4; Teresópolis 12.5 x 12.5; Nilópolis 15.4 x 15.4
