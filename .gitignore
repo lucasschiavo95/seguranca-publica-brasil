@@ -4,3 +4,5 @@ dados/brutos/
 painel/docs/
 __pycache__/
 *.pyc
+# Capturas de tela de testes
+/*.png

@@ -125,7 +125,7 @@ def gerar() -> None:
 {corpo}
   </main>
   <footer class="rodape">
-    <p>Este texto é gerado a partir de <code>METODOLOGIA.md</code>, no repositório do projeto. <a href="./">Voltar ao dashboard</a>.</p>
+    <p>Este texto é gerado a partir de <code>METODOLOGIA.md</code>, no <a href="https://github.com/lucasschiavo95/seguranca-rj">repositório do projeto</a>. Encontrou um erro? <a href="https://github.com/lucasschiavo95/seguranca-rj/issues/new/choose">Abra um aviso no GitHub</a>. <a href="./">Voltar ao dashboard</a>.</p>
   </footer>
 </body>
 </html>

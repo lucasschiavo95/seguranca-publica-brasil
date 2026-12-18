@@ -1,7 +1,14 @@
 # Segurança pública no RJ
 
-Dashboard com os dados de criminalidade do estado do Rio de Janeiro e o gasto do governo
-estadual com segurança pública.
+Dashboard gratuito e de código aberto com os dados da violência no estado do Rio de Janeiro,
+a comparação com os outros estados do país e o gasto público com segurança. O objetivo é
+dar transparência a esses dados: tudo o que o site mostra vem de fontes oficiais abertas, e
+cada número pode ser refeito com os scripts deste repositório.
+
+**Encontrou um erro ou tem uma sugestão?** Abra uma
+[issue](../../issues/new/choose): há um modelo para erros nos dados, que pede onde está o
+número e qual a fonte oficial. Correções e melhorias também são bem-vindas por pull request;
+antes de propor, rode `scripts/testar_dados.py` (veja [Como rodar](#como-rodar)).
 
 O site fica em `site/`: HTML, CSS e JavaScript puros, com os dados em `site/dados/`. Não há
 etapa de build.
@@ -120,6 +127,16 @@ do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste conf
 `site/compartilhar.png` é a imagem que aparece quando o link é compartilhado. Ela não muda
 com a atualização semanal; para refazê-la com o último ano completo, rode
 `node scripts/imagem_compartilhamento.js` (precisa do Playwright com o Chromium).
+
+## Licença
+
+- **Código** (scripts, site): licença MIT, no arquivo [LICENSE](LICENSE).
+- **Dados montados pelo projeto** (`dados/` e `site/dados/`): podem ser usados, copiados e
+  republicados livremente, inclusive para fins comerciais, citando o projeto e as fontes
+  originais (licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br)).
+- **Dados de origem:** são dados públicos do ISP-RJ, do Ministério da Justiça (Sinesp), do
+  Tesouro Nacional (SICONFI) e do IBGE, sujeitos às condições de cada fonte.
+- **d3.js** (`site/vendor/`): licença ISC, no arquivo `site/vendor/d3.LICENSE`.
 
 ## Cuidados na leitura
 

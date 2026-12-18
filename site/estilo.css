@@ -302,3 +302,4 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 }
 #ge-tabela caption { caption-side: top; text-align: left; color: var(--texto-2); font-size: 0.85rem; padding: 0.25rem 0 0.5rem; }
 .barras-uf .valor { position: relative; z-index: 1; background: var(--painel); padding: 0 0.15rem; }
+#projeto > p { max-width: 46rem; }
