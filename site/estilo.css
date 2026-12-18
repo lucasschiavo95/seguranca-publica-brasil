@@ -222,6 +222,13 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .cartao .variacao .seta { font-size: 0.8em; }
 .cartao svg { display: block; margin-top: 0.6rem; width: 100%; height: 34px; overflow: visible; }
 .cartao .tendencia { font-size: 0.75rem; color: var(--texto-2); margin: 0.15rem 0 0; }
+/* Ação policial: variação sem juízo de bom ou ruim */
+.neutro { color: var(--texto); font-weight: 600; }
+@media (min-width: 52rem) { #ap-cartoes { grid-template-columns: repeat(3, 1fr); } }
+.legenda-linhas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; }
+.legenda-linhas li { display: flex; align-items: center; gap: 0.4rem; }
+.amostra-linha { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.cartao .unidade { font-size: 0.8rem; color: var(--texto-2); font-weight: 400; margin-left: 0.3rem; letter-spacing: 0; }
 
 .grafico svg:focus { outline: none; }
 .grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }

@@ -19,6 +19,21 @@
 
   let AREAS, ESTADO, GASTO, IND, MAPA;
 
+  // Ação policial: o que cada número conta (detalhes em metodologia.html)
+  const DESCRICOES_ACOES = {
+    apf: 'Adultos presos em flagrante. Conta pessoas: um registro com três presos conta três. Série desde 2006.',
+    cmp: 'Adultos presos por ordem da Justiça (mandado de prisão). Conta pessoas. Série desde 2006.',
+    aaapai: 'Adolescentes apreendidos em flagrante por ato infracional. Conta adolescentes. Série desde 2006.',
+    cmba: 'Adolescentes apreendidos por ordem da Justiça (mandado de busca e apreensão). Conta adolescentes. Série desde 2006.',
+    apreensao_drogas: 'Registros de ocorrência com apreensão de drogas, por tráfico, por posse para uso ou sem autor identificado. Conta registros, não a quantidade de droga.',
+    trafico_drogas: 'Registros com algum título de tráfico de drogas. Um mesmo registro pode ter tráfico e posse. Série desde 2006.',
+    posse_drogas: 'Registros com algum título de posse ou porte de drogas para uso. Série desde 2006.',
+    armas_fogo: 'Armas de fogo apreendidas: pistolas, revólveres, fuzis, espingardas, armas caseiras e outras. Não inclui simulacros nem armas brancas. Série desde 2007.',
+    fuzis: 'Fuzis apreendidos. Fazem parte das armas de fogo. Série desde 2007.',
+    recuperacao_veiculos: 'Veículos recuperados pela polícia. Não são necessariamente veículos roubados ou furtados no mesmo mês ou na mesma área. Conta registros.',
+    policiais_mortos: 'Policiais militares e civis mortos durante o serviço, do arquivo de policiais mortos do ISP. Conta vítimas.',
+  };
+
   // O que cada indicador conta, em linguagem simples (detalhes em metodologia.html)
   const DESCRICOES = {
     letalidade_violenta: 'Mortes violentas intencionais: homicídios dolosos e feminicídios, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. Conta vítimas.',
@@ -153,7 +168,8 @@
     } else {
       const [a0, a1] = x.domain();
       const passo = Math.max(1, Math.ceil((a1 - a0 + 1) / Math.max(2, Math.floor((W - ml - mr) / 48))));
-      eixoX = d3.axisBottom(x).tickValues(d3.range(a0, a1 + 1, passo)).tickFormat(String);
+      // Com x fracionário (semestres), as marcas ficam nos anos inteiros dentro do domínio
+      eixoX = d3.axisBottom(x).tickValues(d3.range(Math.ceil(a0), Math.floor(a1) + 1, passo)).tickFormat(String);
     }
     svg.append('g').attr('transform', `translate(0,${H - mb})`).call(eixoX.tickSizeOuter(0));
 
@@ -668,6 +684,142 @@
     desenhar();
   }
 
+  // ---------- ação policial ----------
+  function cartaoNeutro(titulo, unidade, s, meses) {
+    const a = somaUltimos(s, 12, 0), b = somaUltimos(s, 12, 12);
+    const v = (a / b - 1) * 100;
+    const cai = v < 0, sobe = v > 0;
+    const i0 = meses.length - 7 * 12;
+    const mov = soma12(s).slice(i0);
+    return el('div', { class: 'cartao' },
+      el('h3', { text: titulo }),
+      el('p', { class: 'numero' }, document.createTextNode(f0(a)), el('span', { class: 'unidade', text: unidade })),
+      el('p', { class: 'variacao' },
+        el('span', { class: 'neutro' },
+          el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
+          document.createTextNode(cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação')),
+        document.createTextNode(` sobre os 12 meses anteriores (${f0(b)})`)),
+      minigrafico(mov),
+      el('p', { class: 'tendencia', text: `Soma de 12 meses: ${f0(mov[0])} em ${nomeMes(meses[i0])}, ${f0(a)} agora` }));
+  }
+
+  function acaoPolicial(AC) {
+    const INDA = AC.indicadores;
+    const cartoes = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recuperacao_veiculos'];
+    $('#ap-cartoes').replaceChildren(...cartoes.map((k) => cartaoNeutro(INDA[k].nome, INDA[k].unidade, AC.estado[k], AC.meses_estado)));
+
+    const sel = $('#ap-indicador');
+    sel.replaceChildren(...Object.entries(INDA).map(([k, v]) => new Option(v.nome, k, k === 'apf', k === 'apf')));
+    const selArea = $('#ap-area');
+    selArea.replaceChildren(...AREAS.areas.map((a, i) => new Option(a.nome, a.nome, i === 0, i === 0)));
+    const no = $('#ap-grafico');
+
+    // Série escolhida, sem os meses de antes de o dado existir
+    const dados = () => {
+      const k = sel.value, area = selArea.value;
+      const doEstado = area === estadoArea().nome;
+      const meses = doEstado ? AC.meses_estado : AC.meses_areas;
+      const serie = doEstado ? AC.estado[k] : AC.areas[area][k];
+      const i0 = Math.max(0, meses.indexOf(INDA[k].inicio));
+      return { k, area, doEstado, meses: meses.slice(i0), serie: serie.slice(i0) };
+    };
+
+    const desenhar = () => {
+      const { k, area, doEstado, meses, serie } = dados();
+      const un = INDA[k].unidade;
+      $('#ap-desc').textContent = DESCRICOES_ACOES[k] || '';
+      const pts = meses.map((m, i) => ({ x: parseMes(m), y: serie[i], rotulo: nomeMes(m) }));
+      const mov = soma12(serie);
+      const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
+      graficoLinhas(no, [
+        { nome: 'No mês', cor: 'var(--apagado)', espessura: 1, pontos: pts },
+        { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.5, pontos: media },
+      ], {
+        tipoX: 'tempo', fmtY: f0, fmtDica: (p) => `${Number.isInteger(p.y) ? f0(p.y) : f1(p.y)} ${un}`,
+        descricao: `${INDA[k].nome} por mês em ${area}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}`,
+      });
+
+      const a = somaUltimos(serie, 12, 0), b = somaUltimos(serie, 12, 12);
+      const v = b ? (a / b - 1) * 100 : null;
+      const periodo = `${nomeMes(meses[meses.length - 12])} a ${nomeMes(meses[meses.length - 1])}`;
+      const leitura = $('#ap-leitura');
+      leitura.replaceChildren(document.createTextNode(`${area}, ${periodo}: `), el('b', { text: `${f0(a)} ${un}` }));
+      if (v == null) leitura.append(document.createTextNode('.'));
+      else if (Math.abs(v) < 0.05) leitura.append(document.createTextNode(', o mesmo que nos 12 meses anteriores.'));
+      else leitura.append(document.createTextNode(', '), el('b', { text: `${f1(Math.abs(v))}% ${v < 0 ? 'a menos' : 'a mais'}` }),
+        document.createTextNode(` que nos 12 meses anteriores (${f0(b)}).`));
+      if (k === 'recuperacao_veiculos' && doEstado) {
+        const sub = somaUltimos(AC.veiculos_subtraidos, 12, 0);
+        leitura.append(document.createTextNode(` No mesmo período foram registrados ${f0(sub)} roubos e furtos de veículo.`));
+      }
+      const aviso = $('#ap-aviso');
+      aviso.textContent = a < 50 ? 'Com poucos casos, a diferença de um ano para outro pode ser obra do acaso.' : '';
+      aviso.hidden = !aviso.textContent;
+
+      const porAno = d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])
+        .filter(([, r]) => r.n === 12);
+      $('#ap-tabela').replaceChildren(
+        el('thead', null, el('tr', null, el('th', { text: 'Ano' }), el('th', { text: `${INDA[k].nome} (${un})` }), el('th', { text: 'Variação sobre o ano anterior' }))),
+        el('tbody', null, ...porAno.map(([ano, r], i) => {
+          const ant = i ? porAno[i - 1][1].soma : null;
+          const d = ant ? (r.soma / ant - 1) * 100 : null;
+          return el('tr', null, el('td', { text: String(ano) }), el('td', { text: f0(r.soma) }),
+            el('td', { text: d == null ? '—' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${f1(Math.abs(d))}%` }));
+        }).reverse()));
+    };
+    sel.addEventListener('change', desenhar);
+    selArea.addEventListener('change', desenhar);
+    $('#ap-baixar').addEventListener('click', () => {
+      const { k, area, meses, serie } = dados();
+      baixarCSV(`acao_policial_${k}.csv`, ['area', 'mes', 'indicador', 'unidade', 'valor'],
+        meses.map((m, i) => [area, m, INDA[k].nome, INDA[k].unidade, serie[i]]));
+    });
+    aoRedimensionar(no, desenhar);
+    desenhar();
+
+    // Taxa de elucidação por semestre
+    const el_ = AC.elucidacao;
+    const sems = el_.semestres;
+    const rot = (s) => `${s.semestre}º sem. ${s.ano}`;
+    const ult = sems[sems.length - 1];
+    const prazo = el_.tempo;
+    $('#el-tempo').textContent = prazo;
+    $('#el-leitura').replaceChildren(
+      document.createTextNode(`Das mortes por letalidade violenta registradas no ${rot(ult).replace('sem.', 'semestre de')}, `),
+      el('b', { text: `${f1(ult.letalidade_violenta)}%` }),
+      document.createTextNode(` estavam elucidadas ${prazo} depois. Nos homicídios dolosos, `),
+      el('b', { text: `${f1(ult.homicidio)}%` }),
+      document.createTextNode('; nas mortes por intervenção de agente do Estado, '),
+      el('b', { text: `${f1(ult.morte_interv_agente_estado)}%` }),
+      document.createTextNode('.'));
+    const series = [
+      ['letalidade_violenta', 'Letalidade violenta'],
+      ['homicidio', 'Homicídio doloso'],
+      ['morte_interv_agente_estado', 'Morte por intervenção do Estado', 'Intervenção do Estado'],
+    ].map(([c, nome, curto], i) => ({
+      nome, cor: cor(i), marcadores: true, rotuloFinal: curto || nome,
+      pontos: sems.map((s) => ({ x: s.ano + (s.semestre - 1) / 2, y: s[c], rotulo: rot(s) })),
+    }));
+    const noEl = $('#el-grafico');
+    const desenharEl = () => graficoLinhas(noEl, series, {
+      tipoX: 'ano', altura: 300, fmtY: (v) => `${f0(v)}%`, fmtDica: (p) => `${f1(p.y)}%`,
+      descricao: `Taxa de elucidação por semestre, de ${rot(sems[0])} a ${rot(ult)}`,
+    });
+    aoRedimensionar(noEl, desenharEl);
+    desenharEl();
+    // Legenda com o nome de cada linha (em telas estreitas os nomes não cabem na ponta)
+    $('#el-legenda').replaceChildren(...series.map((s) => {
+      const a = el('span', { class: 'amostra-linha' });
+      a.style.background = s.cor;
+      return el('li', null, a, document.createTextNode(s.nome));
+    }));
+    const pc = (v) => (v == null ? '—' : `${f1(v)}%`);
+    $('#el-tabela').replaceChildren(
+      el('thead', null, el('tr', null, ...['Semestre do registro', 'Letalidade violenta', 'Homicídio doloso', 'Morte por intervenção do Estado', 'Policiais mortos em serviço'].map((t) => el('th', { text: t })))),
+      el('tbody', null, ...[...sems].reverse().map((s) => el('tr', null, el('td', { text: rot(s) }),
+        ...['letalidade_violenta', 'homicidio', 'morte_interv_agente_estado', 'pol_mortos_em_serv'].map((c) => el('td', { text: pc(s[c]) }))))));
+  }
+
   // ---------- gasto ----------
   function gasto() {
     const anos = GASTO.anos;
@@ -785,6 +937,10 @@
     }
     const m = ESTADO.meses[ESTADO.meses.length - 1];
     $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(m)}. Gasto até ${GASTO.anos[GASTO.anos.length - 1].ano}.`;
+    // A ação policial vem num arquivo à parte, carregado depois, para não atrasar o resto
+    fetch('dados/acoes.json').then((r) => { if (!r.ok) throw new Error(`acoes.json: ${r.status}`); return r.json(); })
+      .then(acaoPolicial)
+      .catch((erro) => { $('#ap-cartoes').replaceChildren(el('p', { class: 'sub', text: 'Não foi possível carregar a ação policial.' })); console.error(erro); });
   }).catch((erro) => {
     $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
     console.error(erro);

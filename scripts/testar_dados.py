@@ -234,6 +234,54 @@ recentes = [m for m in meses if fase[m] != {"3"}]
 teste("meses ainda sem errata (fase 2) são só os mais recentes", recentes == meses[-len(recentes):] if recentes else True,
       f"fase 2 (consolidado sem errata): {', '.join(recentes) or 'nenhum'}")
 
+mostrar("\n9. Ação policial\n")
+acoes = json.loads((SITE / "acoes.json").read_text())
+armas = [l for l in ler_csv(BRUTOS / "ArmasApreendidasEvolucaoCisp.csv") if (l["ano"] or "").strip()]
+policiais = ler_csv(BRUTOS / "PoliciaisMortos.csv")
+fontes = {"cisp": [(chave(l), l) for l in cisp], "armas": [(chave(l), l) for l in armas],
+          "policiais": [(f"{int(l['vano'])}-{int(l['mes']):02d}", l) for l in policiais]}
+origem = {"apf": ("cisp", ["apf"]), "cmp": ("cisp", ["cmp"]), "aaapai": ("cisp", ["aaapai"]), "cmba": ("cisp", ["cmba"]),
+          "apreensao_drogas": ("cisp", ["apreensao_drogas"]), "trafico_drogas": ("cisp", ["trafico_drogas"]),
+          "posse_drogas": ("cisp", ["posse_drogas"]), "armas_fogo": ("armas", ["arma_fogo_total"]),
+          "fuzis": ("armas", ["arma_fogo_fuzil"]), "recuperacao_veiculos": ("cisp", ["recuperacao_veiculos"]),
+          "policiais_mortos": ("policiais", ["pol_militares_mortos_serv", "pol_civis_mortos_serv"])}
+teste("os indicadores do site são os conferidos aqui", set(origem) == set(acoes["indicadores"]),
+      ", ".join(acoes["indicadores"]))
+me = acoes["meses_estado"]
+for k, (fonte, cols) in origem.items():
+    soma = defaultdict(float)
+    for m, l in fontes[fonte]:
+        if any(l[c].strip() not in ("", "NA") for c in cols):
+            soma[m] += sum(n(l, c) for c in cols)
+    site = acoes["estado"][k]
+    difs = [m for i, m in enumerate(me) if (site[i] is None) != (m not in soma) or abs((site[i] or 0) - soma.get(m, 0)) > 0.5]
+    i_ma = {m: i for i, m in enumerate(acoes["meses_areas"])}
+    areas_difs = [m for m in acoes["meses_areas"]
+                  if abs(sum(a[k][i_ma[m]] or 0 for a in acoes["areas"].values()) - (site[me.index(m)] or 0)) > 0.5]
+    teste(f"{acoes['indicadores'][k]['nome']}: estado = soma das delegacias, e áreas = estado",
+          not difs and not areas_difs,
+          f"desde {acoes['indicadores'][k]['inicio']}; últimos 12 meses: {sum(x or 0 for x in site[-12:]):.0f}"
+          + (f"; meses diferentes: {', '.join((difs + areas_difs)[:5])}" if difs or areas_difs else ""))
+partes = [c for c in armas[0] if c.startswith("arma_fogo_") and c != "arma_fogo_total"]
+erradas = [l for l in armas if abs(n(l, "arma_fogo_total") - sum(n(l, c) for c in partes)) > 0.5]
+teste("armas de fogo: total = soma dos tipos", not erradas, f"{len(erradas)} de {len(armas)} linhas não fecham", aviso=True)
+pm_base, pm_arq = defaultdict(float), defaultdict(float)
+for l in cisp:
+    pm_base[chave(l)] += n(l, "pol_militares_mortos_serv") + n(l, "pol_civis_mortos_serv")
+for m, l in fontes["policiais"]:
+    pm_arq[m] += n(l, "pol_militares_mortos_serv") + n(l, "pol_civis_mortos_serv")
+difs = [f"{m} ({pm_arq[m]:.0f} x {pm_base[m]:.0f})" for m in sorted(set(pm_base) | set(pm_arq)) if pm_base[m] != pm_arq[m]]
+teste("policiais mortos: arquivo próprio do ISP = arquivo por delegacia", not difs,
+      (f"diferem em {', '.join(difs)} (arquivo próprio x arquivo por delegacia); o site usa o arquivo próprio"
+       if difs else "iguais em todos os meses"), aviso=True)
+sems = acoes["elucidacao"]["semestres"]
+seq = [s["ano"] * 2 + s["semestre"] for s in sems]
+valores = [v for s in sems for c, v in s.items() if c not in ("ano", "semestre") and v is not None]
+teste("elucidação: semestres seguidos, sem lacuna, e taxas entre 0% e 100%",
+      seq == list(range(seq[0], seq[0] + len(seq))) and all(0 <= v <= 100 for v in valores),
+      f"metodologia {acoes['elucidacao']['metodologia']}, {sems[0]['semestre']}º sem. {sems[0]['ano']} a "
+      f"{sems[-1]['semestre']}º sem. {sems[-1]['ano']}; letalidade violenta no último: {sems[-1]['letalidade_violenta']}%")
+
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
 cabecalho = [

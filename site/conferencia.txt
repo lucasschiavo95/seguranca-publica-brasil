@@ -170,5 +170,38 @@ OK      folha dos militares responde por cerca de 70% do aumento de 2022
 OK      meses ainda sem errata (fase 2) são só os mais recentes
         fase 2 (consolidado sem errata): 2026-10, 2026-11
 
+9. Ação policial
+
+OK      os indicadores do site são os conferidos aqui
+        apf, cmp, aaapai, cmba, apreensao_drogas, trafico_drogas, posse_drogas, armas_fogo, fuzis, recuperacao_veiculos, policiais_mortos
+OK      Prisões em flagrante: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 42559
+OK      Mandados de prisão cumpridos: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 12816
+OK      Adolescentes apreendidos em flagrante: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 5786
+OK      Mandados de busca e apreensão de adolescentes cumpridos: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 1491
+OK      Apreensões de drogas: estado = soma das delegacias, e áreas = estado
+        desde 2003-01; últimos 12 meses: 26894
+OK      Registros de tráfico de drogas: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 13551
+OK      Registros de posse de drogas para uso: estado = soma das delegacias, e áreas = estado
+        desde 2006-01; últimos 12 meses: 9405
+OK      Armas de fogo apreendidas: estado = soma das delegacias, e áreas = estado
+        desde 2007-01; últimos 12 meses: 6106
+OK      Fuzis apreendidos: estado = soma das delegacias, e áreas = estado
+        desde 2007-01; últimos 12 meses: 856
+OK      Veículos recuperados: estado = soma das delegacias, e áreas = estado
+        desde 2003-01; últimos 12 meses: 17099
+OK      Policiais mortos em serviço (militares e civis): estado = soma das delegacias, e áreas = estado
+        desde 2003-01; últimos 12 meses: 12
+OK      armas de fogo: total = soma dos tipos
+        0 de 32887 linhas não fecham
+AVISO   policiais mortos: arquivo próprio do ISP = arquivo por delegacia
+        diferem em 2021-04 (3 x 0), 2021-05 (2 x 0), 2021-06 (2 x 0) (arquivo próprio x arquivo por delegacia); o site usa o arquivo próprio
+OK      elucidação: semestres seguidos, sem lacuna, e taxas entre 0% e 100%
+        metodologia Carta do Rio, 1º sem. 2018 a 2º sem. 2024; letalidade violenta no último: 26.9%
+
 0 teste(s) falharam.
-2 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11
+3 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia

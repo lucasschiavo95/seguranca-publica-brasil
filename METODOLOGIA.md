@@ -17,6 +17,9 @@ conferências descritas no fim deste documento.
 | Gasto por tipo de despesa, 2021 a 2023 | SICONFI, Matriz de Saldos Contábeis (MSC) | `msc/e_<ano>_<n>.json` |
 | População por município | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_estimativas.json` |
 | Inflação | IBGE, IPCA número-índice (SIDRA, tabela 1737) | `ipca_indice.json` |
+| Armas apreendidas, por delegacia e mês, desde 2007 | ISP-RJ | `ArmasApreendidasEvolucaoCisp.csv` |
+| Policiais mortos em serviço, por delegacia e mês, desde 2003 | ISP-RJ | `PoliciaisMortos.csv` |
+| Taxa de elucidação da letalidade violenta, por semestre | ISP-RJ | `base_elucidacao.csv` (no site do ISP, `base_elucidacao..csv`) |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
 
 `scripts/baixar.sh` baixa todos os arquivos para `dados/brutos/`.
@@ -175,6 +178,52 @@ intraorçamentária: pagamentos entre órgãos do próprio estado, como a contri
 ao seu fundo de previdência. Por isso o aumento de 2021 para 2022 é de R$ 3,8 bilhões na DCA e de
 R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o total da MSC.
 
+## Ação policial
+
+Estes números contam o que a polícia registrou ter feito: prisões, apreensões e veículos
+recuperados. Medem trabalho da polícia, e não quantidade de crime. Uma alta nas apreensões de
+drogas pode vir de mais operações, e não de mais tráfico. Uma queda nas prisões pode vir de
+menos crime ou de menos policiamento. Por isso o site mostra a variação sem cor de bom ou ruim.
+
+Como nos crimes, o mês é o do registro, e o lugar é a delegacia da área do fato. A seção usa as
+mesmas áreas da consulta: cada delegacia entra na área pela linha do mesmo mês no arquivo
+principal do ISP.
+
+| Indicador | O que conta | Coluna do ISP | Desde |
+|---|---|---|---|
+| Prisões em flagrante | Adultos presos em flagrante (pessoas, não registros) | `apf` | 2006 |
+| Mandados de prisão cumpridos | Adultos presos por ordem da Justiça (pessoas) | `cmp` | 2006 |
+| Adolescentes apreendidos em flagrante | Adolescentes apreendidos por ato infracional | `aaapai` | 2006 |
+| Mandados de busca e apreensão de adolescentes cumpridos | Adolescentes apreendidos por ordem da Justiça | `cmba` | 2006 |
+| Apreensões de drogas | Registros com apreensão de drogas: tráfico, posse para uso e apreensão sem autor | `apreensao_drogas` | 2003 |
+| Registros de tráfico de drogas | Registros com algum título de tráfico | `trafico_drogas` | 2006 |
+| Registros de posse de drogas para uso | Registros com algum título de posse ou porte para uso | `posse_drogas` | 2006 |
+| Armas de fogo apreendidas | Armas de fogo de todos os tipos, sem simulacros nem armas brancas | `arma_fogo_total` | 2007 |
+| Fuzis apreendidos | Fuzis, parte das armas de fogo | `arma_fogo_fuzil` | 2007 |
+| Veículos recuperados | Registros de recuperação de veículo | `recuperacao_veiculos` | 2003 |
+| Policiais mortos em serviço | Policiais militares e civis mortos em serviço (vítimas) | `pol_militares_mortos_serv` + `pol_civis_mortos_serv` | 2003 |
+
+- **Prisões e apreensões de adolescentes:** o ISP refez essas séries em novembro de 2018 para
+  que fossem contínuas desde 2006, contando pessoas, e não registros (nota metodológica
+  "Prisões e apreensões" do ISP). Antes de 2006 o dado não existe, e o site não o mostra como
+  zero.
+- **Drogas:** um mesmo registro pode ter tráfico e posse. Por isso a soma dos tipos pode passar
+  do total de apreensões. Os números contam registros, não a quantidade de droga.
+- **Veículos recuperados:** o dicionário do ISP avisa que não são necessariamente veículos
+  roubados ou furtados no mesmo mês nem na mesma área. O site mostra, ao lado, os roubos e
+  furtos de veículo do estado no mesmo período, só para dar a escala, sem calcular uma taxa de
+  recuperação.
+- **Policiais mortos:** vêm do arquivo próprio do ISP. Ele traz 6 mortes em abril, maio e junho
+  de 2021 que o arquivo por delegacia não tem. O indicador "Policiais militares mortos em
+  serviço" da consulta usa o arquivo por delegacia, como os demais crimes.
+- **Taxa de elucidação:** é a parte dos registros de letalidade violenta de um semestre que a
+  Polícia Civil classificou como elucidados, apurada 24 meses depois do registro.
+  `taxa = registros elucidados ÷ registros do semestre × 100`. O site mostra só os semestres
+  calculados pela metodologia em uso, a do último semestre publicado ("Carta do Rio", desde o
+  1º semestre de 2018). As taxas anteriores foram apuradas com outros prazos, de 12 meses ou de
+  18 a 24 meses, e o ISP avisa que não são comparáveis. A taxa dos policiais mortos em serviço
+  fica só na tabela, porque com poucos casos por semestre pula de 0% a 100%.
+
 ## Como os dados foram conferidos
 
 `scripts/testar_dados.py` refaz estas conferências a cada atualização, e o resultado da última
@@ -205,7 +254,15 @@ inconsistências do próprio ISP.
 6. **Gasto:** o gasto de cada ano é igual ao da DCA, e a correção pelo IPCA e o valor por
    habitante foram refeitos de forma independente. A MSC fica entre 4,7% e 5,3% acima da DCA
    de 2021 a 2023, como esperado.
-7. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
+7. **Ação policial:**
+   - O total do estado de cada indicador é igual à soma das delegacias no arquivo de origem,
+     mês a mês.
+   - A soma das áreas é igual ao estado desde 2014.
+   - O total de armas de fogo é igual à soma dos tipos em todas as linhas.
+   - Os semestres da taxa de elucidação são seguidos e as taxas ficam entre 0% e 100%.
+   - Aviso: o arquivo próprio de policiais mortos e o arquivo por delegacia diferem em abril
+     a junho de 2021.
+8. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP. As diferenças de 1 a 3 registros vêm das revisões que o
    ISP faz depois de divulgar um mês.
 

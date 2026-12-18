@@ -21,6 +21,7 @@
         <a href="#visao-geral">Visão geral</a>
         <a href="#consulta">Consulta</a>
         <a href="#ranking">Mapa e ranking</a>
+        <a href="#acao-policial">Ação policial</a>
         <a href="#gasto">Gasto</a>
         <a href="metodologia.html">Metodologia</a>
       </nav>
@@ -164,6 +165,48 @@
       </div>
     </section>
 
+    <section id="acao-policial" class="secao">
+      <h2>Ação policial</h2>
+      <p class="sub">Prisões, apreensões e veículos recuperados que a polícia registrou. Estes números medem o trabalho da polícia, não a quantidade de crime. Mais apreensões de drogas pode refletir mais operações, e não mais tráfico; menos prisões pode refletir menos crime ou menos policiamento. Por isso as variações aqui não têm cor de bom ou ruim.</p>
+      <div class="cartoes" id="ap-cartoes"><p class="sub">Carregando…</p></div>
+
+      <div class="painel">
+        <div class="controles">
+          <label class="campo">Indicador
+            <select id="ap-indicador"></select>
+          </label>
+          <label class="campo">Área
+            <select id="ap-area"></select>
+          </label>
+        </div>
+        <p class="ind-desc" id="ap-desc"></p>
+        <p class="leitura" id="ap-leitura"></p>
+        <p class="aviso" id="ap-aviso" hidden></p>
+        <div class="grafico" id="ap-grafico"></div>
+        <p class="instrucao">A linha fina é cada mês; a grossa é a média de 12 meses. No teclado, selecione o gráfico com Tab e use as setas para ver cada mês.</p>
+        <div class="acoes">
+          <button type="button" id="ap-baixar">Baixar CSV deste gráfico</button>
+        </div>
+        <details class="tabela-detalhe">
+          <summary>Ver os totais por ano em tabela</summary>
+          <div class="rolagem"><table id="ap-tabela"></table></div>
+        </details>
+      </div>
+
+      <div class="painel">
+        <h3>Quantas mortes violentas a Polícia Civil esclarece</h3>
+        <p class="sub">Parte dos registros de cada semestre que a Polícia Civil classificou como elucidados, apurada <span id="el-tempo">24 meses</span> depois. O ISP publica a taxa por semestre e com dois anos de atraso.</p>
+        <p class="leitura" id="el-leitura"></p>
+        <div class="grafico" id="el-grafico"></div>
+        <ul class="legenda-linhas" id="el-legenda" aria-label="Legenda do gráfico"></ul>
+        <p class="aviso">As taxas calculadas antes de 2018 usavam outro prazo e não são comparáveis; por isso ficam de fora. A taxa dos policiais mortos em serviço está só na tabela: com poucos casos por semestre, ela pula de 0% a 100%.</p>
+        <details class="tabela-detalhe">
+          <summary>Ver a tabela</summary>
+          <div class="rolagem"><table id="el-tabela"></table></div>
+        </details>
+      </div>
+    </section>
+
     <section id="gasto" class="secao">
       <h2>Quanto o estado gasta com segurança</h2>
       <p class="sub">Despesa do governo do estado com segurança pública (Polícia Militar, Polícia Civil, Bombeiros e outros), corrigida pela inflação, e a taxa do indicador escolhido no mesmo ano.</p>
@@ -196,6 +239,7 @@
         <li><b>Crimes:</b> registros de ocorrência compilados pelo <a href="https://www.ispdados.rj.gov.br/">ISP-RJ</a>, contados no mês do registro e na delegacia da área onde o fato aconteceu. Crimes contra a pessoa contam vítimas; roubos e furtos contam casos.</li>
         <li><b>Áreas:</b> quando uma delegacia atende mais de um município, eles viram uma área só, e a taxa usa a soma das populações. A série por área começa em 2014; a do estado, em 2003.</li>
         <li><b>População:</b> estimativas anuais do IBGE por município. 2022 e 2023, anos sem estimativa, são interpolados entre 2021 e 2024.</li>
+        <li><b>Ação policial:</b> prisões, apreensões e veículos recuperados vêm do mesmo arquivo do ISP; armas apreendidas, policiais mortos e a taxa de elucidação, de arquivos próprios do ISP. Prisões e mandados contam pessoas; apreensões de drogas e veículos recuperados contam registros.</li>
         <li><b>Gasto:</b> despesa liquidada do governo do estado com segurança pública, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>) e corrigida pelo IPCA.</li>
         <li><b>Conferência:</b> os totais são comparados com os arquivos oficiais do ISP para o estado e os municípios a cada atualização. <a href="conferencia.txt">Resultado da última conferência</a>.</li>
         <li><b>Atualização:</b> toda segunda-feira o site baixa os dados de novo e só publica a nova versão se todas as conferências passarem.</li>

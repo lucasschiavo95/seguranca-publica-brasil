@@ -5,6 +5,8 @@
 - estado_mensal.json: registros mensais do estado desde jan/2003.
 - gasto.json: gasto anual com segurança, decomposição do salto de 2022 e marcos.
 - mapa.json: limites simplificados dos municípios, com o código IBGE, para o mapa.
+- acoes.json: ação policial (prisões, apreensões, armas, veículos recuperados, policiais mortos)
+  por mês, para o estado e as áreas, e a taxa de elucidação da letalidade violenta.
 
 Rode depois de baixar.sh, montar_base.py e decompor_gasto.py.
 """
@@ -28,14 +30,104 @@ INICIO_AREAS = 2014
 # Nomes que o ISP grafa diferente do IBGE
 GRAFIAS_ISP = {"Paty dos Alferes": "Paty do Alferes"}
 
+# Ação policial: o que a polícia registra ter feito. Mede trabalho da polícia, não quantidade
+# de crime. Valor: (nome, unidade contada, arquivo do ISP, colunas somadas)
+ACOES = {
+    "apf": ("Prisões em flagrante", "pessoas", "cisp", ["apf"]),
+    "cmp": ("Mandados de prisão cumpridos", "pessoas", "cisp", ["cmp"]),
+    "aaapai": ("Adolescentes apreendidos em flagrante", "adolescentes", "cisp", ["aaapai"]),
+    "cmba": ("Mandados de busca e apreensão de adolescentes cumpridos", "adolescentes", "cisp", ["cmba"]),
+    "apreensao_drogas": ("Apreensões de drogas", "registros", "cisp", ["apreensao_drogas"]),
+    "trafico_drogas": ("Registros de tráfico de drogas", "registros", "cisp", ["trafico_drogas"]),
+    "posse_drogas": ("Registros de posse de drogas para uso", "registros", "cisp", ["posse_drogas"]),
+    "armas_fogo": ("Armas de fogo apreendidas", "armas", "armas", ["arma_fogo_total"]),
+    "fuzis": ("Fuzis apreendidos", "armas", "armas", ["arma_fogo_fuzil"]),
+    "recuperacao_veiculos": ("Veículos recuperados", "registros", "cisp", ["recuperacao_veiculos"]),
+    "policiais_mortos": ("Policiais mortos em serviço (militares e civis)", "vítimas", "policiais",
+                         ["pol_militares_mortos_serv", "pol_civis_mortos_serv"]),
+}
+
 
 def sem_acento(texto: str) -> str:
     return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower().strip()
 
 
-def ler_isp() -> list[dict]:
-    texto = (BRUTOS / "BaseDPEvolucaoMensalCisp.csv").read_text(encoding="latin1")
+def ler_isp(nome: str = "BaseDPEvolucaoMensalCisp.csv") -> list[dict]:
+    texto = (BRUTOS / nome).read_text(encoding="latin1")
     return list(csv.DictReader(io.StringIO(texto), delimiter=";"))
+
+
+def inteiro(texto: str | None) -> int | None:
+    """Número de uma célula do ISP; None quando vazia ou NA (o dado ainda não existia)."""
+    texto = (texto or "").strip()
+    return None if texto in ("", "NA") else int(float(texto.replace(",", ".")))
+
+
+def fontes_acoes() -> dict[str, list[tuple[str, str, dict]]]:
+    """Linhas de cada arquivo da ação policial como (delegacia, AAAA-MM, linha)."""
+    saida = {}
+    for fonte, arquivo, col_ano in (("cisp", "BaseDPEvolucaoMensalCisp.csv", "ano"),
+                                    ("armas", "ArmasApreendidasEvolucaoCisp.csv", "ano"),
+                                    ("policiais", "PoliciaisMortos.csv", "vano")):
+        linhas = ler_isp(arquivo)
+        col_cisp = "cisp" if "cisp" in linhas[0] else "CISP"
+        # O arquivo de armas termina com uma linha sem delegacia nem mês
+        saida[fonte] = [(l[col_cisp].strip(), f"{int(l[col_ano])}-{int(l['mes']):02d}", l)
+                        for l in linhas if (l[col_ano] or "").strip()]
+    return saida
+
+
+def acao_policial(area_da_linha: dict[tuple[str, str], str], meses_estado: list[str],
+                  meses_areas: list[str], nomes_areas: list[str]) -> dict:
+    """Séries mensais da ação policial, para o estado (desde 2003) e as áreas (desde 2014).
+
+    Cada delegacia é posta na área pela linha do mesmo mês no arquivo principal do ISP, o mesmo
+    critério das áreas da consulta. Um mês sem dado na fonte fica nulo, não zero.
+    """
+    fontes = fontes_acoes()
+    i_estado = {m: i for i, m in enumerate(meses_estado)}
+    i_area = {m: i for i, m in enumerate(meses_areas)}
+    estado = {k: [None] * len(meses_estado) for k in ACOES}
+    areas = {n: {k: [None] * len(meses_areas) for k in ACOES} for n in nomes_areas}
+    for k, (_, _, fonte, colunas) in ACOES.items():
+        for cisp, mes, l in fontes[fonte]:
+            valores = [inteiro(l[c]) for c in colunas]
+            if all(v is None for v in valores) or mes not in i_estado:
+                continue
+            v = sum(x or 0 for x in valores)
+            i = i_estado[mes]
+            estado[k][i] = (estado[k][i] or 0) + v
+            if mes in i_area:
+                area = area_da_linha.get((cisp, mes))
+                assert area, f"{fonte}: delegacia {cisp} em {mes} sem área"
+                serie = areas[area][k]
+                serie[i_area[mes]] = (serie[i_area[mes]] or 0) + v
+    inicio = {k: meses_estado[next(i for i, v in enumerate(s) if v is not None)] for k, s in estado.items()}
+
+    # Roubos e furtos de veículo, para dar a escala dos veículos recuperados
+    subtraidos = [0] * len(meses_estado)
+    for _, mes, l in fontes["cisp"]:
+        subtraidos[i_estado[mes]] += sum(inteiro(l[c]) or 0 for c in ("roubo_veiculo", "furto_veiculos"))
+
+    # Taxa de elucidação da letalidade violenta: só a metodologia em uso (a do último semestre),
+    # porque o ISP avisa que as anteriores não são comparáveis
+    eluc = [l for l in csv.DictReader(io.StringIO((BRUTOS / "base_elucidacao.csv").read_text(encoding="latin1")),
+                                      delimiter=";") if (l["ano"] or "").strip()]
+    atual = eluc[-1]["metodologia"]
+    pct = lambda t: float(t.replace(",", ".")) if (t or "").strip() else None
+    semestres = [{"ano": int(l["ano"]), "semestre": int(l["semestre"]),
+                  **{c: pct(l[c]) for c in ("letalidade_violenta", "homicidio", "morte_interv_agente_estado",
+                                             "pol_mortos_em_serv")}}
+                 for l in eluc if l["metodologia"] == atual]
+
+    return {
+        "meses_estado": meses_estado, "meses_areas": meses_areas,
+        "indicadores": {k: {"nome": v[0], "unidade": v[1], "inicio": inicio[k]} for k, v in ACOES.items()},
+        "estado": estado, "areas": areas, "veiculos_subtraidos": subtraidos,
+        "elucidacao": {"metodologia": atual, "tempo": eluc[-1]["tempo_apos_registro"], "semestres": semestres},
+        "fontes": {"cisp": "ISP-RJ, BaseDPEvolucaoMensalCisp.csv", "armas": "ISP-RJ, ArmasApreendidasEvolucaoCisp.csv",
+                   "policiais": "ISP-RJ, PoliciaisMortos.csv", "elucidacao": "ISP-RJ, base_elucidacao..csv"},
+    }
 
 
 def codigos_ibge(nomes: set[str], linhas: list[dict]) -> dict[str, str]:
@@ -101,6 +193,7 @@ def main() -> None:
     regiao = {n: max(c.items(), key=lambda kv: kv[1])[0] for n, c in contagem.items()}
 
     areas: dict[str, dict] = {}
+    area_da_linha: dict[tuple[str, str], str] = {}
     for l in recorte:
         grupo = grupos[raiz(l["munic"].split(";")[0].strip())]
         # Nomes oficiais do IBGE (o ISP grafa alguns de outro jeito)
@@ -111,6 +204,7 @@ def main() -> None:
                                     "serie": {c: [0] * len(meses) for c in INDICADORES}})
         for c in INDICADORES:
             a["serie"][c][idx[chave(l)]] += int(valor(l, c))
+        area_da_linha[(l["cisp"].strip(), chave(l))] = nome
 
     lista = []
     for nome, a in sorted(areas.items(), key=lambda kv: sem_acento(kv[0])):
@@ -139,6 +233,10 @@ def main() -> None:
         "anos": serie_anual["anos"], "mes_base_ipca": serie_anual["mes_base_ipca"],
         "fontes": serie_anual["fontes"], "decomposicao": decomposicao, "marcos": marcos,
     }, ensure_ascii=False, separators=(",", ":")))
+
+    (SAIDA / "acoes.json").write_text(json.dumps(
+        acao_policial(area_da_linha, meses_estado, meses, [x["nome"] for x in lista]),
+        ensure_ascii=False, separators=(",", ":")))
 
     mapa()
     gerar_metodologia.gerar()

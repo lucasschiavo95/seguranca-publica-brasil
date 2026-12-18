@@ -16,6 +16,10 @@ etapa de build.
 - **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em
   barras, com filtros de população e região, tabela ordenável e CSV. Clicar numa área leva
   à consulta.
+- **Ação policial:** prisões, mandados cumpridos, apreensões de drogas e de armas, veículos
+  recuperados e policiais mortos em serviço, para o estado ou qualquer área, e a taxa de
+  elucidação da letalidade violenta. A seção avisa que esses números medem trabalho da
+  polícia, não quantidade de crime.
 - **Gasto:** o gasto do estado com segurança desde 2014 e a explicação do salto de 2022.
 - **Metodologia:** `site/metodologia.html`, gerada a partir de [METODOLOGIA.md](METODOLOGIA.md),
   explica como cada número é calculado e como os dados foram conferidos.
@@ -66,6 +70,7 @@ https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
 | População por município e do estado | IBGE, estimativas (SIDRA 6579) |
 | Inflação | IBGE, IPCA número-índice (SIDRA 1737) |
 | Limites dos municípios, para o mapa | IBGE, via [geodata-br](https://github.com/tbrugz/geodata-br) (domínio público, CC0) |
+| Armas apreendidas, policiais mortos e taxa de elucidação | ISP-RJ, `ArmasApreendidasEvolucaoCisp.csv`, `PoliciaisMortos.csv` e `base_elucidacao..csv` |
 | Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
 
 ## Como rodar

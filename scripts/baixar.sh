@@ -12,6 +12,11 @@ for ano in $(seq 2014 $(( $(date +%Y) - 1 ))); do
   baixar "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=$ano&no_anexo=DCA-Anexo%20I-E&id_ente=33" -o "dca_$ano.json"
 done
 baixar -O "https://www.ispdados.rj.gov.br/Arquivos/BaseDPEvolucaoMensalCisp.csv"
+# Ação policial: armas apreendidas, policiais mortos e taxa de elucidação (o nome do último
+# arquivo tem mesmo dois pontos no site do ISP)
+baixar -O "https://www.ispdados.rj.gov.br/Arquivos/ArmasApreendidasEvolucaoCisp.csv"
+baixar -O "https://www.ispdados.rj.gov.br/Arquivos/PoliciaisMortos.csv"
+baixar "https://www.ispdados.rj.gov.br/Arquivos/base_elucidacao..csv" -o base_elucidacao.csv
 baixar "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/201401-209912" -o ipca_indice.json
 
 # Matriz de Saldos Contábeis (decomposição do gasto por tipo de despesa)
