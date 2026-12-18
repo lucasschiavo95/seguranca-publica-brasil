@@ -222,6 +222,10 @@ do Ministério da Justiça, que reúne os números que as secretarias de seguran
 enviam todo mês, em definições comuns. O site usa só o que a secretaria estadual informou
 (abrangência "Estadual"), sem os números da Polícia Federal e da Polícia Rodoviária Federal.
 
+Na seção, o visitante escolhe o estado em destaque (o RJ vem selecionado). A posição é a do
+estado entre os que informaram os 12 meses daquele ano, da maior taxa para a menor; estados
+com a mesma taxa (em geral zero) dividem a posição.
+
 | Indicador | Eventos do Sinesp somados |
 |---|---|
 | Mortes violentas intencionais | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |

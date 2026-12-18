@@ -21,7 +21,7 @@
         <a href="#visao-geral">Visão geral</a>
         <a href="#consulta">Consulta</a>
         <a href="#ranking">Mapa e ranking</a>
-        <a href="#estados">Outros estados</a>
+        <a href="#estados">Estados</a>
         <a href="#acao-policial">Ação policial</a>
         <a href="#gasto">Gasto</a>
         <a href="metodologia.html">Metodologia</a>
@@ -167,10 +167,13 @@
     </section>
 
     <section id="estados" class="secao">
-      <h2>O Rio comparado com os outros estados</h2>
-      <p class="sub">Taxas por 100 mil habitantes com os números que cada secretaria estadual envia ao Sinesp, do Ministério da Justiça, em definições comuns. Por isso os números do RJ aqui não são os mesmos do ISP usados no resto do site (veja o aviso no fim da seção).</p>
+      <h2>Compare os estados</h2>
+      <p class="sub">Escolha um estado para ver a posição dele entre os 27 e a evolução ao lado do Brasil e de outros estados. As taxas por 100 mil habitantes usam os números que cada secretaria estadual envia ao Sinesp, do Ministério da Justiça, em definições comuns. Por isso os números do RJ aqui não são os mesmos do ISP usados no resto do site (veja o aviso no fim da seção).</p>
       <div class="painel">
         <div class="controles">
+          <label class="campo">Estado em destaque
+            <select id="es-uf"></select>
+          </label>
           <label class="campo">Indicador
             <select id="es-indicador"></select>
           </label>
@@ -184,6 +187,8 @@
         <div class="barras barras-uf" id="es-barras"></div>
         <div class="acoes">
           <button type="button" id="es-baixar">Baixar CSV de todos os anos</button>
+          <button type="button" id="es-copiar">Copiar link desta comparação</button>
+          <span class="sub" id="es-copiado" role="status"></span>
         </div>
         <details class="tabela-detalhe">
           <summary>Ver os estados em tabela</summary>
@@ -194,7 +199,7 @@
       <div class="painel">
         <h3>Evolução da taxa por 100 mil habitantes</h3>
         <div class="controles">
-          <label class="campo">Comparar o RJ e o Brasil com
+          <label class="campo"><span id="es-rotulo-add">Comparar com</span>
             <span class="linha">
               <select id="es-add"></select>
               <button type="button" id="es-adicionar">Adicionar</button>

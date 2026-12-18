@@ -755,6 +755,32 @@
     selAno.replaceChildren(...[...anos].reverse().map((a, i) => new Option(String(a), String(a), i === 0, i === 0)));
     const taxa = (u, k, i) => (u.valores[k][i] == null ? null : u.valores[k][i] / u.populacao[i] * 1e5);
     const ord = (n) => `${n}ª`;
+    // "maior" para o 1º lugar, "5ª maior" para os outros
+    const maior = (n) => (n === 1 ? 'maior' : `${ord(n)} maior`);
+    const uf = (s) => E.ufs.find((u) => u.sigla === s);
+
+    // Estado em destaque (começa no RJ) e linhas de comparação do gráfico de evolução
+    let foco = 'RJ';
+    let escolhidos = ['SP', 'MG'];
+    // Link compartilhável: #estados?uf=SP&ind=mvi&ano=2025&com=RJ|MG
+    let veioDoLink = false;
+    if (location.hash.startsWith('#estados?')) {
+      const q = new URLSearchParams(location.hash.slice('#estados?'.length));
+      if (uf(q.get('uf'))) foco = q.get('uf');
+      if (IUF[q.get('ind')]) sel.value = q.get('ind');
+      if (anos.includes(+q.get('ano'))) selAno.value = q.get('ano');
+      const com = (q.get('com') || '').split('|').filter((s) => uf(s) && s !== foco);
+      if (com.length || q.has('com')) escolhidos = com.slice(0, 3);
+      veioDoLink = true;
+    }
+    const selUf = $('#es-uf');
+    selUf.replaceChildren(...E.ufs.map((u) => new Option(u.nome, u.sigla, u.sigla === foco, u.sigla === foco)));
+    const endereco = () => {
+      const q = new URLSearchParams({ uf: foco, ind: sel.value, ano: selAno.value, com: escolhidos.join('|') });
+      return `${location.origin}${location.pathname}#estados?${q.toString()}`;
+    };
+    let mexeu = false;
+    const guardar = () => { if (mexeu) history.replaceState(null, '', endereco().replace(location.origin, '')); };
 
     const desenharRanking = () => {
       const k = sel.value;
@@ -762,7 +788,8 @@
       $('#es-desc').textContent = DESCRICOES_UF[k] || '';
       const linhas = E.ufs.map((u) => ({ u, n: u.valores[k][i], t: taxa(u, k, i) }));
       const com = linhas.filter((l) => l.t != null).sort((a, b) => b.t - a.t);
-      com.forEach((l, j) => { l.pos = j + 1; });
+      // Taxas iguais (em geral zero) dividem a mesma posição
+      com.forEach((l, j) => { l.pos = j > 0 && l.t === com[j - 1].t ? com[j - 1].pos : j + 1; });
       const sem = linhas.filter((l) => l.t == null);
       const br = { u: E.brasil, n: E.brasil.valores[k][i], t: taxa(E.brasil, k, i) };
       // O Brasil entra na lista na posição da sua taxa, sem número de posição
@@ -773,7 +800,7 @@
       const box = $('#es-barras');
       box.replaceChildren();
       for (const l of [...lista, ...sem]) {
-        const classe = l.u.sigla === 'RJ' ? 'rj' : l.u === E.brasil ? 'br' : '';
+        const classe = l.u.sigla === foco ? 'destaque' : l.u === E.brasil ? 'br' : '';
         const nome = el('div', { class: `nome ${classe}`, title: l.u.nome },
           el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), document.createTextNode(l.u.nome));
         const trilho = el('div', { class: `trilho ${classe}` });
@@ -787,26 +814,28 @@
           { texto: `${fmt(l.t)} por 100 mil hab.` },
           { texto: `${f0(l.n)} ${IUF[k].unidade} em ${anos[i]}` },
           { texto: `${f0(l.u.populacao[i])} habitantes` },
-          ...(l.pos ? [{ texto: `${ord(l.pos)} maior taxa entre ${com.length} estados` }] : []),
+          ...(l.pos ? [{ texto: `${maior(l.pos)} taxa entre os ${com.length} estados` }] : []),
         ]);
         for (const c of [nome, trilho]) { c.addEventListener('pointermove', dica); c.addEventListener('pointerleave', esconderDica); }
         box.append(nome, trilho);
       }
       box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil habitantes em ${anos[i]}, do maior para o menor`);
 
-      // Leitura
-      const rj = com.find((l) => l.u.sigla === 'RJ');
+      // Leitura (sem artigo antes do nome: "o Rio", "a Bahia", "São Paulo")
+      const d = com.find((l) => l.u.sigla === foco);
       const leitura = $('#es-leitura');
-      if (!rj) leitura.textContent = '';
+      if (!d) leitura.textContent = `${uf(foco).nome} não tem os 12 meses de ${IUF[k].nome.toLowerCase()} informados em ${anos[i]}.`;
       else {
-        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}: o Rio de Janeiro teve `), el('b', { text: `${fmt(rj.t)} por 100 mil habitantes` }),
-          document.createTextNode(` (${f0(rj.n)} ${IUF[k].unidade}), a `), el('b', { text: `${ord(rj.pos)} maior taxa` }),
-          document.createTextNode(` entre os ${com.length} estados.`));
+        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}, ${d.u.nome}: `), el('b', { text: `${fmt(d.t)} por 100 mil habitantes` }),
+          document.createTextNode(` (${f0(d.n)} ${IUF[k].unidade}), a `), el('b', { text: `${maior(d.pos)} taxa` }),
+          document.createTextNode(` entre os ${com.length} estados`));
+        const empate = com.filter((l) => l.t === d.t).length - 1;
+        leitura.append(document.createTextNode(empate ? `, empatado com ${empate === 1 ? 'outro estado' : `outros ${empate}`}.` : '.'));
         if (br.t != null) leitura.append(document.createTextNode(` No Brasil, a taxa foi ${fmt(br.t)}.`));
-        const r0 = taxa(E.ufs.find((u) => u.sigla === 'RJ'), k, 0);
+        const r0 = taxa(uf(foco), k, 0);
         if (i > 0 && r0 != null) {
-          const pos0 = E.ufs.map((u) => taxa(u, k, 0)).filter((v) => v != null).sort((a, b) => b - a).indexOf(r0) + 1;
-          leitura.append(document.createTextNode(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${ord(pos0)} maior.`));
+          const pos0 = E.ufs.map((u) => taxa(u, k, 0)).filter((v) => v != null && v > r0).length + 1;
+          leitura.append(document.createTextNode(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${maior(pos0)}.`));
         }
       }
 
@@ -816,29 +845,32 @@
         el('tbody', null, ...[...lista, ...sem].map((l) => {
           const ant = i > 0 ? taxa(l.u, k, i - 1) : null;
           const v = ant && l.t != null ? (l.t / ant - 1) * 100 : null;
-          return el('tr', null, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.u.nome }), el('td', { text: l.u.regiao }),
+          return el('tr', { class: l.u.sigla === foco ? 'destaque' : '' }, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.u.nome }), el('td', { text: l.u.regiao }),
             el('td', { text: f0(l.u.populacao[i]) }), el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) }),
             el('td', { text: v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}%` }));
         })));
       desenharEvolucao();
+      guardar();
     };
 
-    // Evolução: RJ e Brasil sempre, mais até três estados
-    const escolhidos = ['SP', 'MG'];
+    // Evolução: o estado em destaque e o Brasil sempre, mais até três estados
     const selAdd = $('#es-add');
-    const opcoesAdd = () => selAdd.replaceChildren(...E.ufs.filter((u) => u.sigla !== 'RJ' && !escolhidos.includes(u.sigla))
-      .map((u) => new Option(u.nome, u.sigla)));
+    const opcoesAdd = () => {
+      selAdd.replaceChildren(...E.ufs.filter((u) => u.sigla !== foco && !escolhidos.includes(u.sigla))
+        .map((u) => new Option(u.nome, u.sigla)));
+      $('#es-rotulo-add').textContent = `Comparar ${uf(foco).nome} e o Brasil com`;
+    };
     const noEv = $('#es-grafico');
     function desenharEvolucao() {
       const k = sel.value;
-      const linhas = [E.ufs.find((u) => u.sigla === 'RJ'), E.brasil, ...escolhidos.map((s) => E.ufs.find((u) => u.sigla === s))];
+      const linhas = [uf(foco), E.brasil, ...escolhidos.map(uf)];
       $('#es-fichas').replaceChildren(...linhas.map((u, j) => {
         const c = el('span', { class: 'cor' });
         c.style.background = cor(j);
         const li = el('li', null, c, el('span', { text: u.nome }));
         if (j > 1) {
           const b = el('button', { type: 'button', 'aria-label': `Tirar ${u.nome}`, title: 'Tirar' }, '×');
-          b.addEventListener('click', () => { escolhidos.splice(escolhidos.indexOf(u.sigla), 1); opcoesAdd(); desenharEvolucao(); });
+          b.addEventListener('click', () => { escolhidos.splice(escolhidos.indexOf(u.sigla), 1); mexeu = true; opcoesAdd(); desenharEvolucao(); guardar(); });
           li.append(b);
         }
         return li;
@@ -856,13 +888,31 @@
       if (!selAdd.value) return;
       if (escolhidos.length >= 3) escolhidos.shift();
       escolhidos.push(selAdd.value);
+      mexeu = true;
       opcoesAdd();
       desenharEvolucao();
+      guardar();
     });
     opcoesAdd();
 
-    sel.addEventListener('change', desenharRanking);
-    selAno.addEventListener('change', desenharRanking);
+    // Trocar o destaque: o anterior vira uma das linhas de comparação (o RJ não some do gráfico)
+    selUf.addEventListener('change', () => {
+      const antes = foco;
+      foco = selUf.value;
+      escolhidos = [antes, ...escolhidos.filter((s) => s !== foco && s !== antes)].slice(0, 3);
+      mexeu = true;
+      opcoesAdd();
+      desenharRanking();
+      anunciar(`${uf(foco).nome} em destaque`);
+    });
+    sel.addEventListener('change', () => { mexeu = true; desenharRanking(); });
+    selAno.addEventListener('change', () => { mexeu = true; desenharRanking(); });
+    $('#es-copiar').addEventListener('click', async () => {
+      const ok = $('#es-copiado');
+      try { await navigator.clipboard.writeText(endereco()); ok.textContent = 'Link copiado.'; }
+      catch { ok.textContent = endereco(); }
+      setTimeout(() => { ok.textContent = ''; }, 4000);
+    });
     $('#es-baixar').addEventListener('click', () => {
       const linhas = [];
       for (const u of todos) for (const [k, ind] of Object.entries(IUF)) anos.forEach((a, i) => {
@@ -872,6 +922,7 @@
     });
     aoRedimensionar(noEv, desenharEvolucao);
     desenharRanking();
+    if (veioDoLink) setTimeout(() => $('#estados').scrollIntoView(), 50);
   }
 
   // ---------- ação policial ----------
