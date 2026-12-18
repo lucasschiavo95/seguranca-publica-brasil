@@ -250,7 +250,8 @@ com a mesma taxa (em geral zero) dividem a posição.
   violenta do ISP.
 - **Taxa:** `registros do ano ÷ população do estado no ano × 100.000`. A população é a
   estimativa do IBGE para cada estado, com 2022 e 2023 interpolados entre 2021 e 2024, como
-  nos municípios. O Brasil é a soma dos 27 estados.
+  nos municípios. O Brasil é a soma dos 27 estados. No ranking ele não
+  ocupa posição: aparece como uma linha tracejada de referência que corta as barras.
 - **Mulheres:** a taxa de mortes violentas de mulheres é por 100 mil mulheres. O IBGE não
   estima a população por sexo a cada ano, então o site multiplica a estimativa do estado
   pela proporção de mulheres no Censo 2022 (SIDRA, tabela 9514), que muda pouco de um ano

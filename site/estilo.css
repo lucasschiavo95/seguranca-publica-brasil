@@ -204,8 +204,14 @@ button:hover { border-color: var(--texto-2); }
 .barras-uf .pos { display: inline-block; width: 1.6rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .barras-uf .barra { height: 13px; background: var(--apagado); opacity: 0.55; }
 .barras-uf .destaque .barra { background: var(--destaque); opacity: 1; }
-.barras-uf .br .barra { background: var(--destaque-2); opacity: 1; }
-.barras-uf .destaque, .barras-uf .br { font-weight: 650; }
+.barras-uf .destaque { font-weight: 650; }
+/* Brasil: linha tracejada de referência que atravessa as barras, com o rótulo no topo */
+.barras-uf .trilho { position: relative; }
+.barras-uf .ref-linha { position: absolute; top: -0.12rem; bottom: -0.12rem; border-left: 2px dashed var(--destaque-2); pointer-events: none; }
+.barras-uf .ref-topo { min-height: 1.3rem; }
+.barras-uf .ref-rotulo { position: absolute; bottom: 0.1rem; padding-left: 0.35rem; border-left: 2px dashed var(--destaque-2); color: var(--destaque-2); font-weight: 650; white-space: nowrap; line-height: 1.2; }
+.barras-uf .ref-rotulo.a-esquerda { transform: translateX(-100%); padding: 0 0.35rem 0 0; border-left: 0; border-right: 2px dashed var(--destaque-2); margin-left: 2px; }
+#es-tabela tr.referencia td { font-weight: 650; border-top: 2px solid var(--linha); }
 #es-tabela tr.destaque td { font-weight: 650; }
 
 .tabela-detalhe { margin-top: 1rem; }
@@ -295,3 +301,4 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .painel { break-inside: avoid; }
 }
 #ge-tabela caption { caption-side: top; text-align: left; color: var(--texto-2); font-size: 0.85rem; padding: 0.25rem 0 0.5rem; }
+.barras-uf .valor { position: relative; z-index: 1; background: var(--painel); padding: 0 0.15rem; }

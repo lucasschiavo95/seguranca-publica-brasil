@@ -797,15 +797,28 @@
       com.forEach((l, j) => { l.pos = j > 0 && l.t === com[j - 1].t ? com[j - 1].pos : j + 1; });
       const sem = linhas.filter((l) => l.t == null);
       const br = { u: E.brasil, n: E.brasil.valores[k][i], t: taxa(E.brasil, k, i) };
-      // O Brasil entra na lista na posição da sua taxa, sem número de posição
+      // O Brasil não entra na lista: é uma linha tracejada de referência que corta as barras
       const lista = [...com];
-      if (br.t != null) lista.splice(lista.findIndex((l) => l.t < br.t) < 0 ? lista.length : lista.findIndex((l) => l.t < br.t), 0, br);
       const max = d3.max(lista, (l) => l.t) || 1;
       const fmt = max < 10 ? f2 : f1;
       const box = $('#es-barras');
       box.replaceChildren();
+      const posBr = br.t == null ? null : `calc((100% - 5.5rem) * ${br.t / max})`;
+      if (posBr) {
+        const rotulo = el('span', { class: 'ref-rotulo', text: `Brasil: ${fmt(br.t)}` });
+        rotulo.style.left = posBr;
+        // Perto do fim da escala, o rótulo fica à esquerda da linha para não sair do quadro
+        if (br.t / max > 0.6) rotulo.classList.add('a-esquerda');
+        const dicaBr = (ev) => mostrarDica(ev, 'Brasil', [
+          { texto: `${fmt(br.t)} por 100 mil ${porQuem(k)}` },
+          { texto: `${f0(br.n)} ${IUF[k].unidade} em ${anos[i]}` },
+          { texto: 'Soma dos 27 estados' },
+        ]);
+        rotulo.addEventListener('pointermove', dicaBr); rotulo.addEventListener('pointerleave', esconderDica);
+        box.append(el('div', { class: 'nome' }), el('div', { class: 'trilho ref-topo' }, rotulo));
+      }
       for (const l of [...lista, ...sem]) {
-        const classe = l.u.sigla === foco ? 'destaque' : l.u === E.brasil ? 'br' : '';
+        const classe = l.u.sigla === foco ? 'destaque' : '';
         const nome = el('div', { class: `nome ${classe}`, title: l.u.nome },
           el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), document.createTextNode(l.u.nome));
         const trilho = el('div', { class: `trilho ${classe}` });
@@ -814,6 +827,7 @@
           const barra = el('div', { class: 'barra' });
           barra.style.width = `calc((100% - 5.5rem) * ${l.t / max})`;
           trilho.append(barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
+          if (posBr) { const ref = el('span', { class: 'ref-linha' }); ref.style.left = posBr; trilho.append(ref); }
         }
         const dica = (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'Sem os 12 meses informados' }] : [
           { texto: `${fmt(l.t)} por 100 mil ${porQuem(k)}` },
@@ -824,7 +838,8 @@
         for (const c of [nome, trilho]) { c.addEventListener('pointermove', dica); c.addEventListener('pointerleave', esconderDica); }
         box.append(nome, trilho);
       }
-      box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil ${porQuem(k)} em ${anos[i]}, do maior para o menor`);
+      box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil ${porQuem(k)} em ${anos[i]}, do maior para o menor` +
+        (br.t == null ? '' : `. A linha tracejada marca a taxa do Brasil, ${fmt(br.t)}`));
 
       // Leitura (sem artigo antes do nome: "o Rio", "a Bahia", "São Paulo")
       const d = com.find((l) => l.u.sigla === foco);
@@ -847,10 +862,11 @@
       // Tabela
       const cols = ['Posição', 'Estado', 'Região', IUF[k].base === 'mulheres' ? 'Mulheres' : 'População', `Registros em ${anos[i]}`, `Por 100 mil ${porQuem(k)}`, i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'];
       $('#es-tabela').replaceChildren(el('thead', null, el('tr', null, ...cols.map((c) => el('th', { text: c })))),
-        el('tbody', null, ...[...lista, ...sem].map((l) => {
+        el('tbody', null, ...[...lista, ...sem, ...(br.t == null ? [] : [br])].map((l) => {
           const ant = i > 0 ? taxa(l.u, k, i - 1) : null;
           const v = ant && l.t != null ? (l.t / ant - 1) * 100 : null;
-          return el('tr', { class: l.u.sigla === foco ? 'destaque' : '' }, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.u.nome }), el('td', { text: l.u.regiao }),
+          return el('tr', { class: l.u.sigla === foco ? 'destaque' : l.u === E.brasil ? 'referencia' : '' }, el('td', { text: l.pos ? String(l.pos) : '—' }),
+            el('td', { text: l.u === E.brasil ? 'Brasil (referência)' : l.u.nome }), el('td', { text: l.u === E.brasil ? '—' : l.u.regiao }),
             el('td', { text: f0(base(l.u, k, i)) }), el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) }),
             el('td', { text: v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}%` }));
         })));
