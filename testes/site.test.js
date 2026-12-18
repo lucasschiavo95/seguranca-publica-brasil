@@ -1,11 +1,13 @@
 /* Testes do site no navegador (Playwright + axe-core).
 
-   Abre site/ num servidor local e confere, no tema claro, no escuro e no celular:
+   Abre site/ num servidor local e confere, nas duas páginas (Brasil e RJ), no tema claro, no
+   escuro e no celular:
    - cada seção monta o seu gráfico, mapa ou tabela;
    - nenhum erro de JavaScript;
    - nenhum "NaN", "undefined" ou "null" no texto da página;
    - nenhuma violação de acessibilidade (WCAG 2 A e AA) apontada pelo axe-core;
-   - os controles principais funcionam (trocar estado, indicador, medida do gasto, link da comparação).
+   - os controles principais funcionam (lugar do panorama, estado em destaque, indicadores, municípios,
+     ficha de um município, medida do gasto, links compartilháveis).
 
    Para rodar: cd testes && npm install && npx playwright install chromium && npm test
    Termina com erro se algum teste falhar. */
@@ -33,22 +35,31 @@ function servir() {
   return new Promise((r) => srv.listen(0, '127.0.0.1', () => r(srv)));
 }
 
-// O que precisa aparecer em cada seção depois de carregar
+// O que precisa aparecer em cada seção de cada página depois de carregar
 const PRONTO = {
-  'destaques do topo': '#destaques li',
-  'cartões da visão geral': '#cartoes .cartao',
-  'gráfico da visão geral': '#vg-grafico svg path',
-  'gráfico da consulta': '#cs-grafico svg path',
-  'mapa': '#rk-mapa svg path',
-  'ranking dos estados': '#es-barras .ref-linha',
-  'tabela dos estados': '#es-tabela tr.referencia',
-  'evolução dos estados': '#es-grafico svg path',
-  'cartões da ação policial': '#ap-cartoes .cartao',
-  'gráfico da ação policial': '#ap-grafico svg path',
-  'gráfico da elucidação': '#el-grafico svg path',
-  'gráfico do gasto do RJ': '#gs-grafico svg rect',
-  'tabela do salto de 2022': '#gs-decomposicao tr',
-  'gasto dos estados': '#ge-grafico svg circle',
+  '/': {
+    'destaques do Brasil': '#destaques li',
+    'cartões do panorama': '#pn-cartoes .cartao',
+    'gráfico do panorama': '#pn-grafico svg path',
+    'ranking dos estados': '#es-barras .ref-linha',
+    'tabela dos estados': '#es-tabela tr.referencia',
+    'evolução dos estados': '#es-grafico svg path',
+    'ranking dos municípios': '#mu-barras .barra',
+    'tabela dos municípios': '#mu-tabela tbody tr',
+    'gasto dos estados': '#ge-grafico svg circle',
+  },
+  '/rj.html': {
+    'destaques do RJ': '#destaques li',
+    'cartões da visão geral': '#cartoes .cartao',
+    'gráfico da visão geral': '#vg-grafico svg path',
+    'gráfico da consulta': '#cs-grafico svg path',
+    'mapa': '#rk-mapa svg path',
+    'cartões da ação policial': '#ap-cartoes .cartao',
+    'gráfico da ação policial': '#ap-grafico svg path',
+    'gráfico da elucidação': '#el-grafico svg path',
+    'gráfico do gasto do RJ': '#gs-grafico svg rect',
+    'tabela do salto de 2022': '#gs-decomposicao tr',
+  },
 };
 
 async function axe(p, nome) {
@@ -74,45 +85,70 @@ async function textoSemFalhas(p, nome) {
     ['celular', { viewport: { width: 390, height: 844 }, colorScheme: 'light', isMobile: true, hasTouch: true }],
   ];
   try {
-    for (const [modo, opcoes] of modos) {
+    for (const [pagina, partes] of Object.entries(PRONTO)) for (const [modoBase, opcoes] of modos) {
+      const modo = `${pagina === '/' ? 'Brasil' : 'RJ'}, ${modoBase}`;
       const p = await navegador.newPage(opcoes);
       const erros = [];
       p.on('pageerror', (e) => erros.push(String(e)));
       p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
-      await p.goto(base + '/');
-      for (const [parte, seletor] of Object.entries(PRONTO)) {
+      await p.goto(base + pagina);
+      for (const [parte, seletor] of Object.entries(partes)) {
         const achou = await p.waitForSelector(seletor, { state: 'attached', timeout: 15000 }).then(() => true, () => false);
         ok(achou, `${modo}: ${parte}`);
       }
       await textoSemFalhas(p, modo);
 
-      if (modo === 'claro') {
+      if (pagina === '/rj.html' && modoBase === 'claro') {
+        // Visão geral do RJ: todos os indicadores
+        for (const k of await p.$$eval('#vg-indicador option', (os) => os.map((o) => o.value))) {
+          await p.selectOption('#vg-indicador', k);
+          ok(await p.locator('#vg-grafico svg path').count() > 0, `RJ: indicador da visão geral "${k}"`);
+        }
+        await textoSemFalhas(p, 'RJ, depois de trocar os indicadores');
+      }
+
+      if (pagina === '/' && modoBase === 'claro') {
+        // Panorama: um estado e todos os indicadores
+        await p.selectOption('#pn-lugar', 'BA');
+        ok((await p.textContent('#pn-leitura')).startsWith('Bahia'), 'Brasil: o panorama troca para o estado escolhido');
+        for (const k of await p.$$eval('#pn-indicador option', (os) => os.map((o) => o.value))) {
+          await p.selectOption('#pn-indicador', k);
+          ok(await p.locator('#pn-grafico svg path').count() > 0, `Brasil: indicador do panorama "${k}"`);
+        }
+        // Municípios: um estado, todos os indicadores, e a ficha de um município
+        await p.selectOption('#mu-uf', 'MG');
+        await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('Minas Gerais'));
+        for (const k of await p.$$eval('#mu-indicador option', (os) => os.map((o) => o.value))) {
+          await p.selectOption('#mu-indicador', k);
+          ok(await p.locator('#mu-tabela tbody tr').count() > 100, `Brasil: municípios de MG, indicador "${k}"`);
+        }
+        await p.selectOption('#mu-indicador', 'homicidio');
+        await p.fill('#mu-busca', 'Belo Horizonte');
+        await p.dispatchEvent('#mu-busca', 'change');
+        await p.waitForSelector('#mu-grafico svg path', { state: 'attached' });
+        ok((await p.textContent('#mu-ficha')).startsWith('Belo Horizonte (MG)'), 'Brasil: a ficha do município abre');
+        ok((await p.evaluate(() => location.hash)).includes('mun=3106200'), 'Brasil: o link da consulta guarda o município');
+        await textoSemFalhas(p, 'Brasil, depois de trocar panorama e municípios');
         // Estados: trocar o estado em destaque muda a leitura e o link
         const antes = await p.textContent('#es-leitura');
         await p.selectOption('#es-uf', 'SP');
-        ok((await p.textContent('#es-leitura')) !== antes && (await p.textContent('#es-leitura')).includes('São Paulo'), 'claro: trocar o estado em destaque atualiza a leitura');
-        ok((await p.evaluate(() => location.hash)).includes('uf=SP'), 'claro: o link da comparação guarda o estado');
+        ok((await p.textContent('#es-leitura')) !== antes && (await p.textContent('#es-leitura')).includes('São Paulo'), 'Brasil: trocar o estado em destaque atualiza a leitura');
+        ok((await p.evaluate(() => location.hash)).includes('uf=SP'), 'Brasil: o link da comparação guarda o estado');
         // Todos os indicadores dos estados desenham sem erro
         for (const k of await p.$$eval('#es-indicador option', (os) => os.map((o) => o.value))) {
           await p.selectOption('#es-indicador', k);
-          ok(await p.locator('#es-barras .ref-linha').count() > 0, `claro: indicador dos estados "${k}"`);
+          ok(await p.locator('#es-barras .ref-linha').count() > 0, `Brasil: indicador dos estados "${k}"`);
         }
-        await textoSemFalhas(p, 'claro, depois de trocar os indicadores dos estados');
+        await textoSemFalhas(p, 'Brasil, depois de trocar os indicadores dos estados');
         // Gasto dos estados: as duas medidas
         await p.selectOption('#ge-medida', 'total');
-        ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'claro: gasto total dos estados tem pelo menos 25 pontos');
-        // Visão geral: todos os indicadores
-        for (const k of await p.$$eval('#vg-indicador option', (os) => os.map((o) => o.value))) {
-          await p.selectOption('#vg-indicador', k);
-          ok(await p.locator('#vg-grafico svg path').count() > 0, `claro: indicador da visão geral "${k}"`);
-        }
-        await textoSemFalhas(p, 'claro, depois de trocar os indicadores');
+        ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'Brasil: gasto total dos estados tem pelo menos 25 pontos');
         // Link compartilhado abre a comparação pedida (about:blank antes, para recarregar a página)
         await p.goto('about:blank');
         await p.goto(base + '/#estados?uf=MG&ind=fuzis&ano=2024&com=RJ');
         await p.waitForSelector('#es-barras .ref-linha', { state: 'attached' });
         ok(await p.$eval('#es-uf', (s) => s.value) === 'MG' && await p.$eval('#es-indicador', (s) => s.value) === 'fuzis' && await p.$eval('#es-ano', (s) => s.value) === '2024',
-          'claro: o link #estados?uf=MG&ind=fuzis&ano=2024 abre essa comparação');
+          'Brasil: o link #estados?uf=MG&ind=fuzis&ano=2024 abre essa comparação');
         await p.goto(base + '/');
         await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
       }

@@ -1,7 +1,8 @@
-# Segurança pública no RJ
+# Segurança pública no Brasil
 
-Dashboard gratuito e de código aberto com os dados da violência no estado do Rio de Janeiro,
-a comparação com os outros estados do país e o gasto público com segurança. O objetivo é
+Dashboard gratuito e de código aberto com os dados da violência no Brasil, em cada estado e
+em cada município, e o gasto dos governos estaduais com segurança. O Rio de Janeiro tem uma
+página própria, com os dados mais detalhados do ISP-RJ. O objetivo é
 dar transparência a esses dados: tudo o que o site mostra vem de fontes oficiais abertas, e
 cada número pode ser refeito com os scripts deste repositório.
 
@@ -15,6 +16,19 @@ etapa de build.
 
 ## O que o site mostra
 
+Página principal (`site/index.html`), com dados do Sinesp (Ministério da Justiça):
+
+- **Panorama:** os últimos 12 meses comparados com os 12 anteriores, no Brasil ou em qualquer
+  estado, e a série mensal de cada indicador desde 2018.
+- **Estados:** o ranking dos 27 estados por taxa e a evolução de cada um ao lado do Brasil.
+- **Municípios:** os 5.571 municípios, com mortes violentas, homicídios, latrocínios,
+  tentativas de homicídio, mortes no trânsito, mortes a esclarecer e mandados de prisão: as
+  maiores taxas do estado ou do país, a tabela completa, a evolução de um município ao lado
+  do estado e do Brasil, CSV e link para compartilhar.
+- **Gasto:** o gasto por habitante dos estados ao lado da taxa de mortes violentas.
+
+Página do Rio de Janeiro (`site/rj.html`), com dados do ISP-RJ:
+
 - **Visão geral:** os últimos 12 meses comparados com os 12 anteriores e a série mensal do
   estado desde 2003.
 - **Consulta:** qualquer um dos 27 indicadores (mortes violentas, violência contra a pessoa,
@@ -24,19 +38,11 @@ etapa de build.
 - **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em
   barras, com filtros de população e região, tabela ordenável e CSV. Clicar numa área leva
   à consulta.
-- **Estados:** qualquer um dos 27 estados (o RJ vem selecionado) no ranking por taxa por 100
-  mil habitantes, ao lado do Brasil, de 2018 até o último ano completo, com dados do Sinesp
-  (Ministério da Justiça), e a evolução do estado escolhido ao lado de até três outros.
-  Entre os 16 indicadores estão as mortes violentas de mulheres (por 100 mil mulheres) e os
-  fuzis apreendidos. A
-  escolha fica no endereço da página, para compartilhar.
 - **Ação policial:** prisões, mandados cumpridos, apreensões de drogas e de armas, veículos
   recuperados e policiais mortos em serviço, para o estado ou qualquer área, e a taxa de
   elucidação da letalidade violenta. A seção avisa que esses números medem trabalho da
   polícia, não quantidade de crime.
-- **Gasto:** o gasto do estado com segurança desde 2014, a explicação do salto de 2022 e o
-  gasto por habitante dos 27 estados ao lado da taxa de mortes violentas, com as
-  aposentadorias de policiais separadas.
+- **Gasto:** o gasto do estado com segurança desde 2014 e a explicação do salto de 2022.
 - **Metodologia:** `site/metodologia.html`, gerada a partir de [METODOLOGIA.md](METODOLOGIA.md),
   explica como cada número é calculado e como os dados foram conferidos.
 
@@ -49,9 +55,10 @@ pasta `site/` sem build. Cada push no `main` publica de novo.
 - **Netlify:** em app.netlify.com, *Add new site → Import an existing project*, escolha este
   repositório e clique em *Deploy*.
 
-Depois de publicar, troque `compartilhar.png` pelo endereço completo da imagem na tag
-`og:image` de `site/index.html` (por exemplo `https://seu-site.vercel.app/compartilhar.png`):
-o WhatsApp e o Facebook só mostram a imagem com o endereço completo.
+Depois de publicar, troque `compartilhar.png` e `compartilhar-rj.png` pelo endereço completo
+da imagem na tag `og:image` de `site/index.html` e `site/rj.html` (por exemplo
+`https://seu-site.vercel.app/compartilhar.png`): o WhatsApp e o Facebook só mostram a imagem
+com o endereço completo.
 
 Para testar no computador:
 
@@ -94,7 +101,7 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 montar_municipios.py && python3 testar_dados.py
 ```
 
 `testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas
@@ -112,7 +119,7 @@ cd testes && npm ci && npx playwright install chromium && npm test
 O GitHub roda esses testes a cada mudança no `main` (`.github/workflows/testar-site.yml`) e
 antes de publicar cada atualização semanal dos dados.
 
-`montar_site.py` gera os dados do site em `site/dados/` e a página `site/metodologia.html`. Os demais arquivos gerados ficam em `dados/`:
+`montar_site.py` gera os dados do RJ em `site/dados/` e a página `site/metodologia.html`; `montar_estados.py` gera `site/dados/estados.json` e `estados_mensal.json`, e `montar_municipios.py` gera um arquivo por estado em `site/dados/municipios/`. Os demais arquivos gerados ficam em `dados/`:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -121,12 +128,16 @@ antes de publicar cada atualização semanal dos dados.
 | `crimes_mensal.json` | Crimes do estado por mês, desde 2003 |
 | `crimes_municipios.json` | Últimos 12 meses e os 12 anteriores, por área |
 | `decomposicao.json` | Gasto com segurança por tipo de despesa, 2021 a 2023 |
+| `sinesp_uf.json` | Ocorrências do Sinesp por estado e mês, desde 2015 |
+| `sinesp_mun.json` | Ocorrências do Sinesp por município e ano (os crimes que o Sinesp traz por município) |
+| `gasto_uf.json` | Gasto de cada estado com segurança, da DCA |
 | `marcos.json` | Acontecimentos que dão contexto ao gráfico (escritos à mão) |
 
 `painel/index.html` é a página do painel.
 
-`site/compartilhar.png` é a imagem que aparece quando o link é compartilhado. Ela não muda
-com a atualização semanal; para refazê-la com o último ano completo, rode
+`site/compartilhar.png` (página do Brasil) e `site/compartilhar-rj.png` (página do RJ) são as
+imagens que aparecem quando o link é compartilhado. Elas não mudam
+com a atualização semanal; para refazê-las com o último ano completo, rode
 `node scripts/imagem_compartilhamento.js` (precisa do Playwright com o Chromium).
 
 ## Licença

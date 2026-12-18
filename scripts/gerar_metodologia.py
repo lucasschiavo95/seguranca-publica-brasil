@@ -102,8 +102,8 @@ def gerar() -> None:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Metodologia: {html.escape(titulo.lower())} · Segurança pública no RJ</title>
-  <meta name="description" content="Como são calculados os números do dashboard de segurança pública do RJ: fontes, indicadores, áreas, população, fórmulas e a conferência dos dados.">
+  <title>Metodologia: {html.escape(titulo.lower())} · Segurança pública no Brasil</title>
+  <meta name="description" content="Como são calculados os números do dashboard de segurança pública do Brasil e do RJ: fontes, indicadores, municípios, população, fórmulas e a conferência dos dados.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23245c86'/%3E%3Cpath d='M7 23V15M13 23V9M19 23V12M25 23V6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="estilo.css">
 </head>
@@ -111,12 +111,11 @@ def gerar() -> None:
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
     <div class="topo-dentro">
-      <a class="marca" href="./">Segurança pública no RJ</a>
+      <a class="marca" href="./">Segurança pública no Brasil</a>
       <nav aria-label="Seções">
-        <a href="./#visao-geral">Visão geral</a>
-        <a href="./#consulta">Consulta</a>
-        <a href="./#ranking">Mapa e ranking</a>
-        <a href="./#gasto">Gasto</a>
+        <a href="./">Brasil</a>
+        <a href="./#municipios">Municípios</a>
+        <a href="rj.html">Rio de Janeiro</a>
         <a href="metodologia.html" aria-current="page">Metodologia</a>
       </nav>
     </div>

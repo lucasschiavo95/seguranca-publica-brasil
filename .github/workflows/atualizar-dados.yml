@@ -48,6 +48,7 @@ jobs:
           python3 somar_sinesp.py
           python3 gasto_estados.py
           python3 montar_estados.py
+          python3 montar_municipios.py
 
       - name: Conferir os dados
         working-directory: scripts

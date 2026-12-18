@@ -1,5 +1,5 @@
-Conferência dos dados do site Segurança pública no RJ
-Gerada em 18/12/2026, com crimes até [1, 0, 0, 0, 0, 0, 0]/[0, 0, 1, 0] e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
+Conferência dos dados do site Segurança pública no Brasil
+Gerada em 18/12/2026, com crimes até [185, 186, 196, 222, 224, 185, 217]/[138, 202, 206, 160] e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
 OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;
 FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.
 
@@ -314,6 +314,20 @@ OK      gasto por habitante do RJ na comparação = o da seção Gasto (diferen�
         iguais
 OK      aposentadorias entre zero e o total em cada estado e ano
         ok
+
+12. Municípios de todo o país (Sinesp)
+
+OK      um arquivo por estado
+        27 arquivos
+OK      cada município do IBGE aparece uma vez (um criado há pouco pode não ter dado no Sinesp)
+        5571 municípios; 0 repetidos; sem dado no Sinesp: ['Boa Esperança do Norte']
+OK      soma dos municípios = 95% a 100% do total do estado
+        conferido; 22 estado-ano-indicador sem dado por município
+OK      população somada dos municípios = população do estado (até 0,1%)
+        iguais
+OK      municípios com 100.000 habitantes ou mais
+        338 municípios
+INFO    capital do RJ, homicídio doloso + feminicídio no Sinesp: {2018: 1480, 2019: 1331, 2020: 1068, 2021: 906, 2022: 970, 2023: 1165, 2024: 1107, 2025: 1202}
 
 0 teste(s) falharam.
 4 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia; matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)

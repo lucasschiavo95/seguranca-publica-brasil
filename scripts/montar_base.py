@@ -117,16 +117,17 @@ def valor(linha: dict, coluna: str) -> float:
     return v
 
 
-def estimativas_municipais(anos) -> dict[str, dict[int, int]]:
+def estimativas_municipais(anos, arquivo: str = "pop_estimativas.json") -> dict[str, dict[int, int]]:
     """População de cada município (código IBGE) em cada ano.
 
     Usa as estimativas anuais do IBGE (SIDRA 6579). Os anos sem estimativa (2022 e 2023,
     quando o IBGE publicou o Censo) são interpolados em linha reta entre os vizinhos que têm;
-    depois da última estimativa repete-se a última. O Censo 2022 não entra porque contou menos
+    depois da última estimativa repete-se a última; antes da primeira (município criado depois),
+    fica None. O Censo 2022 não entra porque contou menos
     gente que as estimativas de antes e de depois, o que criaria um salto falso nas taxas.
     """
     por_codigo: dict[str, dict[int, int]] = defaultdict(dict)
-    for p in json.loads((BRUTOS / "pop_estimativas.json").read_text())[1:]:
+    for p in json.loads((BRUTOS / arquivo).read_text())[1:]:
         if p["V"].isdigit():
             por_codigo[p["D1C"]][int(p["D3C"])] = int(p["V"])
     saida = {}
@@ -137,9 +138,12 @@ def estimativas_municipais(anos) -> dict[str, dict[int, int]]:
             if ano in serie:
                 valores[ano] = serie[ano]
                 continue
-            antes = max(a for a in conhecidos if a < ano)
+            antes = max((a for a in conhecidos if a < ano), default=None)
             depois = min((a for a in conhecidos if a > ano), default=None)
-            if depois is None:
+            if antes is None:
+                # Município criado depois do ano: fica sem população (sem taxa)
+                valores[ano] = None
+            elif depois is None:
                 valores[ano] = serie[antes]
             else:
                 f = (ano - antes) / (depois - antes)

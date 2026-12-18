@@ -759,6 +759,7 @@
     armas: 'Armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
     mvi_mulheres: 'Mulheres vítimas de mortes violentas intencionais (homicídio, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado). A taxa é por 100 mil mulheres. Inclui as vítimas de feminicídio e também as mulheres mortas em outras circunstâncias.',
     fuzis: 'Fuzis entre as armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
+    mandados: 'Mandados de prisão cumpridos pelas polícias estaduais. Mede o trabalho da polícia, não a quantidade de crime. Conta mandados.',
   };
 
   function estados(E) {
@@ -1101,18 +1102,9 @@
     const rj = E.ufs.find((u) => u.sigla === 'RJ');
     const itens = [];
     const posicao = (vals, v) => vals.filter((x) => x > v).length + 1;
-    const irPara = (alvo, depois) => (ev) => {
-      ev.preventDefault();
-      if (depois) depois();
-      $(alvo).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    };
-    const verIndicador = (k) => () => {
-      const sel = $('#es-indicador');
-      if (sel.value !== k) { sel.value = k; sel.dispatchEvent(new Event('change')); }
-    };
-    const item = (numero, texto, link, alvo, depois) => el('li', { class: 'destaque-item' },
-      el('p', { class: 'destaque-num', text: numero }), el('p', { text: texto }),
-      el('a', { href: alvo, text: link, onclick: irPara(alvo, depois) }));
+    // Os links levam à comparação da página principal, já com o RJ em destaque
+    const item = (numero, texto, link, alvo) => el('li', { class: 'destaque-item' },
+      el('p', { class: 'destaque-num', text: numero }), el('p', { text: texto }), el('a', { href: alvo, text: link }));
 
     // Mortes violentas: posição do RJ e taxa do Brasil
     const t = rj && taxaMvi(rj, i);
@@ -1121,14 +1113,14 @@
       const br = E.brasil.valores.mvi[i] / E.brasil.populacao[i] * 1e5;
       itens.push(item(`${f1(t)} por 100 mil`,
         `Mortes violentas no RJ em ${ano}: a ${maiorF(posicao(taxas, t))} taxa entre os ${taxas.length} estados. No Brasil, ${f1(br)}.`,
-        'Comparar os estados', '#estados', verIndicador('mvi')));
+        'Comparar os estados', `index.html#estados?uf=RJ&ind=mvi&ano=${ano}`));
     }
     // Fuzis apreendidos: parte do total do país
     const fz = rj && rj.valores.fuzis ? rj.valores.fuzis[i] : null, fzBr = E.brasil.valores.fuzis ? E.brasil.valores.fuzis[i] : null;
     if (fz != null && fzBr) {
       itens.push(item(`${f0(fz)} fuzis`,
         `apreendidos no RJ em ${ano}, ${f0(fz / fzBr * 100)}% dos fuzis apreendidos no país, com ${f0(rj.populacao[i] / E.brasil.populacao[i] * 100)}% da população.`,
-        'Ver fuzis por estado', '#estados', verIndicador('fuzis')));
+        'Ver fuzis por estado', `index.html#estados?uf=RJ&ind=fuzis&ano=${ano}`));
     }
     // Gasto por habitante, sem aposentadorias, no último ano com gasto
     const iG = E.anos.map((a, j) => j).reverse().find((j) => rj && gastoPorHabitante(rj, j, 'sem') != null);
@@ -1137,7 +1129,7 @@
       const gastos = E.ufs.filter((u) => u.sigla !== UF_FORA_GASTO).map((u) => gastoPorHabitante(u, iG, 'sem')).filter((x) => x != null);
       itens.push(item(`R$ ${f0(g)} por habitante`,
         `foi o gasto do governo do RJ com segurança em ${E.anos[iG]}, sem aposentadorias: o ${maiorM(posicao(gastos, g))} entre os ${gastos.length} estados com dados comparáveis.`,
-        'Ver gasto e resultado', '#gasto-estados'));
+        'Ver gasto e resultado', 'index.html#gasto'));
     }
     const ul = $('#destaques');
     ul.replaceChildren(...itens);
@@ -1384,39 +1376,417 @@
     caixa.setAttribute('aria-label', [secao, titulo || 'tabela'].filter(Boolean).join(': '));
   }
 
+  // ========== Página do Brasil ==========
+  // Estados: nome com sigla, para listas
+  const nomeUf = (E, s) => (s === 'BR' ? 'Brasil' : E.ufs.find((u) => u.sigla === s).nome);
+
+  // Cartão com a soma dos últimos 12 meses e a variação sobre os 12 anteriores.
+  // neutro: atividade policial, sem cor de bom ou ruim
+  function cartao12(titulo, s, meses, opc = {}) {
+    const a = somaUltimos(s, 12, 0), b = somaUltimos(s, 12, 12);
+    const v = a != null && b ? (a / b - 1) * 100 : null;
+    const cai = v != null && v < 0, sobe = v != null && v > 0;
+    const i0 = Math.max(0, meses.length - 7 * 12);
+    const mov = soma12(s).slice(i0);
+    const iMov = mov.findIndex((x) => x != null);
+    const classe = opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
+    return el('div', { class: 'cartao' },
+      el('h3', { text: titulo }),
+      el('p', { class: 'numero' }, document.createTextNode(a == null ? '—' : f0(a)), ...(opc.unidade ? [el('span', { class: 'unidade', text: opc.unidade })] : [])),
+      el('p', { class: 'variacao' },
+        el('span', { class: classe },
+          el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
+          document.createTextNode(v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação')),
+        document.createTextNode(b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`)),
+      minigrafico(mov.slice(Math.max(0, iMov))),
+      el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} agora` }));
+  }
+
+  // Último mês em que a série tem dado, e a série cortada até ele
+  const ateUltimo = (meses, s) => {
+    let fim = s.length;
+    while (fim > 0 && s[fim - 1] == null) fim -= 1;
+    return { meses: meses.slice(0, fim), s: s.slice(0, fim) };
+  };
+
+  function panorama(E, M) {
+    const IUF = E.indicadores;
+    const selLugar = $('#pn-lugar');
+    selLugar.replaceChildren(new Option('Brasil', 'BR', true, true), ...E.ufs.map((u) => new Option(u.nome, u.sigla)));
+    const sel = $('#pn-indicador');
+    const ordem = ['mvi', 'homicidio', 'mvi_mulheres', 'morte_intervencao', 'latrocinio', 'tentativa_homicidio', 'estupro',
+      'roubo_veiculo', 'furto_veiculo', 'roubo_carga', 'mortes_esclarecer', 'transito', 'desaparecidos', 'armas', 'fuzis', 'mandados'];
+    sel.replaceChildren(...ordem.filter((k) => IUF[k]).map((k) => new Option(IUF[k].nome, k, k === 'mvi', k === 'mvi')));
+    const descrever = () => { $('#pn-desc').textContent = DESCRICOES_UF[sel.value] || ''; };
+    const serie = (lugar, k) => (lugar === 'BR' ? M.brasil[k] : M.ufs[lugar][k]);
+
+    // Abertura: Brasil, últimos 12 meses completos
+    const { meses: mBr, s: mviBr } = ateUltimo(M.meses, M.brasil.mvi);
+    const ultimo = mBr[mBr.length - 1];
+    $('#ultimo-mes').textContent = nomeMesLongo(ultimo);
+    const a = somaUltimos(mviBr, 12, 0), b = somaUltimos(mviBr, 12, 12);
+    const v = (a / b - 1) * 100;
+    const pop = E.brasil.populacao[E.brasil.populacao.length - 1];
+    $('#lede').replaceChildren(
+      document.createTextNode(`Entre ${nomeMesLongo(mBr[mBr.length - 12])} e ${nomeMesLongo(ultimo)}, o Brasil registrou `),
+      el('b', { text: f0(a) }),
+      document.createTextNode(' mortes violentas intencionais (homicídios, feminicídios, latrocínios, mortes causadas por policiais e outras), '),
+      el('b', { text: `${f1(Math.abs(v))}%` }),
+      document.createTextNode(`${v < 0 ? ' a menos' : ' a mais'} que nos 12 meses anteriores: cerca de ${f1(a / pop * 1e5)} por 100 mil habitantes.`));
+
+    const CARTOES = [
+      ['mvi', 'Mortes violentas intencionais'], ['morte_intervencao', 'Mortes causadas por policiais e outros agentes do Estado'],
+      ['latrocinio', 'Latrocínios'], ['estupro', 'Estupros'], ['roubo_veiculo', 'Roubos de veículo'], ['furto_veiculo', 'Furtos de veículo'],
+    ];
+    const NEUTROS = [['armas', 'Armas de fogo apreendidas', 'armas'], ['mandados', 'Mandados de prisão cumpridos', 'mandados']];
+    const no = $('#pn-grafico');
+    const desenhar = () => {
+      const lugar = selLugar.value, k = sel.value;
+      const nome = nomeUf(E, lugar);
+      // Cartões: cada um até o último mês com dado
+      $('#pn-cartoes').replaceChildren(...CARTOES.filter(([c]) => IUF[c]).map(([c, t]) => {
+        const r = ateUltimo(M.meses, serie(lugar, c));
+        return cartao12(t, r.s, r.meses);
+      }), ...NEUTROS.filter(([c]) => IUF[c]).map(([c, t, u]) => {
+        const r = ateUltimo(M.meses, serie(lugar, c));
+        return cartao12(t, r.s, r.meses, { neutro: true, unidade: u });
+      }));
+      const { meses, s } = ateUltimo(M.meses, serie(lugar, k));
+      $('#pn-titulo').textContent = `${IUF[k].nome} por mês: ${nome}`;
+      const pts = meses.map((m, i) => ({ x: parseMes(m), y: s[i], rotulo: nomeMes(m), mes: m }));
+      const mov = soma12(s);
+      const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
+      graficoLinhas(no, [
+        { nome: 'No mês', cor: 'var(--apagado)', espessura: 1, pontos: pts },
+        { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.5, pontos: media },
+      ], {
+        tipoX: 'tempo', fmtY: f0, fmtDica: (p) => (Number.isInteger(p.y) ? f0(p.y) : f1(p.y)),
+        descricao: `${IUF[k].nome} por mês, ${nome}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}`,
+      });
+      const atual = somaUltimos(s, 12, 0), antes = somaUltimos(s, 12, 12);
+      const leitura = $('#pn-leitura');
+      if (atual == null) leitura.textContent = `${nome} não informou todos os meses recentes de ${IUF[k].nome.toLowerCase()}.`;
+      else {
+        leitura.replaceChildren(document.createTextNode(`${nome}, ${IUF[k].nome.toLowerCase()}: `), el('b', { text: f0(atual) }),
+          document.createTextNode(` ${IUF[k].unidade} nos 12 meses até ${nomeMes(meses[meses.length - 1])}`));
+        if (antes) {
+          const d = (atual / antes - 1) * 100;
+          leitura.append(document.createTextNode(`, ${f1(Math.abs(d))}% ${d < 0 ? 'a menos' : 'a mais'} que nos 12 meses anteriores.`));
+        } else leitura.append(document.createTextNode('.'));
+      }
+      $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', IUF[k].nome],
+        meses.map((m, i) => [m, s[i] ?? '']));
+    };
+    selLugar.addEventListener('change', desenhar);
+    sel.addEventListener('change', () => { descrever(); desenhar(); });
+    descrever();
+    aoRedimensionar(no, desenhar);
+    desenhar();
+  }
+
+  // Destaques do topo da página do Brasil
+  function destaquesBrasil(E) {
+    const i = E.anos.length - 1, ano = E.anos[i];
+    const taxa = (u, k) => (u.valores[k][i] == null ? null : u.valores[k][i] / u.populacao[i] * 1e5);
+    const com = E.ufs.filter((u) => taxa(u, 'mvi') != null).sort((p, q) => taxa(q, 'mvi') - taxa(p, 'mvi'));
+    const br = taxa(E.brasil, 'mvi');
+    const itens = [];
+    const link = (texto, href) => el('a', { href, text: texto });
+    if (com.length) {
+      const [maior, menor] = [com[0], com[com.length - 1]];
+      itens.push(el('li', { class: 'destaque-item' }, el('p', { class: 'destaque-num', text: `${f1(br)} por 100 mil` }),
+        el('p', { text: `Mortes violentas no Brasil em ${ano}. Maior taxa: ${maior.nome} (${f1(taxa(maior, 'mvi'))}); menor: ${menor.nome} (${f1(taxa(menor, 'mvi'))}).` }),
+        link('Comparar os estados', `#estados`)));
+    }
+    const mi = E.brasil.valores.morte_intervencao[i], mv = E.brasil.valores.mvi[i];
+    if (mi != null && mv) {
+      itens.push(el('li', { class: 'destaque-item' }, el('p', { class: 'destaque-num', text: `${f0(mi)} mortes` }),
+        el('p', { text: `causadas por policiais e outros agentes do Estado em ${ano}: ${f0(mi / mv * 100)}% das mortes violentas do país.` }),
+        link('Ver por estado', '#estados?ind=morte_intervencao')));
+    }
+    const mu = E.brasil.valores.mvi_mulheres[i];
+    if (mu != null) {
+      itens.push(el('li', { class: 'destaque-item' }, el('p', { class: 'destaque-num', text: `${f0(mu)} mulheres` }),
+        el('p', { text: `vítimas de mortes violentas em ${ano}, ${f1(mu / E.brasil.mulheres[i] * 1e5)} por 100 mil mulheres.` }),
+        link('Ver por estado', '#estados?ind=mvi_mulheres')));
+    }
+    // Links para um indicador da comparação: trocam o menu em vez de recarregar a página
+    for (const a of itens.map((li) => li.querySelector('a'))) {
+      a.addEventListener('click', (ev) => {
+        const q = new URLSearchParams(a.getAttribute('href').split('?')[1] || '');
+        ev.preventDefault();
+        const s = $('#es-indicador');
+        if (q.get('ind') && s.value !== q.get('ind')) { s.value = q.get('ind'); s.dispatchEvent(new Event('change')); }
+        $('#estados').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    }
+    const ul = $('#destaques');
+    ul.replaceChildren(...itens);
+    ul.hidden = !itens.length;
+  }
+
+  // ---------- municípios ----------
+  const DESCRICOES_MUN = {
+    mortes_violentas: 'Homicídio doloso, feminicídio, latrocínio e lesão corporal seguida de morte. Sem as mortes causadas por policiais e outros agentes do Estado, que o Sinesp só publica por estado. Conta vítimas.',
+    homicidio: 'Homicídio doloso e feminicídio somados. Conta vítimas.',
+    latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
+    tentativa_homicidio: 'Tentativas de homicídio e de feminicídio. Conta vítimas.',
+    transito: 'Mortes no trânsito e em decorrência dele, exceto homicídio doloso. Conta vítimas.',
+    mortes_esclarecer: 'Mortes registradas sem indício de crime e sem causa definida. Muitas delas podem esconder homicídios. Conta vítimas.',
+    mandados: 'Mandados de prisão cumpridos pelas polícias estaduais. Mede o trabalho da polícia, não a quantidade de crime. Conta mandados.',
+  };
+
+  function municipios(E) {
+    const cache = {};
+    const carregar = (arq) => cache[arq] || (cache[arq] = fetch(`dados/municipios/${arq}.json`).then((r) => {
+      if (!r.ok) throw new Error(`municipios/${arq}.json: ${r.status}`);
+      return r.json();
+    }));
+    const selUf = $('#mu-uf'), sel = $('#mu-indicador'), selAno = $('#mu-ano'), selMin = $('#mu-minimo');
+    selUf.replaceChildren(new Option('Todo o Brasil (100 mil habitantes ou mais)', 'BR'), ...E.ufs.map((u) => new Option(u.nome, u.sigla)));
+    const estado = { uf: 'BR', ind: 'mortes_violentas', ano: null, min: 20000, mun: null };
+    // Link compartilhável: #municipios?uf=SP&ind=homicidio&ano=2025&min=20000&mun=3550308
+    let veioDoLink = false;
+    if (location.hash.startsWith('#municipios?')) {
+      const q = new URLSearchParams(location.hash.slice('#municipios?'.length));
+      if (q.get('uf') === 'BR' || E.ufs.some((u) => u.sigla === q.get('uf'))) estado.uf = q.get('uf');
+      if (DESCRICOES_MUN[q.get('ind')]) estado.ind = q.get('ind');
+      if (q.get('ano')) estado.ano = +q.get('ano');
+      if (['0', '20000', '100000'].includes(q.get('min'))) estado.min = +q.get('min');
+      if (q.get('mun')) estado.mun = q.get('mun');
+      veioDoLink = true;
+    }
+    selUf.value = estado.uf;
+    selMin.value = String(estado.min);
+    const endereco = () => {
+      const q = new URLSearchParams({ uf: estado.uf, ind: estado.ind, ano: String(estado.ano), min: String(estado.min), ...(estado.mun ? { mun: estado.mun } : {}) });
+      return `${location.origin}${location.pathname}#municipios?${q.toString()}`;
+    };
+    let mexeu = veioDoLink;
+    const guardar = () => { if (mexeu) history.replaceState(null, '', endereco()); };
+    $('#mu-copiar').addEventListener('click', () => {
+      navigator.clipboard.writeText(endereco()).then(() => { $('#mu-copiado').textContent = 'Link copiado.'; },
+        () => { $('#mu-copiado').textContent = endereco(); });
+      setTimeout(() => { $('#mu-copiado').textContent = ''; }, 4000);
+    });
+
+    let D = null; // dados do estado escolhido (ou dos municípios grandes)
+    const taxa = (m, k, i) => (m.valores[k][i] == null || !m.populacao[i] ? null : m.valores[k][i] / m.populacao[i] * 1e5);
+    // Taxa do Brasil para o indicador municipal, a partir da comparação entre estados
+    const brasilTaxa = (k, ano) => {
+      const i = E.anos.indexOf(ano);
+      if (i < 0) return null;
+      const v = E.brasil.valores;
+      const n = k === 'mortes_violentas' ? (v.mvi[i] == null || v.morte_intervencao[i] == null ? null : v.mvi[i] - v.morte_intervencao[i]) : (v[k] ? v[k][i] : null);
+      return n == null ? null : n / E.brasil.populacao[i] * 1e5;
+    };
+
+    const desenhar = () => {
+      const k = estado.ind, IM = D.indicadores, anos = D.anos;
+      const i = anos.indexOf(estado.ano);
+      const fmt = (v) => (v < 10 ? f2(v) : f1(v));
+      const lugar = estado.uf === 'BR' ? 'do Brasil' : `de ${nomeUf(E, estado.uf)}`;
+      // No Brasil todo, só os municípios grandes vêm no arquivo
+      const minimo = Math.max(estado.min, D.minimo || 0);
+      const lista = D.municipios.map((m) => ({ m, n: m.valores[k][i], t: taxa(m, k, i), pop: m.populacao[i] }))
+        .filter((l) => l.pop != null && l.pop >= minimo);
+      const com = lista.filter((l) => l.t != null).sort((p, q) => q.t - p.t || q.n - p.n);
+      com.forEach((l, j) => { l.pos = com.filter((o) => o.t > l.t).length + 1; });
+      const ref = estado.uf === 'BR' ? brasilTaxa(k, estado.ano)
+        : (D.estado.valores[k][i] == null ? null : D.estado.valores[k][i] / D.estado.populacao[i] * 1e5);
+      const nomeRef = estado.uf === 'BR' ? 'Brasil' : nomeUf(E, estado.uf);
+      const filtro = minimo ? ` com ${minimo >= 1000 ? `${f0(minimo / 1000)} mil` : f0(minimo)} habitantes ou mais` : '';
+
+      // Leitura
+      const leitura = $('#mu-leitura');
+      if (!com.length) leitura.textContent = `${nomeUf(E, estado.uf)} não tem ${IM[k].nome.toLowerCase()} por município em ${estado.ano}: o estado não informou os 12 meses ou deixou muitos casos sem município.`;
+      else {
+        const zero = com.filter((l) => l.n === 0).length;
+        leitura.replaceChildren(document.createTextNode(`${IM[k].nome} em ${estado.ano}, entre os ${f0(com.length)} municípios ${lugar}${filtro}: a maior taxa foi a de `),
+          el('b', { text: `${com[0].m.nome}${estado.uf === 'BR' ? ` (${com[0].m.uf})` : ''}` }), document.createTextNode(', com '),
+          el('b', { text: `${fmt(com[0].t)} por 100 mil habitantes` }), document.createTextNode(` (${f0(com[0].n)} ${IM[k].unidade}).`),
+          document.createTextNode(ref == null ? '' : ` A taxa ${estado.uf === 'BR' ? 'do Brasil' : 'do estado'} foi ${fmt(ref)}.`),
+          document.createTextNode(zero ? ` ${f0(zero)} ${zero > 1 ? 'municípios não registraram nenhum caso' : 'município não registrou nenhum caso'}.` : ''));
+      }
+
+      // Barras: as 20 maiores taxas
+      const N = 20;
+      $('#mu-titulo-barras').textContent = `As ${Math.min(N, com.length)} maiores taxas por 100 mil habitantes`;
+      const box = $('#mu-barras');
+      box.replaceChildren();
+      const top = com.slice(0, N);
+      const max = d3.max([...top.map((l) => l.t), ref || 0]) || 1;
+      const posRef = ref == null ? null : `calc((100% - 5.5rem) * ${ref / max})`;
+      if (posRef && top.length) {
+        const rotulo = el('span', { class: 'ref-rotulo', text: `${nomeRef}: ${fmt(ref)}` });
+        rotulo.style.left = posRef;
+        if (ref / max > 0.6) rotulo.classList.add('a-esquerda');
+        box.append(el('div', { class: 'nome' }), el('div', { class: 'trilho ref-topo' }, rotulo));
+      }
+      for (const l of top) {
+        const nome = el('div', { class: 'nome', title: l.m.nome }, el('span', { class: 'pos', text: `${l.pos}º` }),
+          document.createTextNode(estado.uf === 'BR' ? `${l.m.nome} (${l.m.uf})` : l.m.nome));
+        const barra = el('div', { class: 'barra' });
+        barra.style.width = `calc((100% - 5.5rem) * ${l.t / max})`;
+        const trilho = el('div', { class: 'trilho' }, barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
+        if (posRef) { const r = el('span', { class: 'ref-linha' }); r.style.left = posRef; trilho.append(r); }
+        const dica = (ev) => mostrarDica(ev, `${l.m.nome}${l.m.uf ? ` (${l.m.uf})` : ''}`, [
+          { texto: `${fmt(l.t)} por 100 mil habitantes` }, { texto: `${f0(l.n)} ${IM[k].unidade} em ${estado.ano}` },
+          { texto: `${f0(l.pop)} habitantes` }]);
+        for (const c of [nome, trilho]) { c.addEventListener('pointermove', dica); c.addEventListener('pointerleave', esconderDica); }
+        box.append(nome, trilho);
+      }
+      box.setAttribute('role', 'list');
+      box.setAttribute('aria-label', `${IM[k].nome} por 100 mil habitantes em ${estado.ano}, os ${top.length} municípios ${lugar}${filtro} com as maiores taxas` +
+        (ref == null ? '' : `. A linha tracejada marca a taxa ${estado.uf === 'BR' ? 'do Brasil' : 'do estado'}, ${fmt(ref)}`));
+      for (const c of box.children) c.setAttribute('role', 'listitem');
+
+      const aviso = $('#mu-aviso');
+      const pequenos = com.slice(0, N).filter((l) => l.pop < 20000).length;
+      aviso.textContent = pequenos ? `${pequenos} dos municípios acima ${pequenos > 1 ? 'têm' : 'tem'} menos de 20 mil habitantes: poucos casos mudam muito a taxa.` : '';
+      aviso.hidden = !pequenos;
+
+      // Tabela com todos
+      $('#mu-resumo-tabela').textContent = `Ver os ${f0(lista.length)} municípios em tabela`;
+      const cols = ['Posição', 'Município', ...(estado.uf === 'BR' ? ['UF'] : []), 'População', `${IM[k].nome} em ${estado.ano}`, 'Por 100 mil habitantes'];
+      const linhas = [...com, ...lista.filter((l) => l.t == null)];
+      $('#mu-tabela').replaceChildren(
+        el('caption', { class: 'so-leitor', text: `${IM[k].nome} nos municípios ${lugar}${filtro}, ${estado.ano}` }),
+        el('thead', null, el('tr', null, ...cols.map((c) => el('th', { text: c })))),
+        el('tbody', null, ...linhas.map((l) => el('tr', null, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.m.nome }),
+          ...(estado.uf === 'BR' ? [el('td', { text: l.m.uf })] : []), el('td', { text: f0(l.pop) }),
+          el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) })))));
+      $('#mu-baixar').onclick = () => baixarCSV(`municipios_${estado.uf}_${k}.csv`,
+        ['codigo_ibge', 'municipio', 'uf', 'ano', 'populacao', IM[k].nome, 'por_100_mil'],
+        D.municipios.flatMap((m) => anos.map((a, j) => [m.cod, m.nome, m.uf || estado.uf, a, m.populacao[j] ?? '', m.valores[k][j] ?? '', csvNum(taxa(m, k, j), 2)])));
+      ficha();
+      guardar();
+    };
+
+    // Um município ao longo dos anos, ao lado do estado e do Brasil
+    const noG = $('#mu-grafico');
+    const ficha = () => {
+      const k = estado.ind, IM = D.indicadores, anos = D.anos;
+      const m = D.municipios.find((x) => x.cod === estado.mun) || null;
+      const texto = $('#mu-ficha');
+      if (!m) {
+        texto.textContent = 'Escolha um município para ver a evolução da taxa ao lado do estado e do Brasil.';
+        noG.replaceChildren(); $('#mu-legenda').replaceChildren();
+        busca.value = '';
+        return;
+      }
+      $('#mu-busca').value = `${m.nome}${estado.uf === 'BR' ? ` (${m.uf})` : ''}`;
+      const ufM = m.uf || estado.uf;
+      const series = [{ nome: m.nome, cor: 'var(--destaque)', espessura: 2.5, marcadores: true,
+        pontos: anos.map((a, j) => ({ x: a, y: taxa(m, k, j), rotulo: String(a) })) }];
+      const desenharFicha = (dUf) => {
+        if (dUf) series.push({ nome: nomeUf(E, ufM), cor: 'var(--serie-2)', espessura: 2,
+          pontos: anos.map((a, j) => ({ x: a, y: dUf.estado.valores[k][j] == null ? null : dUf.estado.valores[k][j] / dUf.estado.populacao[j] * 1e5, rotulo: String(a) })) });
+        series.push({ nome: 'Brasil', cor: 'var(--serie-3)', espessura: 2, pontos: anos.map((a) => ({ x: a, y: brasilTaxa(k, a), rotulo: String(a) })) });
+        const fmt = (v) => (v < 10 ? f2(v) : f1(v));
+        graficoLinhas(noG, series, { tipoX: 'ano', altura: 300, fmtY: f0, fmtDica: (p) => fmt(p.y),
+          descricao: `${IM[k].nome} por 100 mil habitantes em ${m.nome}, ${nomeUf(E, ufM)} e no Brasil, de ${anos[0]} a ${anos[anos.length - 1]}` });
+        $('#mu-legenda').replaceChildren(...series.map((s) => {
+          const a = el('span', { class: 'amostra-linha' });
+          a.style.background = s.cor;
+          return el('li', null, a, document.createTextNode(s.nome));
+        }));
+        const j = anos.indexOf(estado.ano), t = taxa(m, k, j);
+        texto.replaceChildren(document.createTextNode(`${m.nome} (${ufM}), ${f0(m.populacao[j])} habitantes em ${estado.ano}: `),
+          ...(t == null ? [document.createTextNode(`sem dado de ${IM[k].nome.toLowerCase()} neste ano.`)]
+            : [el('b', { text: `${f0(m.valores[k][j])} ${IM[k].unidade}` }), document.createTextNode(', '), el('b', { text: `${fmt(t)} por 100 mil habitantes` }), document.createTextNode('.')]));
+      };
+      // No Brasil, a linha do estado vem do arquivo do estado do município
+      if (estado.uf === 'BR') carregar(ufM).then(desenharFicha, () => desenharFicha(null));
+      else desenharFicha(D);
+    };
+    aoRedimensionar(noG, () => { if (D && estado.mun) ficha(); });
+
+    const busca = $('#mu-busca');
+    const rotuloMun = (m) => `${m.nome}${estado.uf === 'BR' ? ` (${m.uf})` : ''}`;
+    busca.addEventListener('change', () => {
+      const m = D.municipios.find((x) => rotuloMun(x).toLowerCase() === busca.value.trim().toLowerCase())
+        || D.municipios.find((x) => x.nome.toLowerCase() === busca.value.trim().toLowerCase());
+      estado.mun = m ? m.cod : null;
+      mexeu = true;
+      ficha();
+      guardar();
+    });
+
+    const abrir = () => carregar(estado.uf === 'BR' ? 'grandes' : estado.uf).then((dados) => {
+      D = dados;
+      sel.replaceChildren(...Object.entries(D.indicadores).map(([k, v]) => new Option(v.nome, k, k === estado.ind, k === estado.ind)));
+      $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || '';
+      selAno.replaceChildren(...[...D.anos].reverse().map((a) => new Option(String(a), String(a))));
+      if (!D.anos.includes(estado.ano)) estado.ano = D.anos[D.anos.length - 1];
+      selAno.value = String(estado.ano);
+      $('#mu-lista').replaceChildren(...D.municipios.map((m) => el('option', { value: rotuloMun(m) })));
+      if (estado.mun && !D.municipios.some((m) => m.cod === estado.mun)) estado.mun = null;
+      // Sem escolha, a ficha começa no município mais populoso (em geral, a capital)
+      if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => ((b.populacao.at(-1) || 0) > (a.populacao.at(-1) || 0) ? b : a)).cod;
+      desenhar();
+    }).catch((erro) => { $('#mu-leitura').textContent = 'Não foi possível carregar os municípios.'; console.error(erro); });
+
+    // No Brasil todo, o filtro de população não se aplica (já são só os de 100 mil ou mais)
+    const filtroAtivo = () => { selMin.closest('label').hidden = estado.uf === 'BR'; };
+    selUf.addEventListener('change', () => { estado.uf = selUf.value; estado.mun = null; mexeu = true; filtroAtivo(); abrir(); });
+    filtroAtivo();
+    sel.addEventListener('change', () => { estado.ind = sel.value; $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || ''; mexeu = true; desenhar(); });
+    selAno.addEventListener('change', () => { estado.ano = +selAno.value; mexeu = true; desenhar(); });
+    selMin.addEventListener('change', () => { estado.min = +selMin.value; mexeu = true; desenhar(); });
+    abrir().then(() => { if (veioDoLink) setTimeout(() => $('#municipios').scrollIntoView(), 50); });
+  }
+
+
   // ---------- início ----------
-  Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json', 'dados/mapa.json'].map((u) => fetch(u).then((r) => {
+  const pegar = (u) => fetch(u).then((r) => {
     if (!r.ok) throw new Error(`${u}: ${r.status}`);
     return r.json();
-  }))).then(([areas, estadoMensal, gastoDados, mapa]) => {
-    AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores; MAPA = mapa; INICIO = areas.inicio || {};
-    const revisar = ESTADO.meses_sem_errata || [];
-    if (revisar.length) {
-      // "outubro e novembro de 2026" quando os meses são do mesmo ano
-      const mesmoAno = new Set(revisar.map((m) => m.slice(0, 4))).size === 1;
-      const nomes = revisar.map((m, i) => (mesmoAno && i < revisar.length - 1 ? MESES_LONGOS[+m.slice(5) - 1] : nomeMesLongo(m)));
-      $('#revisao').textContent = `Os números de ${listaE(nomes)} ainda podem ser revistos pelo ISP.`;
-    }
-    // Cada parte roda separada: um erro numa delas não apaga as outras
-    for (const [nome, parte] of [['visão geral', visaoGeral], ['consulta', consulta], ['ranking', ranking], ['gasto', gasto]]) {
-      try { parte(); } catch (erro) { console.error(`Erro ao montar ${nome}:`, erro); }
-    }
-    const m = ESTADO.meses[ESTADO.meses.length - 1];
-    $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(m)}. Gasto até ${GASTO.anos[GASTO.anos.length - 1].ano}.`;
-    // A comparação com os estados também vem à parte
-    fetch('dados/estados.json').then((r) => { if (!r.ok) throw new Error(`estados.json: ${r.status}`); return r.json(); })
-      .then((E) => {
-        for (const [nome, parte] of [['estados', estados], ['gasto dos estados', gastoEstados], ['destaques', destaques]]) {
-          try { parte(E); } catch (erro) { console.error(`Erro ao montar ${nome}:`, erro); }
-        }
-      })
-      .catch((erro) => { $('#es-leitura').textContent = 'Não foi possível carregar a comparação com os estados.'; console.error(erro); });
-    // A ação policial vem num arquivo à parte, carregado depois, para não atrasar o resto
-    fetch('dados/acoes.json').then((r) => { if (!r.ok) throw new Error(`acoes.json: ${r.status}`); return r.json(); })
-      .then(acaoPolicial)
-      .catch((erro) => { $('#ap-cartoes').replaceChildren(el('p', { class: 'sub', text: 'Não foi possível carregar a ação policial.' })); console.error(erro); });
-  }).catch((erro) => {
-    $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
-    console.error(erro);
   });
+  // Cada parte roda separada: um erro numa delas não apaga as outras
+  const rodar = (partes, ...args) => {
+    for (const [nome, parte] of partes) {
+      try { parte(...args); } catch (erro) { console.error(`Erro ao montar ${nome}:`, erro); }
+    }
+  };
+
+  if (document.body.dataset.pagina === 'rj') iniciarRJ();
+  else iniciarBrasil();
+
+  function iniciarBrasil() {
+    Promise.all([pegar('dados/estados.json'), pegar('dados/estados_mensal.json')]).then(([E, M]) => {
+      rodar([['panorama', (e) => panorama(e, M)], ['estados', estados], ['destaques', destaquesBrasil],
+        ['municípios', municipios], ['gasto dos estados', gastoEstados]], E);
+      const ultimoGasto = E.anos.filter((a, i) => E.ufs.some((u) => u.gasto.total[i] != null)).pop();
+      $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(M.meses[M.meses.length - 1])}. Gasto até ${ultimoGasto}.`;
+    }).catch((erro) => {
+      $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
+      console.error(erro);
+    });
+  }
+
+  function iniciarRJ() {
+    Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json', 'dados/mapa.json'].map(pegar))
+      .then(([areas, estadoMensal, gastoDados, mapa]) => {
+        AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores; MAPA = mapa; INICIO = areas.inicio || {};
+        const revisar = ESTADO.meses_sem_errata || [];
+        if (revisar.length) {
+          // "outubro e novembro de 2026" quando os meses são do mesmo ano
+          const mesmoAno = new Set(revisar.map((m) => m.slice(0, 4))).size === 1;
+          const nomes = revisar.map((m, i) => (mesmoAno && i < revisar.length - 1 ? MESES_LONGOS[+m.slice(5) - 1] : nomeMesLongo(m)));
+          $('#revisao').textContent = `Os números de ${listaE(nomes)} ainda podem ser revistos pelo ISP.`;
+        }
+        rodar([['visão geral', visaoGeral], ['consulta', consulta], ['ranking', ranking], ['gasto', gasto]]);
+        const m = ESTADO.meses[ESTADO.meses.length - 1];
+        $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(m)}. Gasto até ${GASTO.anos[GASTO.anos.length - 1].ano}.`;
+        // O RJ entre os estados (destaques do topo) vem à parte
+        pegar('dados/estados.json').then((E) => rodar([['destaques', destaques]], E)).catch((erro) => console.error(erro));
+        // A ação policial vem num arquivo à parte, carregado depois, para não atrasar o resto
+        pegar('dados/acoes.json').then(acaoPolicial)
+          .catch((erro) => { $('#ap-cartoes').replaceChildren(el('p', { class: 'sub', text: 'Não foi possível carregar a ação policial.' })); console.error(erro); });
+      }).catch((erro) => {
+        $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
+        console.error(erro);
+      });
+  }
 })();

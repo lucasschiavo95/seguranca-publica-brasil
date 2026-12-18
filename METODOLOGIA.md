@@ -1,8 +1,11 @@
 # Como os dados são calculados
 
-Cada número do site sai de dados públicos de três fontes: os registros de ocorrência compilados
-pelo ISP-RJ, o gasto declarado pelo governo do estado ao Tesouro Nacional e a população e a
-inflação medidas pelo IBGE. Este documento diz de onde vem cada dado, como cada número é
+O site tem duas páginas. A principal mostra o Brasil, os 27 estados e os 5.571 municípios com
+os dados do Sinesp, do Ministério da Justiça, que reúne o que as secretarias de segurança de
+todos os estados informam em definições comuns. A página do Rio de Janeiro usa os dados do
+ISP-RJ, mais detalhados: por delegacia, mês a mês desde 2003 e com dezenas de tipos de crime.
+O gasto vem do que cada governo estadual declara ao Tesouro Nacional, e a população e a
+inflação, do IBGE. Este documento diz de onde vem cada dado, como cada número é
 calculado e como os dados foram conferidos.
 
 Os scripts que fazem as contas estão em `scripts/`, e `scripts/testar_dados.py` refaz as
@@ -20,8 +23,9 @@ conferências descritas no fim deste documento.
 | Armas apreendidas, por delegacia e mês, desde 2007 | ISP-RJ | `ArmasApreendidasEvolucaoCisp.csv` |
 | Policiais mortos em serviço, por delegacia e mês, desde 2003 | ISP-RJ | `PoliciaisMortos.csv` |
 | Taxa de elucidação da letalidade violenta, por semestre | ISP-RJ | `base_elucidacao.csv` (no site do ISP, `base_elucidacao..csv`) |
-| Os 27 estados, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
+| Os 27 estados e os municípios, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
 | População dos estados | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_uf.json` |
+| População de todos os municípios do país | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_municipios_br.json` |
 | Mulheres e homens em cada estado | IBGE, Censo 2022 (SIDRA, tabela 9514) | `pop_sexo_uf.json` |
 | Gasto dos 27 estados com segurança, desde 2019 | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado | somados em `dados/gasto_uf.json` por `scripts/gasto_estados.py` |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
@@ -215,6 +219,14 @@ intraorçamentária: pagamentos entre órgãos do próprio estado, como a contri
 ao seu fundo de previdência. Por isso o aumento de 2021 para 2022 é de R$ 3,8 bilhões na DCA e de
 R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o total da MSC.
 
+## Panorama do Brasil
+
+A abertura da página principal e o panorama somam os 27 estados no Sinesp, mês a mês desde
+janeiro de 2018. Um mês do Brasil só entra quando os 27 estados informaram o evento; os
+cartões comparam a soma dos últimos 12 meses com a dos 12 anteriores. Os meses mais recentes
+ainda podem mudar: os estados revisam os números depois de enviá-los. A taxa da abertura
+divide a soma dos últimos 12 meses pela população estimada do último ano completo.
+
 ## Comparação com os outros estados
 
 O ISP só cobre o Rio de Janeiro. Para comparar com os outros estados, o site usa o Sinesp VDE,
@@ -278,6 +290,44 @@ com a mesma taxa (em geral zero) dividem a posição.
   em `dados/sinesp_uf.json`, e a atualização semanal baixa de novo só o ano passado e o
   corrente (`scripts/somar_sinesp.py` e `scripts/montar_estados.py`). Se o download falhar, o
   site continua com o que já estava somado.
+
+## Municípios
+
+O Sinesp traz por município só uma parte dos eventos: homicídio doloso, feminicídio,
+latrocínio, lesão corporal seguida de morte, tentativa de homicídio e de feminicídio, mortes
+no trânsito, mortes a esclarecer e mandados de prisão cumpridos. Estupro, roubos, furtos,
+armas apreendidas e mortes por intervenção de agentes do Estado vêm só com o total do estado.
+Por isso a seção de municípios tem estes indicadores:
+
+| Indicador | Eventos do Sinesp somados |
+|---|---|
+| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte |
+| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
+| Latrocínio | Roubo seguido de morte |
+| Tentativa de homicídio (inclui tentativa de feminicídio) | Tentativa de homicídio + tentativa de feminicídio |
+| Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
+| Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
+| Mandados de prisão cumpridos | Mandado de prisão cumprido |
+
+- **Anos:** os mesmos da comparação entre estados (2018 até o último ano completo). Os
+  números são anuais: por município, os meses variam demais.
+- **Nomes:** o Sinesp identifica o município pelo nome. O site casa o nome com o código do
+  IBGE dentro de cada estado, sem acentos; seis nomes escritos de outro jeito são corrigidos à
+  mão (por exemplo, Açu, no Sinesp, é Assú no IBGE). Todos os municípios do Sinesp têm par
+  no IBGE.
+- **Município não informado:** parte dos registros vem sem município. Quando passa de 5% do
+  total do estado num ano, os municípios daquele estado ficam sem o dado do indicador naquele
+  ano, porque as taxas sairiam baixas demais. Isso acontece, por exemplo, com Roraima de 2015
+  a 2018 e com os mandados de prisão do Distrito Federal.
+- **Taxa:** registros do ano ÷ população estimada do município no ano × 100 mil. Em
+  municípios pequenos, poucos casos mudam muito a taxa; por isso o ranking mostra, por
+  padrão, só os municípios com 20 mil habitantes ou mais, e a visão do Brasil todo mostra os
+  de 100 mil ou mais.
+- **Referências:** a linha do estado é o total do estado no Sinesp, incluindo os casos sem
+  município. A do Brasil sai da comparação entre estados; nas mortes violentas por município,
+  é a de mortes violentas intencionais menos as mortes por intervenção de agentes do Estado.
+- **Municípios novos:** um município criado há pouco (como Boa Esperança do Norte, em Mato
+  Grosso) pode ainda não aparecer no Sinesp; ele fica na lista, sem dado.
 
 ## Gasto dos estados com segurança
 
@@ -412,6 +462,12 @@ inconsistências do próprio ISP.
    - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
      aviso e as aposentadorias não são separadas.
    - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
+11. **Municípios de todo o país:**
+   - Há um arquivo por estado, e cada município do IBGE aparece uma vez.
+   - Em cada estado, ano e indicador com dado por município, a soma dos municípios fica entre
+     95% e 100% do total do estado no Sinesp (o resto são os casos sem município).
+   - A população somada dos municípios é a do estado.
+   - A lista dos municípios de 100 mil habitantes ou mais tem todos e só esses.
 10. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
    próprio ISP (item 1). Como checagem extra, os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP; elas são fonte secundária e servem só para mostrar que o

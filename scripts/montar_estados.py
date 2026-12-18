@@ -42,6 +42,7 @@ INDICADORES = {
     "desaparecidos": ("Pessoas desaparecidas", "vítimas", ["Pessoa Desaparecida"]),
     "armas": ("Armas de fogo apreendidas", "armas", ["Arma de Fogo Apreendida"]),
     "fuzis": ("Fuzis apreendidos", "fuzis", ["Arma de Fogo Apreendida | fuzil"]),
+    "mandados": ("Mandados de prisão cumpridos", "mandados", ["Mandado de prisão cumprido"]),
 }
 # Indicadores cuja taxa é por 100 mil mulheres (os demais, por 100 mil habitantes)
 POR_MULHERES = {"mvi_mulheres"}
@@ -156,6 +157,33 @@ def main() -> None:
                    "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês"},
     }, ensure_ascii=False, separators=(",", ":")))
     print(f"estados.json: {len(ufs)} estados, {anos[0]} a {anos[-1]}, {SAIDA.stat().st_size // 1024} KB")
+    mensal(serie, anos[0])
+
+
+def mensal(serie: dict, primeiro: int) -> None:
+    """Série mensal de cada indicador, por estado e no Brasil, desde janeiro do primeiro ano da
+    comparação. Mês sem dado de algum evento fica null; o Brasil só tem o mês em que os 27
+    estados informaram."""
+    ultimo = max(int(a) for evs in serie.values() for anos in evs.values() for a in anos)
+    meses = [f"{a}-{m:02d}" for a in range(primeiro, ultimo + 1) for m in range(1, 13)]
+
+    def valor(uf: str, evs: list[str], mes: str):
+        vs = [(serie[uf].get(ev, {}).get(mes[:4]) or [None] * 12)[int(mes[5:]) - 1] for ev in evs]
+        return None if None in vs else sum(vs)
+
+    ufs = {uf: {k: [valor(uf, evs, m) for m in meses] for k, (_, _, evs) in INDICADORES.items()} for uf in serie}
+    brasil = {k: [None if any(ufs[uf][k][i] is None for uf in ufs) else sum(ufs[uf][k][i] for uf in ufs)
+                  for i in range(len(meses))] for k in INDICADORES}
+    # Corta os meses do fim em que nenhum estado informou nada
+    while meses and all(ufs[uf]["homicidio"][-1] is None for uf in ufs):
+        meses.pop()
+        for d in [brasil, *ufs.values()]:
+            for k in d:
+                d[k].pop()
+    destino = SAIDA.with_name("estados_mensal.json")
+    destino.write_text(json.dumps({"meses": meses, "brasil": brasil, "ufs": ufs}, ensure_ascii=False, separators=(",", ":")))
+    completos = [m for i, m in enumerate(meses) if brasil["mvi"][i] is not None]
+    print(f"{destino.name}: {meses[0]} a {meses[-1]}, Brasil completo até {completos[-1]}, {destino.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

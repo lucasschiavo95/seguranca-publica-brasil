@@ -1,24 +1,36 @@
-// Gera site/compartilhar.png (1200x630), a imagem que aparece quando o link do site é
-// compartilhado em redes sociais e no WhatsApp. Usa a série anual de letalidade violenta
-// do estado em site/dados/estado_mensal.json.
+// Gera as imagens (1200x630) que aparecem quando o link do site é compartilhado em redes
+// sociais e no WhatsApp: site/compartilhar.png, da página principal, com as mortes violentas
+// intencionais por ano no Brasil (site/dados/estados.json), e site/compartilhar-rj.png, da
+// página do RJ, com a letalidade violenta por ano no estado (site/dados/estado_mensal.json).
 // Uso: node scripts/imagem_compartilhamento.js   (precisa do Playwright com o Chromium)
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const raiz = path.join(__dirname, '..');
-const dados = JSON.parse(fs.readFileSync(path.join(raiz, 'site/dados/estado_mensal.json'), 'utf8'));
-
-// Totais anuais, só de anos com os 12 meses
-const porAno = {};
-dados.meses.forEach((m, i) => {
-  const v = dados.serie.letalidade_violenta[i];
-  if (v == null) return;
-  (porAno[m.slice(0, 4)] ||= []).push(v);
-});
-const anos = Object.keys(porAno).filter((a) => porAno[a].length === 12).sort();
-const totais = anos.map((a) => porAno[a].reduce((s, v) => s + v, 0));
+const ler = (arq) => JSON.parse(fs.readFileSync(path.join(raiz, 'site/dados', arq), 'utf8'));
 const fmt = (n) => n.toLocaleString('pt-BR');
+
+// RJ: totais anuais da letalidade violenta, só de anos com os 12 meses
+function serieRJ() {
+  const dados = ler('estado_mensal.json');
+  const porAno = {};
+  dados.meses.forEach((m, i) => {
+    const v = dados.serie.letalidade_violenta[i];
+    if (v == null) return;
+    (porAno[m.slice(0, 4)] ||= []).push(v);
+  });
+  const anos = Object.keys(porAno).filter((a) => porAno[a].length === 12).sort();
+  return { anos, totais: anos.map((a) => porAno[a].reduce((s, v) => s + v, 0)) };
+}
+// Brasil: mortes violentas intencionais por ano (soma dos 27 estados no Sinesp)
+function serieBrasil() {
+  const E = ler('estados.json');
+  const ok = E.anos.map((a, i) => [String(a), E.brasil.valores.mvi[i]]).filter(([, v]) => v != null);
+  return { anos: ok.map(([a]) => a), totais: ok.map(([, v]) => v) };
+}
+
+function imagem({ anos, totais }, titulo, subtitulo, rotulo) {
 
 // Gráfico em SVG: área + linha, com o primeiro e o último ano marcados
 const L = 1040, A = 250, mx = 70, my = 40;
@@ -40,7 +52,7 @@ const svg = `
   <text x="${x(ult)}" y="${y(0) + 34}" font-size="24" fill="#5b6068" text-anchor="end">${anos[ult]}</text>
 </svg>`;
 
-const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>
   body { margin: 0; width: 1200px; height: 630px; background: #f7f6f3; font-family: Inter, sans-serif; color: #1d1f22; }
   .quadro { box-sizing: border-box; width: 1200px; height: 630px; padding: 56px 80px 0; border-top: 14px solid #245c86; }
   h1 { margin: 0; font-size: 62px; letter-spacing: -1.5px; line-height: 1.05; }
@@ -48,17 +60,29 @@ const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><sty
   .grafico { margin: 26px 0 0 -70px; }
   .rotulo { position: absolute; right: 80px; top: 262px; font-size: 22px; color: #5b6068; text-align: right; }
 </style></head><body><div class="quadro">
-  <h1>Segurança pública no RJ</h1>
-  <p>Crimes por município, comparação entre os estados, ação policial<br>e gasto com segurança. Dados abertos, atualizados toda semana.</p>
-  <div class="rotulo">Mortes violentas por ano no estado<br>(letalidade violenta, ISP-RJ)</div>
+  <h1>${titulo}</h1>
+  <p>${subtitulo}</p>
+  <div class="rotulo">${rotulo}</div>
   <div class="grafico">${svg}</div>
 </div></body></html>`;
+}
 
 (async () => {
   const navegador = await chromium.launch();
   const pagina = await navegador.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  await pagina.setContent(html);
-  await pagina.screenshot({ path: path.join(raiz, 'site/compartilhar.png') });
+  const imagens = [
+    ['compartilhar.png', serieBrasil(), 'Segurança pública no Brasil',
+      'Crimes em cada estado e município e o gasto dos estados<br>com segurança. Dados abertos, atualizados toda semana.',
+      'Mortes violentas intencionais<br>por ano no Brasil (Sinesp)'],
+    ['compartilhar-rj.png', serieRJ(), 'Segurança pública no RJ',
+      'Crimes por município, ação policial e gasto com segurança.<br>Dados abertos do ISP-RJ, atualizados toda semana.',
+      'Mortes violentas por ano no estado<br>(letalidade violenta, ISP-RJ)'],
+  ];
+  for (const [arq, serie, ...textos] of imagens) {
+    await pagina.setContent(imagem(serie, ...textos));
+    await pagina.screenshot({ path: path.join(raiz, 'site', arq) });
+    const n = serie.anos.length - 1;
+    console.log(`site/${arq}: ${serie.anos[0]}-${serie.anos[n]}, ${fmt(serie.totais[0])} -> ${fmt(serie.totais[n])}`);
+  }
   await navegador.close();
-  console.log(`site/compartilhar.png: ${anos[0]}-${anos[ult]}, ${fmt(totais[0])} -> ${fmt(totais[ult])}`);
 })();

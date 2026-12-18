@@ -37,6 +37,12 @@ baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/last
 # Estimativas anuais da população por município (IBGE), para as taxas do site
 baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/all" -o pop_estimativas.json
 
+# Estimativas da população de todos os municípios do país (IBGE), para as taxas por município.
+# Os anos do Censo (2022) e o seguinte (2023) não têm estimativa e são interpolados.
+anos_pop=$(seq -s, 2014 2021),$(seq -s, 2024 $(( $(date +%Y) - 1 )))
+baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/all/v/9324/p/$anos_pop" -o pop_municipios_br.json \
+  || baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/all/v/9324/p/$(seq -s, 2014 2021),2024,2025" -o pop_municipios_br.json
+
 # População estimada dos 27 estados (IBGE), para a comparação com outros estados
 baixar "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/p/all" -o pop_uf.json
 # Mulheres e homens em cada estado no Censo 2022 (taxa de mortes violentas de mulheres)

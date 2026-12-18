@@ -413,10 +413,62 @@ for u in est["ufs"]:
             erros.append((u["sigla"], a))
 teste("aposentadorias entre zero e o total em cada estado e ano", not erros, f"fora: {erros}" if erros else "ok")
 
+mostrar("\n12. Municípios de todo o país (Sinesp)\n")
+from montar_municipios import INDICADORES as IND_MUN, MINIMO_GRANDES  # noqa: E402
+
+PASTA_MUN = SITE / "municipios"
+sinesp_uf = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())["serie"]
+arquivos_mun = {f.stem: json.loads(f.read_text()) for f in sorted(PASTA_MUN.glob("??.json"))}
+teste("um arquivo por estado", len(arquivos_mun) == 27, f"{len(arquivos_mun)} arquivos")
+codigos = [m["cod"] for d in arquivos_mun.values() for m in d["municipios"]]
+pop_ibge = {p["D1C"] for p in json.loads((BRUTOS / "pop_municipios_br.json").read_text())[1:]}
+sem_sinesp = lambda m: all(v is None for vs in m["valores"].values() for v in vs)
+fora = sorted(m["nome"] for d in arquivos_mun.values() for m in d["municipios"] if sem_sinesp(m))
+teste("cada município do IBGE aparece uma vez (um criado há pouco pode não ter dado no Sinesp)",
+      len(codigos) == len(set(codigos)) and set(codigos) == pop_ibge and len(fora) <= 2,
+      f"{len(set(codigos))} municípios; {len(codigos) - len(set(codigos))} repetidos; sem dado no Sinesp: {fora or 'nenhum'}")
+# A soma dos municípios fica entre 95% e 100% do total do estado no Sinesp (o resto é "município
+# não informado"); quando passa de 5%, os municípios ficam sem o dado
+ruins, nulos = [], 0
+for uf, d in arquivos_mun.items():
+    for k, (_, _, evs) in IND_MUN.items():
+        for j, a in enumerate(d["anos"]):
+            vals = [m["valores"][k][j] for m in d["municipios"] if not sem_sinesp(m)]
+            if any(v is None for v in vals):
+                nulos += 1
+                if not all(v is None for v in vals):
+                    ruins.append(f"{uf} {k} {a}: parte nula")
+                continue
+            total = sum(sum(sinesp_uf[uf][ev][str(a)]) for ev in evs if ev in sinesp_uf[uf])
+            soma = sum(vals)
+            if total and not 0.95 <= soma / total <= 1.0 or (not total and soma):
+                ruins.append(f"{uf} {k} {a}: {soma} de {total}")
+teste("soma dos municípios = 95% a 100% do total do estado", not ruins,
+      f"{len(ruins)} diferenças: {ruins[:5]}" if ruins else f"conferido; {nulos} estado-ano-indicador sem dado por município")
+# População: a soma dos municípios é a do estado (mesma tabela do IBGE)
+pop_e = {u["sigla"]: u for u in est["ufs"]}
+difs = []
+for uf, d in arquivos_mun.items():
+    for j, a in enumerate(d["anos"]):
+        if a in est["anos"]:
+            pe = pop_e[uf]["populacao"][est["anos"].index(a)]
+            if abs(d["estado"]["populacao"][j] / pe - 1) > 0.001:
+                difs.append(f"{uf} {a}")
+teste("população somada dos municípios = população do estado (até 0,1%)", not difs, f"diferentes: {difs[:5]}" if difs else "iguais")
+grandes = json.loads((PASTA_MUN / "grandes.json").read_text())
+esperados = sum(1 for d in arquivos_mun.values() for m in d["municipios"] if m["populacao"][-1] >= MINIMO_GRANDES)
+teste(f"municípios com {MINIMO_GRANDES:,} habitantes ou mais".replace(",", "."),
+      len(grandes["municipios"]) == esperados and all(m["populacao"][-1] >= MINIMO_GRANDES for m in grandes["municipios"]),
+      f"{len(grandes['municipios'])} municípios")
+# Conferência com o ISP: homicídio (com feminicídio) da capital do RJ no Sinesp e no ISP
+rio = next(m for m in arquivos_mun["RJ"]["municipios"] if m["cod"] == "3304557")
+mostrar(f"INFO    capital do RJ, homicídio doloso + feminicídio no Sinesp: "
+        f"{dict(zip(arquivos_mun['RJ']['anos'], rio['valores']['homicidio']))}")
+
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
 cabecalho = [
-    "Conferência dos dados do site Segurança pública no RJ",
+    "Conferência dos dados do site Segurança pública no Brasil",
     f"Gerada em {date.today():%d/%m/%Y}, com crimes até {meses[-1][5:]}/{meses[-1][:4]} "
     f"e gasto até {gasto['anos'][-1]['ano']}. Refeita por scripts/testar_dados.py a cada atualização.",
     "OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;",
