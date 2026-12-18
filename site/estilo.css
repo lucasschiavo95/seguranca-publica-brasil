@@ -141,6 +141,7 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .destaque-item a { margin-top: auto; font-size: 0.92rem; }
 .nota, .sub { color: var(--texto-2); font-size: 0.92rem; max-width: 52rem; }
 .sub { margin: 0.25rem 0 0; }
+.secao > .sub + .controles { margin-top: 1rem; }
 
 .secao { padding-top: 2.5rem; scroll-margin-top: 4rem; }
 #mu-ficha-painel { scroll-margin-top: 4.5rem; }
@@ -156,7 +157,8 @@ h3 { font-size: 1.05rem; margin: 0; }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
 .cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; }
 .cartao h3 { font-size: 0.85rem; font-weight: 600; color: var(--texto-2); }
-.cartao .numero { font-size: 1.9rem; font-weight: 650; margin: 0.25rem 0; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+/* A unidade ("mandados") desce para a linha de baixo quando não cabe ao lado do número */
+.cartao .numero { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.3rem; font-size: 1.9rem; font-weight: 650; margin: 0.25rem 0; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .cartao .variacao { font-size: 0.85rem; color: var(--texto-2); margin: 0; font-variant-numeric: tabular-nums; }
 .bom { color: var(--bom); font-weight: 600; }
 .ruim { color: var(--ruim); font-weight: 600; }
@@ -165,6 +167,9 @@ h3 { font-size: 1.05rem; margin: 0; }
 .campo { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--texto-2); border: 0; padding: 0; margin: 0; min-width: 0; }
 .campo legend { padding: 0; margin-bottom: 0.3rem; }
 .linha { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; color: var(--texto); font-size: 0.92rem; }
+/* Mesma altura para seleções, caixas de texto, botões e grupos de opções, para os rótulos
+   de uma fileira de controles ficarem na mesma linha */
+.controles select, .controles input:not([type="radio"]):not([type="checkbox"]), .controles button, fieldset.campo > .linha { min-height: 2.35rem; }
 select, input[type="text"], input:not([type]), button {
   font: inherit; font-size: 0.92rem; color: var(--texto);
   background: var(--painel); border: 1px solid var(--eixo); border-radius: 7px; padding: 0.4rem 0.6rem;
@@ -241,6 +246,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .leitura { font-size: 1rem; margin: 0.25rem 0 0.5rem; max-width: 46rem; }
 .leitura b { font-variant-numeric: tabular-nums; }
 .dica-campo { font-size: 0.8rem; color: var(--texto-2); margin: 0.15rem 0 0; max-width: 22rem; }
+.dica-controles { margin-top: 0.6rem; max-width: 46rem; }
 
 /* Cartões: seta e palavra além da cor, e a tendência dos últimos anos */
 .cartao .variacao .seta { font-size: 0.8em; }
@@ -252,7 +258,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .legenda-linhas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; }
 .legenda-linhas li { display: flex; align-items: center; gap: 0.4rem; }
 .amostra-linha { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
-.cartao .unidade { font-size: 0.8rem; color: var(--texto-2); font-weight: 400; margin-left: 0.3rem; letter-spacing: 0; }
+.cartao .unidade { font-size: 0.8rem; color: var(--texto-2); font-weight: 400; letter-spacing: 0; }
 
 .grafico svg:focus { outline: none; }
 .grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }
@@ -301,6 +307,14 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .topo.com-menu.aberto nav { display: flex; flex-direction: column; flex-basis: 100%; gap: 0; padding-bottom: 0.3rem; }
   .topo.com-menu.aberto nav a { padding: 0.6rem 0; border-top: 1px solid var(--linha); font-size: 1rem; color: var(--texto); }
   .painel { padding: 1rem 0.8rem; }
+  /* Cartões em duas colunas: oito números cabem em quatro linhas, não em oito */
+  .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .cartao { padding: 0.75rem 0.8rem; }
+  .cartao .numero { font-size: 1.45rem; }
+  /* Campo de texto e botão "Adicionar" na mesma linha */
+  .campo .linha:has(> input) { flex-wrap: nowrap; }
+  .campo .linha > input { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .controles > .campo:has(> .linha > input) { flex: 1 1 100%; }
   .barras { grid-template-columns: 1fr; gap: 0.15rem; }
   .barras .trilho { margin-bottom: 0.5rem; }
   /* Estados: nome e barra na mesma linha também no celular */
@@ -321,13 +335,15 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .barras-mu .barra { background: var(--destaque); opacity: 1; }
 .barras-mu .pos { width: 2.3rem; }
 
-/* O atributo hidden vale mesmo em elementos com display próprio */
-.barras-mu .nome { display: flex; gap: 0.3em; }
-.barras-mu .nome-texto { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.barras-mu .nome-uf, .barras-mu .pos { flex: none; }
+/* Nomes longos quebram a linha (sem cortar), com a sigla do estado colada ao nome e
+   a segunda linha alinhada com o começo do nome (posição + um espaço) */
+.barras-mu .nome { white-space: normal; overflow: visible; line-height: 1.25; padding-left: calc(2.3rem + 0.26em); text-indent: calc(-2.3rem - 0.26em); }
+.barras-mu .pos { text-indent: 0; }
+.barras-mu .nome-uf { white-space: nowrap; }
 @media (max-width: 520px) {
-  .barras-mu { grid-template-columns: minmax(9.5rem, 1.2fr) minmax(0, 1fr); gap: 0.2rem 0.5rem; }
+  .barras-mu { grid-template-columns: minmax(9.5rem, 1.2fr) minmax(0, 1fr); gap: 0.3rem 0.5rem; }
   .barras-mu .pos { width: 1.9rem; }
+  .barras-mu .nome { padding-left: calc(1.9rem + 0.26em); text-indent: calc(-1.9rem - 0.26em); }
 }
 .busca-topo { margin: 1.25rem 0 0.5rem; max-width: 28rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .busca-topo .campo { font-size: 0.95rem; color: var(--texto); font-weight: 600; }
@@ -341,4 +357,5 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .sugestoes li[aria-selected="true"], .sugestoes li:hover { background: color-mix(in srgb, var(--destaque) 14%, transparent); }
 .sugestoes li.vazio { cursor: default; color: var(--texto-2); }
 #mu-ficha:focus { outline: none; }
+/* O atributo hidden vale mesmo em elementos com display próprio */
 [hidden] { display: none !important; }

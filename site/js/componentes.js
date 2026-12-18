@@ -281,7 +281,7 @@ export function cartao12(titulo, s, meses, opc = {}) {
   const classe = opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
   return el('div', { class: 'cartao' },
     el('h3', { text: titulo }),
-    el('p', { class: 'numero' }, a == null ? '—' : f0(a), opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
+    el('p', { class: 'numero' }, a == null ? '—' : f0(a), opc.unidade ? ' ' : null, opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
     el('p', { class: 'variacao' },
       el('span', { class: classe },
         el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),

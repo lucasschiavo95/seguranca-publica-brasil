@@ -96,8 +96,8 @@ export function municipios(E) {
     if (posRef && top.length) linhaReferencia(box, `${noBrasil ? 'Brasil' : nomeLugar}: ${fTaxa(ref)}`, ref, max);
     for (const l of top) {
       const nome = el('div', { class: 'nome', title: noBrasil ? comUf(l.m) : l.m.nome },
-        el('span', { class: 'pos', text: `${l.pos}º` }), el('span', { class: 'nome-texto', text: l.m.nome }),
-        noBrasil ? el('span', { class: 'nome-uf', text: `(${l.m.uf})` }) : null);
+        el('span', { class: 'pos', text: `${l.pos}º` }), ' ', el('span', { class: 'nome-texto', text: l.m.nome }),
+        noBrasil ? ' ' : null, noBrasil ? el('span', { class: 'nome-uf', text: `(${l.m.uf})` }) : null);
       const tr = trilho(l.t / max, fTaxa(l.t), posRef);
       comDica([nome, tr], (ev) => mostrarDica(ev, comUf(l.m), [
         { texto: `${fTaxa(l.t)} por 100 mil habitantes` }, { texto: `${f0(l.n)} ${ind.unidade} em ${estado.ano}` },

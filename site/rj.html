@@ -89,13 +89,12 @@
               <button type="button" id="cs-adicionar">Adicionar</button>
             </span>
           </label>
-          <fieldset class="campo">
+          <fieldset class="campo" aria-describedby="cs-medida-dica">
             <legend>Medida</legend>
             <span class="linha">
               <label><input type="radio" name="cs-medida" value="taxa" checked> Taxa por 100 mil hab.</label>
               <label><input type="radio" name="cs-medida" value="registros"> Registros</label>
             </span>
-            <p class="dica-campo">A taxa diz quantos registros houve para cada 100 mil moradores. Ela permite comparar lugares de tamanhos diferentes.</p>
           </fieldset>
           <fieldset class="campo">
             <legend>Agrupar</legend>
@@ -111,6 +110,7 @@
             <select id="cs-ate"></select>
           </label>
         </div>
+        <p class="dica-campo dica-controles" id="cs-medida-dica">A taxa diz quantos registros houve para cada 100 mil moradores. Ela permite comparar lugares de tamanhos diferentes.</p>
         <p class="ind-desc" id="cs-desc"></p>
         <ul class="fichas" id="cs-fichas" aria-label="Áreas escolhidas (a cor de cada uma é a da sua linha no gráfico)"></ul>
         <p class="aviso" id="cs-aviso" hidden></p>
