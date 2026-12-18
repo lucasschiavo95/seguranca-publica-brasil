@@ -4,7 +4,7 @@ do estado do Rio de Janeiro.
 Fontes (baixadas em dados/brutos/ por scripts/baixar.sh):
 - SICONFI/Tesouro: DCA Anexo I-E, função 06 (Segurança Pública), despesa liquidada.
 - ISP-RJ: BaseDPEvolucaoMensalCisp.csv, ocorrências mensais por delegacia.
-- IBGE/SIDRA: projeção da população, revisão 2018 (tabela 7358) e IPCA (tabela 1737).
+- IBGE/SIDRA: estimativas da população por município (tabela 6579) e IPCA (tabela 1737).
 
 Saída: dados/serie_anual.json e dados/serie_anual.csv
 """
@@ -22,7 +22,7 @@ ANOS = range(2014, 2026)
 # Indicadores do ISP-RJ usados no painel: coluna -> nome para exibir
 INDICADORES = {
     "letalidade_violenta": "Letalidade violenta",
-    "hom_doloso": "Homicídio doloso",
+    "hom_doloso": "Homicídio doloso (inclui feminicídio)",
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",
     "total_roubos": "Roubos (total)",
@@ -40,6 +40,57 @@ def numero(texto: str) -> float:
     if texto in ("", "NA"):
         return 0.0
     return float(texto.replace(".", "").replace(",", "."))
+
+
+def valor(linha: dict, coluna: str) -> float:
+    """Valor de um indicador numa linha do ISP.
+
+    Desde outubro de 2024 o feminicídio é crime autônomo (Lei 14.994/2024) e o ISP deixou de
+    contá-lo em hom_doloso, passando a publicá-lo na coluna feminicidio. Antes disso a coluna
+    vem zerada e os feminicídios estão dentro de hom_doloso. Somar as duas mantém a série de
+    homicídio comparável ao longo do tempo. A letalidade violenta do ISP já inclui o feminicídio.
+    """
+    v = numero(linha[coluna])
+    if coluna == "hom_doloso":
+        v += numero(linha.get("feminicidio"))
+    return v
+
+
+def estimativas_municipais(anos) -> dict[str, dict[int, int]]:
+    """População de cada município (código IBGE) em cada ano.
+
+    Usa as estimativas anuais do IBGE (SIDRA 6579). Os anos sem estimativa (2022 e 2023,
+    quando o IBGE publicou o Censo) são interpolados em linha reta entre os vizinhos que têm;
+    depois da última estimativa repete-se a última. O Censo 2022 não entra porque contou menos
+    gente que as estimativas de antes e de depois, o que criaria um salto falso nas taxas.
+    """
+    por_codigo: dict[str, dict[int, int]] = defaultdict(dict)
+    for p in json.loads((BRUTOS / "pop_estimativas.json").read_text())[1:]:
+        if p["V"].isdigit():
+            por_codigo[p["D1C"]][int(p["D3C"])] = int(p["V"])
+    saida = {}
+    for cod, serie in por_codigo.items():
+        conhecidos = sorted(serie)
+        valores = {}
+        for ano in anos:
+            if ano in serie:
+                valores[ano] = serie[ano]
+                continue
+            antes = max(a for a in conhecidos if a < ano)
+            depois = min((a for a in conhecidos if a > ano), default=None)
+            if depois is None:
+                valores[ano] = serie[antes]
+            else:
+                f = (ano - antes) / (depois - antes)
+                valores[ano] = round(serie[antes] + f * (serie[depois] - serie[antes]))
+        saida[cod] = valores
+    return saida
+
+
+def nomes_ibge() -> dict[str, str]:
+    """Nome oficial de cada município do RJ, pelo código IBGE."""
+    return {p["D1C"]: p["D1N"].removesuffix(" - RJ")
+            for p in json.loads((BRUTOS / "pop_estimativas.json").read_text())[1:]}
 
 
 def gasto_por_ano() -> dict[int, float]:
@@ -63,7 +114,7 @@ def crimes_por_ano() -> tuple[dict[int, dict[str, float]], dict[int, int]]:
         ano = int(linha["ano"])
         meses[ano].add(int(linha["mes"]))
         for coluna in INDICADORES:
-            soma[ano][coluna] += numero(linha[coluna])
+            soma[ano][coluna] += valor(linha, coluna)
     return soma, {ano: len(m) for ano, m in meses.items()}
 
 
@@ -74,7 +125,9 @@ def sidra(nome: str) -> list[dict]:
 
 
 def populacao_por_ano() -> dict[int, int]:
-    return {int(l["D6N"]): int(float(l["V"])) for l in sidra("populacao_projetada.json") if l["D6N"].isdigit()}
+    """População do estado: soma das estimativas municipais, a mesma base das taxas do site."""
+    municipios = estimativas_municipais(ANOS).values()
+    return {ano: sum(m[ano] for m in municipios) for ano in ANOS}
 
 
 def ipca_numero_indice() -> tuple[dict[str, float], str]:
@@ -115,7 +168,7 @@ def main() -> None:
         "fontes": {
             "gasto": "SICONFI/Tesouro Nacional, DCA Anexo I-E, função 06, despesa liquidada, Governo do Estado do RJ",
             "crimes": "ISP-RJ, BaseDPEvolucaoMensalCisp.csv (soma das delegacias)",
-            "populacao": "IBGE, Projeções da População, revisão 2018 (SIDRA 7358)",
+            "populacao": "IBGE, estimativas da população por município (SIDRA 6579), somadas; 2022 e 2023 interpolados",
             "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês",
         },
     }

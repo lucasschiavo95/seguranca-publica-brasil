@@ -20,9 +20,9 @@
       <nav aria-label="Seções">
         <a href="#visao-geral">Visão geral</a>
         <a href="#consulta">Consulta</a>
-        <a href="#ranking">Ranking</a>
+        <a href="#ranking">Mapa e ranking</a>
         <a href="#gasto">Gasto</a>
-        <a href="#sobre">Sobre os dados</a>
+        <a href="metodologia.html">Metodologia</a>
       </nav>
     </div>
   </header>
@@ -31,7 +31,7 @@
     <section class="intro">
       <h1>Crimes registrados no estado do Rio de Janeiro</h1>
       <p class="lede" id="lede">Carregando os dados…</p>
-      <p class="nota">Os números são registros de ocorrência das delegacias, compilados pelo Instituto de Segurança Pública (ISP-RJ). Contam o que foi registrado, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>.</p>
+      <p class="nota">Os números são registros de ocorrência das delegacias, compilados pelo Instituto de Segurança Pública (ISP-RJ). Contam o que foi registrado, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>. <span id="revisao"></span> <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
 
     <section id="visao-geral" class="secao">
@@ -43,13 +43,21 @@
         <div class="painel-topo">
           <div>
             <h3>Registros por mês desde 2003</h3>
-            <p class="sub">A linha fina é cada mês; a grossa é a média dos 12 meses anteriores, que tira o efeito das estações do ano.</p>
+            <p class="sub">A linha fina é cada mês; a grossa é a média de 12 meses, que tira o efeito das estações do ano.</p>
           </div>
           <label class="campo">Indicador
             <select id="vg-indicador"></select>
           </label>
         </div>
+        <p class="ind-desc" id="vg-desc"></p>
+        <p class="leitura" id="vg-leitura"></p>
+        <p class="aviso" id="vg-aviso" hidden></p>
         <div class="grafico" id="vg-grafico"></div>
+        <p class="instrucao">No teclado, selecione o gráfico com Tab e use as setas para ver cada mês.</p>
+        <details class="tabela-detalhe">
+          <summary>Ver os totais por ano em tabela</summary>
+          <div class="rolagem"><table id="vg-tabela"></table></div>
+        </details>
       </div>
     </section>
 
@@ -75,6 +83,7 @@
               <label><input type="radio" name="cs-medida" value="taxa" checked> Taxa por 100 mil hab.</label>
               <label><input type="radio" name="cs-medida" value="registros"> Registros</label>
             </span>
+            <p class="dica-campo">A taxa diz quantos registros houve para cada 100 mil moradores. Ela permite comparar lugares de tamanhos diferentes.</p>
           </fieldset>
           <fieldset class="campo">
             <legend>Agrupar</legend>
@@ -90,9 +99,11 @@
             <select id="cs-ate"></select>
           </label>
         </div>
-        <ul class="fichas" id="cs-fichas" aria-label="Áreas escolhidas"></ul>
+        <p class="ind-desc" id="cs-desc"></p>
+        <ul class="fichas" id="cs-fichas" aria-label="Áreas escolhidas (a cor de cada uma é a da sua linha no gráfico)"></ul>
         <p class="aviso" id="cs-aviso" hidden></p>
         <div class="grafico" id="cs-grafico"></div>
+        <p class="instrucao">No teclado, selecione o gráfico com Tab e use as setas para ver cada período.</p>
         <div class="acoes">
           <button type="button" id="cs-baixar">Baixar CSV desta consulta</button>
           <button type="button" id="cs-copiar">Copiar link</button>
@@ -107,7 +118,7 @@
 
     <section id="ranking" class="secao">
       <h2>Onde as taxas são mais altas</h2>
-      <p class="sub">Registros nos últimos 12 meses por 100 mil habitantes. Em cidades pequenas poucos casos mudam muito a taxa, por isso o filtro de população.</p>
+      <p class="sub">Registros nos últimos 12 meses por 100 mil habitantes. Em cidades pequenas poucos casos mudam muito a taxa, por isso o filtro de população. Clique numa área do mapa ou do ranking para vê-la na consulta.</p>
       <div class="painel">
         <div class="controles">
           <label class="campo">Indicador
@@ -131,7 +142,18 @@
             </select>
           </label>
         </div>
-        <div class="barras" id="rk-barras"></div>
+        <p class="ind-desc" id="rk-desc"></p>
+        <div class="mapa-grid">
+          <figure class="mapa" style="margin:0">
+            <div id="rk-mapa"></div>
+            <ul class="legenda-mapa" id="rk-legenda" aria-label="Legenda do mapa"></ul>
+            <figcaption class="sub">Quando uma delegacia atende mais de um município, eles aparecem com a mesma cor. Limites: IBGE.</figcaption>
+          </figure>
+          <div>
+            <h3 id="rk-titulo-barras">As 15 maiores taxas</h3>
+            <div class="barras" id="rk-barras"></div>
+          </div>
+        </div>
         <div class="acoes">
           <button type="button" id="rk-baixar">Baixar CSV do ranking</button>
         </div>
@@ -171,24 +193,23 @@
     <section id="sobre" class="secao">
       <h2>Sobre os dados</h2>
       <ul class="metodo">
-        <li><b>Crimes:</b> registros de ocorrência compilados pelo <a href="https://www.ispdados.rj.gov.br/">ISP-RJ</a>, por delegacia e mês. Contam o que foi registrado, não tudo o que aconteceu: roubos e furtos têm subnotificação, e mudanças na disposição de registrar alteram a série.</li>
-        <li><b>Letalidade violenta</b> soma homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado.</li>
-        <li><b>Áreas:</b> cada ocorrência é contada na delegacia que a atendeu. Quando uma delegacia atende mais de um município desde 2014 (Itaperuna e São José de Ubá, por exemplo), os municípios viram uma área só, e a taxa usa a soma das populações. A série por área começa em 2014; a do estado, em 2003.</li>
-        <li><b>População:</b> estimativas anuais do IBGE por município. Para 2022 e 2023, quando o IBGE publicou o Censo e não fez estimativas, a população foi interpolada entre 2021 e 2024. O Censo 2022 não entra porque contou menos gente que as estimativas de antes e de depois, o que criaria um salto falso nas taxas. Entre 2017 e 2018 as estimativas sobem cerca de 2,6% no estado por uma revisão do IBGE.</li>
-        <li><b>Taxas por mês</b> dividem os registros do mês pela população do ano; <b>taxas por ano</b> somam os 12 meses. Anos incompletos não entram na visão por ano.</li>
-        <li><b>Gasto:</b> despesa liquidada na função Segurança Pública do governo do estado, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>), corrigida pelo IPCA até o último mês publicado. Só o governo do estado: o gasto das prefeituras e o da União não entram. Inclui a folha das polícias. O gasto por habitante usa a projeção de população do IBGE (revisão 2018).</li>
-        <li><b>Salto de 2022:</b> a decomposição por tipo de despesa vem da Matriz de Saldos Contábeis do SICONFI.</li>
-        <li><b>Marcos no gráfico de gasto</b> foram escritos à mão para dar contexto; não vêm de uma base de dados.</li>
+        <li><b>Crimes:</b> registros de ocorrência compilados pelo <a href="https://www.ispdados.rj.gov.br/">ISP-RJ</a>, contados no mês do registro e na delegacia da área onde o fato aconteceu. Crimes contra a pessoa contam vítimas; roubos e furtos contam casos.</li>
+        <li><b>Áreas:</b> quando uma delegacia atende mais de um município, eles viram uma área só, e a taxa usa a soma das populações. A série por área começa em 2014; a do estado, em 2003.</li>
+        <li><b>População:</b> estimativas anuais do IBGE por município. 2022 e 2023, anos sem estimativa, são interpolados entre 2021 e 2024.</li>
+        <li><b>Gasto:</b> despesa liquidada do governo do estado com segurança pública, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>) e corrigida pelo IPCA.</li>
+        <li><b>Conferência:</b> os totais foram comparados com os arquivos oficiais do ISP para o estado e os municípios e batem mês a mês.</li>
       </ul>
+      <p><a href="metodologia.html">Metodologia completa: cada indicador, cada fórmula e como os dados foram conferidos</a></p>
       <p class="sub" id="atualizado"></p>
     </section>
   </main>
 
   <footer class="rodape">
-    <p>Projeto independente com dados abertos do ISP-RJ, do Tesouro Nacional e do IBGE.</p>
+    <p>Projeto independente com dados abertos do ISP-RJ, do Tesouro Nacional e do IBGE. <a href="metodologia.html">Metodologia</a>.</p>
   </footer>
 
   <div class="dica" id="dica" role="tooltip" hidden></div>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
   <script src="vendor/d3.min.js"></script>
   <script src="app.js"></script>
 </body>

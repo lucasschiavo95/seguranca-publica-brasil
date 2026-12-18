@@ -1,0 +1,242 @@
+# Como os dados são calculados
+
+Cada número do site sai de dados públicos de três fontes: os registros de ocorrência compilados
+pelo ISP-RJ, o gasto declarado pelo governo do estado ao Tesouro Nacional e a população e a
+inflação medidas pelo IBGE. Este documento diz de onde vem cada dado, como cada número é
+calculado e como os dados foram conferidos.
+
+Os scripts que fazem as contas estão em `scripts/`, e `scripts/testar_dados.py` refaz as
+conferências descritas no fim deste documento.
+
+## Fontes
+
+| Dado | Fonte | Arquivo |
+|---|---|---|
+| Crimes registrados, por delegacia e mês, desde 2003 | [ISP-RJ](https://www.ispdados.rj.gov.br/) | `BaseDPEvolucaoMensalCisp.csv` |
+| Gasto do estado com segurança pública | [SICONFI/Tesouro Nacional](https://apidatalake.tesouro.gov.br/docs/siconfi/), Declaração de Contas Anuais (DCA), Anexo I-E | `dca_<ano>.json` |
+| Gasto por tipo de despesa, 2021 a 2023 | SICONFI, Matriz de Saldos Contábeis (MSC) | `msc/e_<ano>_<n>.json` |
+| População por município | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_estimativas.json` |
+| Inflação | IBGE, IPCA número-índice (SIDRA, tabela 1737) | `ipca_indice.json` |
+| Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
+
+`scripts/baixar.sh` baixa todos os arquivos para `dados/brutos/`.
+
+## O que é um registro de crime
+
+O ISP monta suas estatísticas a partir dos registros de ocorrência feitos na Polícia Civil.
+Três regras do ISP valem para todos os indicadores:
+
+- **Data:** conta o mês em que o registro foi feito, não o mês do fato. Um homicídio de
+  dezembro registrado em janeiro conta em janeiro.
+- **Lugar:** conta a delegacia da área onde o fato aconteceu, não a delegacia onde foi
+  registrado.
+- **Vítimas ou casos:** crimes contra a pessoa (homicídio, estupro) contam vítimas. Crimes
+  contra o patrimônio (roubo, furto) contam casos, qualquer que seja o número de vítimas.
+
+O ISP revisa os registros depois de publicados, quando um ferido morre ou uma corregedoria
+reclassifica um caso. Os meses mais recentes ainda podem mudar: na base usada aqui, outubro e
+novembro de 2026 estão na fase "consolidado sem errata", e os anteriores, em "consolidado com
+errata". Por isso um total do site pode diferir em poucos registros de uma notícia antiga
+sobre o mesmo mês.
+
+Registro não é o mesmo que crime. Roubos e furtos têm subnotificação, porque muita gente não
+registra, e uma mudança na disposição de registrar muda a série sem que o crime tenha mudado.
+
+## Indicadores
+
+| Indicador no site | Como o ISP conta | Unidade |
+|---|---|---|
+| Letalidade violenta | Homicídio doloso + feminicídio + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
+| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio (veja abaixo) | vítimas |
+| Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
+| Latrocínio | Roubo seguido de morte | vítimas |
+| Roubos (total) | Soma de 13 tipos: a transeunte, de celular, em coletivo, de veículo, de carga, a comércio, a residência, a banco, de caixa eletrônico, com condução para saque, após saque, de bicicleta e outros | casos |
+| Roubos de rua | Roubo a transeunte + roubo de celular + roubo em coletivo | casos |
+| Roubo de veículo | Roubo de veículo | casos |
+| Roubo de carga | Roubo de carga, de carga de combustível, de veículo com carga e parcial de carga | casos |
+| Furtos (total) | Soma de 6 tipos: de veículo, a transeunte, em coletivo, de celular, de bicicleta e outros | casos |
+| Estupro | Estupro | vítimas |
+| Policiais militares mortos em serviço | Policiais militares mortos em serviço | vítimas |
+
+Cuidados com indicadores específicos:
+
+- **Feminicídio:** desde outubro de 2024 o feminicídio é crime autônomo (Lei federal
+  14.994/2024), e o ISP passou a contá-lo à parte do homicídio doloso. Antes, os feminicídios
+  estavam dentro do homicídio doloso. Para a série não cair de forma artificial em outubro de
+  2024, o site soma as duas colunas. A letalidade violenta do ISP já inclui o feminicídio.
+- **Estupro antes de 2009:** em 2009 a lei passou a tratar o atentado violento ao pudor como
+  estupro. Antes de 2009, o ISP soma os dois na mesma coluna. Isso só afeta a série do estado
+  (o gráfico da visão geral), porque a série por área começa em 2014.
+- **Roubo e furto de bicicleta** entram nos totais a partir de junho de 2015, quando o ISP
+  passou a separá-los. Antes disso estavam em "outros".
+- **Latrocínio** conta vítimas na letalidade violenta e casos no total de roubos (dentro de
+  "outros roubos").
+
+## Áreas
+
+O ISP organiza os dados por delegacia. A maioria das delegacias atende um município só, mas
+algumas atendem dois ou mais. Nesses casos não dá para separar os registros por município, e
+os municípios viram uma área só. Se uma delegacia atendeu dois municípios em qualquer mês desde
+2014, eles ficam juntos na série inteira, para que a área seja a mesma em todos os anos.
+
+Isso resulta em 82 áreas: 73 municípios sozinhos e 9 grupos.
+
+- Aperibé e Santo Antônio de Pádua
+- Areal, Comendador Levy Gasparian e Três Rios
+- Carapebus e Quissamã
+- Cardoso Moreira e Italva
+- Cordeiro e Macuco
+- Itaperuna e São José de Ubá
+- Miguel Pereira e Paty do Alferes
+- Natividade e Varre-Sai
+- Porto Real e Quatis
+
+A série por área começa em 2014. Antes disso outras delegacias também eram compartilhadas
+(Queimados e Japeri até 2003, Magé e Guapimirim até 2010, por exemplo), e começar antes
+obrigaria a juntar mais municípios.
+
+Os nomes seguem a grafia oficial do IBGE. O ISP escreve três de outro jeito: Bom Jesus de
+Itabapoana, Paty dos Alferes e Trajano de Morais.
+
+A região de cada área (Capital, Baixada Fluminense, Grande Niterói ou Interior) é a do ISP. Em
+julho a novembro de 2026 o ISP marcou Paraty como Capital; o site usa a região que aparece na maior
+parte dos meses.
+
+## População
+
+As taxas usam as estimativas anuais da população de cada município feitas pelo IBGE. A
+população de uma área é a soma dos seus municípios, e a do estado é a soma dos 92.
+
+- **2014 a 2021 e 2024 a 2026:** estimativa do IBGE para o ano.
+- **2022 e 2023:** o IBGE não fez estimativas nesses anos, porque publicou o Censo. O site
+  interpola em linha reta entre 2021 e 2024: 2022 = 2021 + ⅓ × (2024 − 2021), e 2023 =
+  2021 + ⅔ × (2024 − 2021).
+- **Por que não o Censo 2022:** o Censo contou 16,1 milhões de pessoas no estado, cerca de
+  1,4 milhão a menos que a estimativa de 2021 e 1,2 milhão a menos que a de 2024. Usar o
+  Censo criaria uma alta falsa nas taxas de 2022.
+- **Revisão de 2018:** as estimativas do IBGE sobem 2,6% de 2017 para 2018, porque o IBGE
+  revisou a projeção da população naquele ano. As taxas caem 2,6% nessa passagem por esse
+  motivo, não por mudança nos registros.
+
+## Fórmulas
+
+**Taxa por 100 mil habitantes**
+
+    taxa = registros ÷ população × 100.000
+
+- Por ano: os registros dos 12 meses do ano, divididos pela população do ano. Um ano só entra
+  na visão por ano quando o período escolhido cobre os 12 meses dele.
+- Por mês: os registros do mês, divididos pela população do ano. Uma taxa mensal é cerca de 12
+  vezes menor que uma anual.
+
+**Últimos 12 meses** (visão geral e ranking)
+
+- Registros: a soma dos 12 meses mais recentes da base (de dezembro de 2025 a novembro de
+  2026, na versão atual).
+- Variação: `(últimos 12 meses ÷ 12 meses anteriores − 1) × 100`. Comparar 12 meses com os 12
+  anteriores evita o efeito das estações do ano, que aparece quando se compara um mês com o
+  anterior.
+- Taxa do ranking: a soma dos últimos 12 meses dividida pela população do ano do mês mais
+  recente.
+
+**Média de 12 meses** (gráfico da visão geral): para cada mês, a média dos registros daquele
+mês e dos 11 anteriores. Ela começa no 12º mês da série.
+
+**Gasto com segurança**
+
+- **O que entra:** a despesa liquidada do governo do estado na função 06, Segurança Pública,
+  da DCA. A despesa é liquidada quando o serviço foi prestado ou o bem entregue e o pagamento
+  foi reconhecido. Entram a folha da Polícia Militar, da Polícia Civil e dos Bombeiros, o
+  custeio e os investimentos. Os gastos das prefeituras e da União não entram.
+- **Correção pela inflação:** cada ano é trazido a reais do último mês com IPCA publicado
+  (novembro de 2026), pela fórmula abaixo. A média do ano é usada porque o gasto se distribui
+  ao longo dos 12 meses.
+- **Por habitante:** gasto corrigido ÷ população do estado no ano. A população é a mesma das
+  taxas de crime.
+
+    fator do ano = IPCA do mês-base ÷ média do IPCA nos 12 meses do ano
+    gasto corrigido = gasto do ano × fator do ano
+
+**Salto de 2022:** a DCA só dá o total. Para ver o que subiu, o site usa a MSC, que traz o
+gasto por natureza da despesa. A despesa liquidada é o saldo de dezembro das contas
+6.2.2.1.3.03 (liquidada a pagar) e 6.2.2.1.3.04 (paga), na função 06. Os grupos são:
+
+| Grupo no site | Naturezas da despesa |
+|---|---|
+| Folha dos militares (PM e Bombeiros) | Pessoal (grupo 1), elementos 12, 15 e 17: vencimentos, diárias e outras despesas variáveis de militares |
+| Folha dos civis | Pessoal, elementos 04, 11, 14 e 16: contratos temporários, vencimentos, diárias e outras despesas variáveis de civis |
+| Contribuição patronal e outros encargos | Demais elementos de pessoal (obrigações patronais, sentenças, exercícios anteriores) |
+| Custeio | Outras despesas correntes (grupo 3) |
+| Investimento | Investimentos e inversões financeiras (grupos 4 e 5) |
+
+Os totais da MSC ficam cerca de 5% acima dos da DCA, porque a MSC inclui a despesa
+intraorçamentária: pagamentos entre órgãos do próprio estado, como a contribuição patronal
+ao seu fundo de previdência. Por isso o aumento de 2021 para 2022 é de R$ 3,8 bilhões na DCA e de
+R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o total da MSC.
+
+## Como os dados foram conferidos
+
+`scripts/testar_dados.py` refaz estas conferências a cada atualização. Resultado em dezembro de
+2026, com dados até novembro de 2026: nenhuma falha, e dois avisos sobre inconsistências do
+próprio ISP.
+
+1. **Somas do ISP:** em todas as 38.684 linhas do arquivo por delegacia, a letalidade
+   violenta é igual à soma das suas partes, e o mesmo vale para os roubos de rua e o total de
+   roubos. Aviso: de setembro a dezembro de 2025, o total de furtos de 146 linhas fica abaixo
+   da soma dos tipos de furto, cerca de 1% no estado. O site usa o total publicado pelo ISP.
+2. **Delegacias contra o arquivo estadual do ISP:** a soma das delegacias é igual, mês a mês
+   desde 2003, ao arquivo oficial do estado (`DOMensalEstadoDesde1991.csv`), nos 11
+   indicadores. Aviso: em abril de 2026 o total de roubos difere em 1 registro entre os dois
+   arquivos.
+3. **Áreas:**
+   - A soma das 82 áreas é igual ao total do estado em todos os meses.
+   - Cada um dos 92 municípios está em uma área só.
+   - Comparadas ao arquivo municipal do ISP (`BaseMunicipioMensal.csv`), as áreas têm os
+     mesmos números nos últimos 12 meses. A maior diferença é de 1 registro.
+4. **População:**
+   - A população do estado é igual à soma das estimativas municipais do IBGE em todos os anos
+     com estimativa.
+   - A parte de gasto usa a mesma população que a consulta.
+5. **Taxas:** as taxas anuais de letalidade violenta dos municípios com mais de 100 mil
+   habitantes são iguais às que o ISP publica (`BaseMunicipioTaxaAno.csv`, 2020, o último ano
+   publicado pelo ISP).
+6. **Gasto:** o gasto de cada ano é igual ao da DCA, e a correção pelo IPCA e o valor por
+   habitante foram refeitos de forma independente. A MSC fica entre 4,7% e 5,3% acima da DCA
+   de 2021 a 2023, como esperado.
+7. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
+   feitas a partir dos dados do ISP. As diferenças de 1 a 3 registros vêm das revisões que o
+   ISP faz depois de divulgar um mês.
+
+| Número | Site | Divulgado | Fonte |
+|---|---|---|---|
+| Letalidade violenta em 2024 | 3.809 | 3.809 | [LexLegal](https://lexlegal.com.br/?p=53397), com dados do ISP |
+| Mortes por intervenção do Estado em 2024 | 703 | 703 | [LexLegal](https://lexlegal.com.br/?p=53397) |
+| Mortes por intervenção do Estado em 2025 | 800 | 797 | [LexLegal](https://lexlegal.com.br/?p=53397), divulgado em janeiro de 2026 |
+| Letalidade violenta de janeiro a outubro de 2026 | 2.920 (−10,8%) | 2.922 (−10,8%) | [Correio da Manhã](https://www.correiodamanha.com.br/estado-do-rio/2026/11/336049-letalidade-violenta-cai-108-no-estado-do-rio-no-ano.html) |
+| Letalidade violenta em outubro de 2026 | 274 (−36,4%) | 274 (−36,4%) | [Correio da Manhã](https://www.correiodamanha.com.br/estado-do-rio/2026/11/336049-letalidade-violenta-cai-108-no-estado-do-rio-no-ano.html) |
+
+## Para rodar
+
+```bash
+scripts/baixar.sh
+```
+
+```bash
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 testar_dados.py
+```
+
+## Limitações
+
+- **Registro não é crime:** os números dependem de a vítima registrar e de a polícia
+  classificar o caso. Comparações entre áreas também refletem diferenças na disposição de
+  registrar.
+- **Cidades pequenas:** poucos casos mudam muito a taxa. O ranking filtra por população, e a
+  consulta avisa quando uma área tem menos de 50 mil habitantes.
+- **População:** as estimativas do IBGE têm uma quebra em 2018 e não existem para 2022 e 2023.
+  As taxas desses anos dependem das escolhas descritas acima.
+- **Gasto:** é só o do governo do estado. A divisão do gasto em subfunções (policiamento,
+  informação e inteligência etc.) muda de critério entre os anos, por isso o site usa só o
+  total.
+- **Gasto e crime juntos não mostram causa:** os dois mudam ao mesmo tempo por muitos
+  motivos, como a economia, as decisões judiciais (a ADPF 635, por exemplo), a política de
+  segurança e a forma de registrar.

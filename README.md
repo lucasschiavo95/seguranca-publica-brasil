@@ -13,9 +13,12 @@ etapa de build.
 - **Consulta:** qualquer indicador para até cinco áreas lado a lado, por ano ou por mês, em
   taxa por 100 mil habitantes ou em registros, no período escolhido. A consulta fica no
   endereço da página, para compartilhar, e pode ser baixada em CSV.
-- **Ranking:** as áreas com as maiores taxas nos últimos 12 meses, com filtros de população
-  e região, tabela ordenável e CSV.
+- **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em
+  barras, com filtros de população e região, tabela ordenável e CSV. Clicar numa área leva
+  à consulta.
 - **Gasto:** o gasto do estado com segurança de 2014 a 2025 e a explicação do salto de 2022.
+- **Metodologia:** `site/metodologia.html`, gerada a partir de [METODOLOGIA.md](METODOLOGIA.md),
+  explica como cada número é calculado e como os dados foram conferidos.
 
 ## Publicar na Vercel ou na Netlify
 
@@ -51,9 +54,10 @@ https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
 | Crimes registrados, por delegacia e mês | [ISP-RJ](https://www.ispdados.rj.gov.br/), `BaseDPEvolucaoMensalCisp.csv` |
 | Gasto com segurança (função 06) | [SICONFI/Tesouro Nacional](https://apidatalake.tesouro.gov.br/docs/siconfi/), DCA Anexo I-E |
 | Gasto por tipo de despesa | SICONFI, Matriz de Saldos Contábeis (MSCC) |
-| População do estado, série contínua | IBGE, projeção revisão 2018 (SIDRA 7358) |
-| População por município | IBGE, estimativas (SIDRA 6579) |
+| População por município e do estado | IBGE, estimativas (SIDRA 6579) |
 | Inflação | IBGE, IPCA número-índice (SIDRA 1737) |
+| Limites dos municípios, para o mapa | IBGE, via [geodata-br](https://github.com/tbrugz/geodata-br) (domínio público, CC0) |
+| Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
 
 ## Como rodar
 
@@ -64,10 +68,14 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 testar_dados.py
 ```
 
-`montar_site.py` gera os dados do site em `site/dados/`. Os demais arquivos gerados ficam em `dados/`:
+`testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas
+do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste confere está em
+[METODOLOGIA.md](METODOLOGIA.md#como-os-dados-foram-conferidos).
+
+`montar_site.py` gera os dados do site em `site/dados/` e a página `site/metodologia.html`. Os demais arquivos gerados ficam em `dados/`:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -86,8 +94,11 @@ cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 deco
   como roubo e furto têm subnotificação.
 - **Áreas:** quando uma delegacia atende mais de um município, esses municípios viram uma
   área só, e a taxa usa a soma das populações. No site, a série por área começa em 2014.
-- **População no site:** estimativas anuais do IBGE; 2022 e 2023 são interpolados entre 2021
-  e 2024, porque o Censo 2022 contou menos gente que as estimativas de antes e de depois.
+- **População:** estimativas anuais do IBGE, no site e na parte de gasto; 2022 e 2023 são
+  interpolados entre 2021 e 2024, porque o Censo 2022 contou menos gente que as estimativas de
+  antes e de depois.
+- **Feminicídio:** desde outubro de 2024 o ISP conta o feminicídio fora do homicídio doloso.
+  O site soma os dois para a série de homicídio continuar comparável.
 - **Gasto:** só o governo do estado. O gasto das prefeituras e o da União não entram. A
   divisão em subfunções muda de critério entre os anos, por isso só o total é usado.
 - **Correlação não é causa:** gasto e crime aparecerem juntos no tempo não mostra que um

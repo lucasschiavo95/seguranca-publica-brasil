@@ -17,7 +17,22 @@
   const cor = (i) => `var(${CORES[i % CORES.length]})`;
   const $ = (sel) => document.querySelector(sel);
 
-  let AREAS, ESTADO, GASTO, IND;
+  let AREAS, ESTADO, GASTO, IND, MAPA;
+
+  // O que cada indicador conta, em linguagem simples (detalhes em metodologia.html)
+  const DESCRICOES = {
+    letalidade_violenta: 'Mortes violentas intencionais: homicídios dolosos e feminicídios, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. Conta vítimas.',
+    hom_doloso: 'Assassinatos intencionais, incluindo feminicídios. Desde outubro de 2024 o ISP publica o feminicídio à parte; aqui os dois são somados para a série continuar comparável. Conta vítimas.',
+    hom_por_interv_policial: 'Pessoas mortas por policiais ou outros agentes do Estado em serviço. Conta vítimas.',
+    latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
+    total_roubos: 'Todos os roubos, isto é, subtrações com violência ou ameaça: na rua, de veículo, de carga, a comércio, a residência e outros. Conta casos.',
+    roubo_rua: 'Roubos a pedestres, de celular e dentro de ônibus e outros coletivos. Conta casos.',
+    roubo_veiculo: 'Roubos de carros, motos e outros veículos. Conta casos.',
+    roubo_carga: 'Roubos de mercadorias transportadas, inclusive de caminhões com a carga. Conta casos.',
+    total_furtos: 'Todos os furtos, isto é, subtrações sem violência: de veículo, de celular, a pedestres, em coletivos e outros. Boa parte não é registrada. Conta casos.',
+    estupro: 'Estupros registrados, contra vítimas de qualquer idade. É um crime com muita subnotificação. Conta vítimas.',
+    pol_militares_mortos_serv: 'Policiais militares mortos durante o serviço. Conta vítimas.',
+  };
 
   // ---------- utilidades ----------
   function el(tag, attrs, ...filhos) {
@@ -33,6 +48,19 @@
 
   function preencherIndicadores(select, padrao) {
     select.replaceChildren(...Object.entries(IND).map(([k, v]) => new Option(v, k, k === padrao, k === padrao)));
+  }
+
+  function ligarDescricao(select, alvo) {
+    const f = () => { alvo.textContent = DESCRICOES[select.value] || ''; };
+    select.addEventListener('change', f);
+    f();
+  }
+
+  // Leitores de tela ouvem o valor que o teclado escolheu num gráfico
+  let anuncioPendente;
+  function anunciar(texto) {
+    clearTimeout(anuncioPendente);
+    anuncioPendente = setTimeout(() => { $('#anuncio').textContent = texto; }, 150);
   }
 
   const dica = $('#dica');
@@ -54,8 +82,8 @@
   }
   const esconderDica = () => { dica.hidden = true; };
 
-  function larguraTextos(svg, textos) {
-    const t = svg.append('text').attr('class', 'rotulo');
+  function larguraTextos(svg, textos, classe = 'rotulo') {
+    const t = svg.append('text').attr('class', classe);
     let w = 0;
     for (const s of textos) { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); }
     t.remove();
@@ -87,16 +115,25 @@
   }
 
   /* Gráfico de linhas.
-     series: [{nome, cor, pontos: [{x, y, rotulo}]}], x: Date (tempo) ou número (ano). */
+     series: [{nome, cor, pontos: [{x, y, rotulo}], rotuloFinal?}], x: Date (tempo) ou número (ano).
+     Com rotuloFinal, o nome da série vai escrito na ponta da linha (quando há espaço), para a
+     identidade não depender só da cor. O gráfico recebe foco pelo teclado: as setas percorrem
+     os valores, e um leitor de tela ouve cada um. */
   function graficoLinhas(no, series, opc) {
     const W = Math.max(280, no.clientWidth);
     const H = opc.altura || 360;
-    const mt = 14, mb = 30, mr = 14;
+    const mt = 14, mb = 30;
     no.replaceChildren();
     const todos = series.flatMap((s) => s.pontos.filter((p) => p.y != null));
     if (!todos.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }
     const svg = d3.select(no).append('svg').attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', opc.descricao);
+      .attr('role', 'img').attr('tabindex', 0)
+      .attr('aria-label', `${opc.descricao}. Use as setas para percorrer os valores.`);
+    const curto = (t) => (t.length > 24 ? `${t.slice(0, 23)}…` : t);
+    const nomeadas = W >= 520 ? series.filter((s) => s.rotuloFinal) : [];
+    const mr = nomeadas.length
+      ? Math.min(W * 0.32, larguraTextos(svg, nomeadas.map((s) => curto(s.rotuloFinal)), 'rotulo-serie') + 28)
+      : 14;
     const y = d3.scaleLinear().domain([0, d3.max(todos, (p) => p.y) || 1]).nice().range([H - mb, mt]);
     const ty = y.ticks(5);
     const ml = Math.ceil(larguraTextos(svg, ty.map(opc.fmtY))) + 12;
@@ -110,12 +147,12 @@
     let eixoX;
     if (tempo) {
       const anos = (x.domain()[1] - x.domain()[0]) / (365.25 * 864e5);
-      const passo = Math.max(1, Math.ceil(anos / Math.max(2, Math.floor((W - ml) / 60))));
+      const passo = Math.max(1, Math.ceil(anos / Math.max(2, Math.floor((W - ml - mr) / 60))));
       eixoX = d3.axisBottom(x).ticks(d3.utcYear.every(passo)).tickFormat(d3.utcFormat('%Y'));
-      if (anos < 2) eixoX = d3.axisBottom(x).ticks(Math.min(8, Math.floor((W - ml) / 70))).tickFormat((d) => nomeMes(d3.utcFormat('%Y-%m')(d)));
+      if (anos < 2) eixoX = d3.axisBottom(x).ticks(Math.min(8, Math.floor((W - ml - mr) / 70))).tickFormat((d) => nomeMes(d3.utcFormat('%Y-%m')(d)));
     } else {
       const [a0, a1] = x.domain();
-      const passo = Math.max(1, Math.ceil((a1 - a0 + 1) / Math.max(2, Math.floor((W - ml) / 48))));
+      const passo = Math.max(1, Math.ceil((a1 - a0 + 1) / Math.max(2, Math.floor((W - ml - mr) / 48))));
       eixoX = d3.axisBottom(x).tickValues(d3.range(a0, a1 + 1, passo)).tickFormat(String);
     }
     svg.append('g').attr('transform', `translate(0,${H - mb})`).call(eixoX.tickSizeOuter(0));
@@ -123,38 +160,75 @@
     const linha = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
     for (const s of series) {
       svg.append('path').datum(s.pontos).attr('fill', 'none').style('stroke', s.cor)
-        .attr('stroke-width', s.espessura || 2.25).attr('stroke-linejoin', 'round').attr('d', linha);
+        .attr('stroke-width', s.espessura || 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', linha);
       if (s.marcadores) {
         svg.append('g').selectAll('circle').data(s.pontos.filter((p) => p.y != null)).join('circle')
-          .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3).style('fill', s.cor);
+          .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3.5).style('fill', s.cor)
+          .style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
       }
     }
 
-    // Interação: a posição do ponteiro escolhe o x mais próximo
+    // Nomes na ponta das linhas, afastados para não se sobreporem
+    const fins = nomeadas.map((s) => {
+      const p = [...s.pontos].reverse().find((q) => q.y != null);
+      return p && { s, x: x(p.x), y0: y(p.y), y: y(p.y) };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < fins.length; i++) fins[i].y = Math.max(fins[i].y, fins[i - 1].y + 14);
+    for (let i = fins.length - 1; i >= 0; i--) {
+      const teto = i === fins.length - 1 ? H - mb - 4 : fins[i + 1].y - 14;
+      fins[i].y = Math.min(fins[i].y, teto);
+    }
+    for (const f of fins) {
+      svg.append('circle').attr('cx', f.x).attr('cy', f.y0).attr('r', 4).style('fill', f.s.cor)
+        .style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
+      // Uma marca da cor da série junto ao nome, que fica na cor do texto
+      svg.append('rect').attr('x', f.x + 8).attr('y', f.y - 1.5).attr('width', 10).attr('height', 3).attr('rx', 1.5).style('fill', f.s.cor);
+      svg.append('text').attr('class', 'rotulo-serie').attr('x', f.x + 22).attr('y', f.y).attr('dy', '0.35em')
+        .text(curto(f.s.rotuloFinal));
+    }
+
+    // Interação: ponteiro ou setas escolhem o x mais próximo
     const xs = Array.from(new Set(todos.map((p) => +p.x))).sort((a, b) => a - b);
     const foco = svg.append('g').style('display', 'none');
     foco.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--eixo)');
-    const pontosFoco = foco.selectAll('circle').data(series).join('circle').attr('r', 4).style('fill', (s) => s.cor);
+    const pontosFoco = foco.selectAll('circle').data(series).join('circle').attr('r', 4.5)
+      .style('fill', (s) => s.cor).style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
+    const mostrar = (xv, cx, cy) => {
+      foco.style('display', null);
+      foco.select('line').attr('x1', x(xv)).attr('x2', x(xv));
+      const itens = [];
+      let titulo = '';
+      pontosFoco.each(function (s) {
+        const p = s.pontos.find((q) => +q.x === xv);
+        if (!p || p.y == null) { d3.select(this).attr('display', 'none'); return; }
+        d3.select(this).attr('display', null).attr('cx', x(xv)).attr('cy', y(p.y));
+        titulo = p.rotulo;
+        if (!s.semDica) itens.push({ cor: s.cor, texto: `${s.nome}: ${opc.fmtDica(p)}` });
+      });
+      mostrarDica({ clientX: cx, clientY: cy }, titulo, itens);
+      anunciar(`${titulo}. ${itens.map((i) => i.texto).join('. ')}`);
+    };
+    const esconder = () => { foco.style('display', 'none'); esconderDica(); };
     svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mt - mb)
       .attr('fill', 'transparent')
       .on('pointermove', (ev) => {
         const [px] = d3.pointer(ev);
         const alvo = +x.invert(px);
-        const xv = xs[d3.minIndex(xs, (v) => Math.abs(v - alvo))];
-        foco.style('display', null);
-        foco.select('line').attr('x1', x(xv)).attr('x2', x(xv));
-        const itens = [];
-        let titulo = '';
-        pontosFoco.each(function (s) {
-          const p = s.pontos.find((q) => +q.x === xv);
-          if (!p || p.y == null) { d3.select(this).attr('display', 'none'); return; }
-          d3.select(this).attr('display', null).attr('cx', x(xv)).attr('cy', y(p.y));
-          titulo = p.rotulo;
-          if (!s.semDica) itens.push({ cor: s.cor, texto: `${s.nome}: ${opc.fmtDica(p)}` });
-        });
-        mostrarDica(ev, titulo, itens);
+        mostrar(xs[d3.minIndex(xs, (v) => Math.abs(v - alvo))], ev.clientX, ev.clientY);
       })
-      .on('pointerleave', () => { foco.style('display', 'none'); esconderDica(); });
+      .on('pointerleave', esconder);
+    let indice = null;
+    svg.on('keydown', (ev) => {
+      const passos = { ArrowRight: 1, ArrowLeft: -1, PageUp: 12, PageDown: -12 };
+      if (ev.key in passos) indice = indice == null ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, indice + passos[ev.key]));
+      else if (ev.key === 'Home') indice = 0;
+      else if (ev.key === 'End') indice = xs.length - 1;
+      else if (ev.key === 'Escape') { esconder(); return; }
+      else return;
+      ev.preventDefault();
+      const r = svg.node().getBoundingClientRect();
+      mostrar(xs[indice], r.left + x(xs[indice]), r.top + mt + 10);
+    }).on('blur', () => { indice = null; esconder(); });
   }
 
   // ---------- cálculos ----------
@@ -167,18 +241,38 @@
   }
 
   // ---------- visão geral ----------
+  const AVISOS = {
+    estupro: 'Até 2008 o ISP somava o atentado violento ao pudor ao estupro; em 2009 a lei passou a tratar os dois como estupro. A comparação com os anos anteriores a 2009 não é direta.',
+  };
+
+  // Soma móvel de 12 meses: cada mês com os 11 anteriores
+  const soma12 = (s) => s.map((_, i) => (i >= 11 ? d3.sum(s.slice(i - 11, i + 1)) : null));
+
+  function minigrafico(valores) {
+    const W = 200, H = 34;
+    const v = valores.filter((d) => d != null);
+    const x = d3.scaleLinear().domain([0, v.length - 1]).range([2, W - 4]);
+    const y = d3.scaleLinear().domain([0, d3.max(v)]).range([H - 2, 2]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+    svg.append('path').datum(v).attr('fill', 'none').style('stroke', 'var(--destaque)').attr('stroke-width', 2)
+      .attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((_, i) => x(i)).y((d) => y(d)));
+    return svg.node();
+  }
+
   function visaoGeral() {
     const meses = ESTADO.meses;
     const ultimo = meses[meses.length - 1];
     $('#ultimo-mes').textContent = nomeMesLongo(ultimo);
     const inicio = meses[meses.length - 12];
+    const anosMini = 7;
+    const iMini = meses.length - anosMini * 12;
 
     const cartoes = [
-      ['letalidade_violenta', 'Letalidade violenta', 'mortes'],
-      ['hom_por_interv_policial', 'Mortes por intervenção de agente do Estado', ''],
-      ['total_roubos', 'Roubos', ''],
-      ['total_furtos', 'Furtos', ''],
-      ['estupro', 'Estupros', ''],
+      ['letalidade_violenta', 'Letalidade violenta'],
+      ['hom_por_interv_policial', 'Mortes por intervenção de agente do Estado'],
+      ['total_roubos', 'Roubos'],
+      ['total_furtos', 'Furtos'],
+      ['estupro', 'Estupros'],
     ];
     const box = $('#cartoes');
     box.replaceChildren();
@@ -186,40 +280,77 @@
       const s = ESTADO.serie[k];
       const a = somaUltimos(s, 12, 0), b = somaUltimos(s, 12, 12);
       const v = (a / b - 1) * 100;
-      const sinal = v > 0 ? '+' : v < 0 ? '−' : '';
+      const cai = v < 0, sobe = v > 0;
+      const mov = soma12(s).slice(iMini);
       box.append(el('div', { class: 'cartao' },
         el('h3', { text: titulo }),
         el('p', { class: 'numero', text: f0(a) }),
         el('p', { class: 'variacao' },
-          el('span', { class: v < 0 ? 'bom' : v > 0 ? 'ruim' : '', text: `${sinal}${f1(Math.abs(v))}%` }),
-          document.createTextNode(` sobre os 12 meses anteriores (${f0(b)})`))));
+          el('span', { class: cai ? 'bom' : sobe ? 'ruim' : '' },
+            el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
+            document.createTextNode(cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação')),
+          document.createTextNode(` sobre os 12 meses anteriores (${f0(b)})`)),
+        minigrafico(mov),
+        el('p', { class: 'tendencia', text: `Soma de 12 meses: ${f0(mov[0])} em ${nomeMes(meses[iMini])}, ${f0(a)} agora` })));
     }
 
     const lv = ESTADO.serie.letalidade_violenta;
     const a = somaUltimos(lv, 12, 0), b = somaUltimos(lv, 12, 12);
     const v = (a / b - 1) * 100;
-    const lede = $('#lede');
-    lede.replaceChildren(
+    $('#lede').replaceChildren(
       document.createTextNode(`Entre ${nomeMesLongo(inicio)} e ${nomeMesLongo(ultimo)}, o estado registrou `),
       el('b', { text: f0(a) }),
       document.createTextNode(' mortes por letalidade violenta, '),
-      el('b', { text: f1(Math.abs(v)) + '%' }),
+      el('b', { text: `${f1(Math.abs(v))}%` }),
       document.createTextNode(v < 0 ? ' a menos que nos 12 meses anteriores.' : ' a mais que nos 12 meses anteriores.'));
 
     const sel = $('#vg-indicador');
     preencherIndicadores(sel, 'letalidade_violenta');
+    ligarDescricao(sel, $('#vg-desc'));
     const no = $('#vg-grafico');
     const desenhar = () => {
       const k = sel.value;
-      const pts = meses.map((m, i) => ({ x: parseMes(m), y: ESTADO.serie[k][i], rotulo: nomeMes(m), mes: m }));
-      const media = pts.map((p, i) => ({ ...p, y: i >= 11 ? d3.mean(pts.slice(i - 11, i + 1), (q) => q.y) : null }));
+      const serie = ESTADO.serie[k];
+      const pts = meses.map((m, i) => ({ x: parseMes(m), y: serie[i], rotulo: nomeMes(m), mes: m }));
+      const mov = soma12(serie);
+      const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
       graficoLinhas(no, [
         { nome: 'No mês', cor: 'var(--apagado)', espessura: 1, pontos: pts },
-        { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.75, pontos: media },
+        { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.5, pontos: media },
       ], {
         tipoX: 'tempo', fmtY: f0, fmtDica: (p) => (Number.isInteger(p.y) ? f0(p.y) : f1(p.y)),
         descricao: `${IND[k]} por mês no estado do Rio de Janeiro, de ${nomeMes(meses[0])} a ${nomeMes(ultimo)}`,
       });
+
+      // O que o gráfico mostra, em uma frase
+      const atual = mov[mov.length - 1];
+      const validos = mov.map((d, i) => [d, i]).filter(([d]) => d != null);
+      const [pico, iPico] = validos.reduce((m, c) => (c[0] > m[0] ? c : m));
+      const [piso] = validos.reduce((m, c) => (c[0] < m[0] ? c : m));
+      const leitura = $('#vg-leitura');
+      leitura.replaceChildren(document.createTextNode(`${IND[k]}: `), el('b', { text: f0(atual) }),
+        document.createTextNode(' registros nos últimos 12 meses'));
+      if (atual >= pico) leitura.append(document.createTextNode(', o maior nível da série.'));
+      else {
+        leitura.append(document.createTextNode(', '), el('b', { text: `${f0((1 - atual / pico) * 100)}%` }),
+          document.createTextNode(` abaixo do pico (${f0(pico)} nos 12 meses até ${nomeMes(meses[iPico])})`));
+        leitura.append(document.createTextNode(atual <= piso ? ' e o menor nível desde 2003.' : '.'));
+      }
+      const aviso = $('#vg-aviso');
+      aviso.textContent = AVISOS[k] || '';
+      aviso.hidden = !AVISOS[k];
+
+      // Tabela: totais dos anos completos
+      const porAno = d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])
+        .filter(([, r]) => r.n === 12);
+      $('#vg-tabela').replaceChildren(
+        el('thead', null, el('tr', null, el('th', { text: 'Ano' }), el('th', { text: `${IND[k]} (registros)` }), el('th', { text: 'Variação sobre o ano anterior' }))),
+        el('tbody', null, ...porAno.map(([ano, r], i) => {
+          const ant = i ? porAno[i - 1][1].soma : null;
+          const d = ant ? (r.soma / ant - 1) * 100 : null;
+          return el('tr', null, el('td', { text: String(ano) }), el('td', { text: f0(r.soma) }),
+            el('td', { text: d == null ? '—' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${f1(Math.abs(d))}%` }));
+        }).reverse()));
     };
     sel.addEventListener('change', desenhar);
     aoRedimensionar(no, desenhar);
@@ -312,8 +443,9 @@
 
     const medida = estado.medida;
     const fmt = medida === 'taxa' ? (estado.agrupar === 'mes' ? f2 : f1) : f0;
+    $('#cs-desc').textContent = DESCRICOES[estado.ind] || '';
     const series = estado.areas.map((nome, i) => ({
-      nome, cor: cor(i), marcadores: estado.agrupar === 'ano',
+      nome, cor: cor(i), marcadores: estado.agrupar === 'ano', rotuloFinal: nome,
       pontos: linhas.filter((l) => l.area === nome).map((l) => ({ x: l.x, y: l[medida], rotulo: l.rotulo })),
     }));
     const unidade = medida === 'taxa' ? (estado.agrupar === 'mes' ? 'por 100 mil hab. no mês' : 'por 100 mil hab. no ano') : (estado.agrupar === 'mes' ? 'registros no mês' : 'registros no ano');
@@ -392,10 +524,23 @@
     if (veioDoLink) setTimeout(() => $('#consulta').scrollIntoView(), 50);
   }
 
-  // ---------- ranking ----------
+  // ---------- mapa e ranking ----------
+  // Leva uma área para a consulta (com o indicador do ranking) e rola até ela
+  function abrirNaConsulta(nome, ind) {
+    estado.ind = ind;
+    estado.medida = 'taxa';
+    if (!estado.areas.includes(nome)) {
+      if (estado.areas.length >= MAX_AREAS) estado.areas.splice(1, 1);
+      estado.areas.push(nome);
+    }
+    atualizarConsulta();
+    $('#consulta').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
   function ranking() {
     const sel = $('#rk-indicador');
     preencherIndicadores(sel, 'letalidade_violenta');
+    ligarDescricao(sel, $('#rk-desc'));
     const meses = AREAS.meses;
     const anoFinal = anoDe(meses[meses.length - 1]);
     const periodo = `${nomeMes(meses[meses.length - 12])} a ${nomeMes(meses[meses.length - 1])}`;
@@ -406,8 +551,56 @@
       return AREAS.areas.slice(1).map((a) => {
         const n = somaUltimos(a.serie[k], 12, 0), ant = somaUltimos(a.serie[k], 12, 12);
         const pop = a.populacao[anoFinal];
-        return { nome: a.nome, regiao: a.regiao, populacao: pop, registros: n, anterior: ant, taxa: n / pop * 1e5, variacao: ant ? (n / ant - 1) * 100 : null };
+        return { nome: a.nome, regiao: a.regiao, codigos: a.codigos, populacao: pop, registros: n, anterior: ant, taxa: n / pop * 1e5, variacao: ant ? (n / ant - 1) * 100 : null };
       });
+    };
+
+    const noMapa = $('#rk-mapa');
+    const desenharMapa = (todas, filtradas, k) => {
+      const W = Math.max(280, noMapa.clientWidth);
+      // Coordenadas já projetadas no plano por montar_site.py (y cresce para o norte)
+      const proj = d3.geoIdentity().reflectY(true).fitWidth(W, MAPA);
+      const caminho = d3.geoPath(proj);
+      const H = Math.ceil(caminho.bounds(MAPA)[1][1]) + 2;
+      const porCodigo = new Map();
+      for (const r of todas) for (const c of r.codigos) porCodigo.set(c, r);
+      const dentro = new Set(filtradas.map((r) => r.nome));
+      // Cinco classes com o mesmo número de áreas em cada uma (quintis das áreas no filtro)
+      const classes = filtradas.length >= 5 ? 5 : 1;
+      const escala = d3.scaleQuantile().domain(filtradas.map((r) => r.taxa)).range(d3.range(1, classes + 1));
+      const corDe = (r) => (r && dentro.has(r.nome) ? `var(--seq-${classes === 5 ? escala(r.taxa) : 4})` : 'var(--sem-dado)');
+      noMapa.replaceChildren();
+      const svg = d3.select(noMapa).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+        .attr('role', 'img').attr('aria-label', `Mapa das áreas do estado pela taxa de ${IND[k]} por 100 mil habitantes, ${periodo}. Os mesmos números estão no ranking e na tabela.`);
+      const caminhos = svg.append('g').selectAll('path').data(MAPA.features).join('path')
+        .attr('d', caminho)
+        .style('fill', (f) => corDe(porCodigo.get(f.properties.codigo)))
+        .on('pointermove', (ev, f) => {
+          const r = porCodigo.get(f.properties.codigo);
+          caminhos.classed('ativo', (g) => porCodigo.get(g.properties.codigo) === r);
+          mostrarDica(ev, r.nome, [
+            { texto: `${f1(r.taxa)} por 100 mil hab.` },
+            { texto: `${f0(r.registros)} registros em 12 meses` },
+            { texto: `${f0(r.populacao)} habitantes` },
+            ...(dentro.has(r.nome) ? [] : [{ texto: 'Fora dos filtros escolhidos' }]),
+            { texto: 'Clique para ver na consulta' },
+          ]);
+        })
+        .on('pointerleave', () => { caminhos.classed('ativo', false); esconderDica(); })
+        .on('click', (ev, f) => { esconderDica(); abrirNaConsulta(porCodigo.get(f.properties.codigo).nome, k); });
+
+      const leg = $('#rk-legenda');
+      const amostra = (cor) => { const s = el('span', { class: 'amostra' }); s.style.background = cor; return s; };
+      const itens = [];
+      if (classes === 5) {
+        const q = escala.quantiles();
+        const lim = [d3.min(filtradas, (r) => r.taxa), ...q, d3.max(filtradas, (r) => r.taxa)];
+        for (let i = 0; i < 5; i++) itens.push(el('li', null, amostra(`var(--seq-${i + 1})`), document.createTextNode(`${f1(lim[i])} a ${f1(lim[i + 1])}`)));
+      } else if (filtradas.length) {
+        itens.push(el('li', null, amostra('var(--seq-4)'), document.createTextNode('Áreas nos filtros')));
+      }
+      if (filtradas.length < todas.length) itens.push(el('li', null, amostra('var(--sem-dado)'), document.createTextNode('Fora dos filtros')));
+      leg.replaceChildren(el('li', { text: 'Por 100 mil hab.:' }), ...itens);
     };
 
     const desenhar = () => {
@@ -418,17 +611,21 @@
       const filtradas = todas.filter((r) => r.populacao >= min && (!reg || r.regiao === reg));
       const top = [...filtradas].sort((a, b) => b.taxa - a.taxa).slice(0, 15);
       const max = d3.max(top, (r) => r.taxa) || 1;
+      $('#rk-titulo-barras').textContent = top.length > 1 ? `As ${top.length} maiores taxas` : 'Taxa';
       const box = $('#rk-barras');
       box.replaceChildren();
       if (!top.length) box.append(el('p', { class: 'sub', text: 'Nenhuma área com esses filtros.' }));
       for (const r of top) {
         const barra = el('div', { class: 'barra' });
-        barra.style.width = `calc((100% - 10rem) * ${r.taxa / max})`;
+        barra.style.width = `calc((100% - 7.5rem) * ${r.taxa / max})`;
+        const nome = el('button', { type: 'button', class: 'link-area', text: r.nome, title: 'Ver na consulta' });
+        nome.addEventListener('click', () => abrirNaConsulta(r.nome, k));
         box.append(
-          el('div', { class: 'nome' }, document.createTextNode(r.nome), el('small', { text: `${r.regiao} · ${f0(r.populacao)} hab.` })),
+          el('div', { class: 'nome' }, nome, el('small', { text: `${r.regiao} · ${f0(r.populacao)} hab.` })),
           el('div', { class: 'trilho' }, barra, el('span', { class: 'valor' }, el('b', { text: f1(r.taxa) }), document.createTextNode(` (${f0(r.registros)})`))));
       }
       box.setAttribute('aria-label', `${IND[k]}: áreas com as maiores taxas por 100 mil habitantes, ${periodo}`);
+      desenharMapa(todas, filtradas, k);
 
       // Tabela completa com ordenação
       const cols = [
@@ -467,6 +664,7 @@
         ['area', 'regiao', 'populacao', 'indicador', 'periodo', 'registros', 'registros_12_meses_anteriores', 'taxa_por_100_mil', 'variacao_pct'],
         (desenhar.linhas || []).map((r) => [r.nome, r.regiao, r.populacao, IND[sel.value], periodo, r.registros, r.anterior, csvNum(r.taxa, 2), csvNum(r.variacao, 1)]));
     });
+    aoRedimensionar(noMapa, desenhar);
     desenhar();
   }
 
@@ -546,10 +744,11 @@
     const dec = GASTO.decomposicao;
     const total = d3.sum(dec, (r) => r.var_2022_bi);
     const mil = dec.find((r) => r.grupo.startsWith('Folha dos militares'));
+    const nominal = (ano) => anos.find((r) => r.ano === ano).gasto_nominal / 1e9;
     const p = $('#gs-salto');
     const lei = el('a', { href: 'https://www3.alerj.rj.gov.br/lotus_notes/default.asp?id=3&url=L2NvbnRsZWkubnNmL2M4YWEwOTAwMDI1ZmVlZjYwMzI1NjRlYzAwNjBkZmZmL2NjZmUxYTcwZGU2MzQxMTgwMzI1ODdjOTAwNzA1OGJjP09wZW5Eb2N1bWVudA==', text: 'Lei estadual 9.537/2021' });
     p.replaceChildren(
-      document.createTextNode(`De 2021 para 2022, o gasto com segurança subiu R$ ${f1(total)} bilhões em valores da época. A folha dos militares (PM e Bombeiros) respondeu por ${f0(mil.var_2022_bi / total * 100)}% desse aumento e cresceu ${f0(mil.var_2022_pct)}% em um ano. O motivo é a `),
+      document.createTextNode(`De 2021 para 2022, a despesa liquidada com segurança subiu R$ ${f1(nominal(2022) - nominal(2021))} bilhões em valores da época. Na tabela abaixo, que separa o gasto por tipo e inclui os pagamentos entre órgãos do próprio estado, o aumento é de R$ ${f1(total)} bilhões. A folha dos militares (PM e Bombeiros) respondeu por ${f0(mil.var_2022_bi / total * 100)}% dele e cresceu ${f0(mil.var_2022_pct)}% em um ano. O motivo é a `),
       lei,
       document.createTextNode(', em vigor desde 1º de janeiro de 2022, que criou a Gratificação de Risco da Atividade Militar e fixou novos percentuais para as gratificações dos militares. Em fevereiro de 2022 também começou o reajuste geral de 13,05% dos servidores do estado.'));
     $('#gs-decomposicao').replaceChildren(
@@ -567,15 +766,23 @@
   }
 
   // ---------- início ----------
-  Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json'].map((u) => fetch(u).then((r) => {
+  Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json', 'dados/mapa.json'].map((u) => fetch(u).then((r) => {
     if (!r.ok) throw new Error(`${u}: ${r.status}`);
     return r.json();
-  }))).then(([areas, estadoMensal, gastoDados]) => {
-    AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores;
-    visaoGeral();
-    consulta();
-    ranking();
-    gasto();
+  }))).then(([areas, estadoMensal, gastoDados, mapa]) => {
+    AREAS = areas; ESTADO = estadoMensal; GASTO = gastoDados; IND = areas.indicadores; MAPA = mapa;
+    const revisar = ESTADO.meses_sem_errata || [];
+    if (revisar.length) {
+      // "outubro e novembro de 2026" quando os meses são do mesmo ano
+      const mesmoAno = new Set(revisar.map((m) => m.slice(0, 4))).size === 1;
+      const nomes = revisar.map((m, i) => (mesmoAno && i < revisar.length - 1 ? MESES_LONGOS[+m.slice(5) - 1] : nomeMesLongo(m)));
+      const lista = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0];
+      $('#revisao').textContent = `Os números de ${lista} ainda podem ser revistos pelo ISP.`;
+    }
+    // Cada parte roda separada: um erro numa delas não apaga as outras
+    for (const [nome, parte] of [['visão geral', visaoGeral], ['consulta', consulta], ['ranking', ranking], ['gasto', gasto]]) {
+      try { parte(); } catch (erro) { console.error(`Erro ao montar ${nome}:`, erro); }
+    }
     const m = ESTADO.meses[ESTADO.meses.length - 1];
     $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(m)}. Gasto até ${GASTO.anos[GASTO.anos.length - 1].ano}.`;
   }).catch((erro) => {

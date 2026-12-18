@@ -17,7 +17,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import INDICADORES, numero
+from montar_base import INDICADORES, valor
 
 # Nomes que o ISP grafa diferente do IBGE
 GRAFIAS_ISP = {"Paty dos Alferes": "Paty do Alferes"}
@@ -58,7 +58,7 @@ def main() -> None:
     for l in linhas:
         m = chave_mes(int(l["ano"]), int(l["mes"]))
         for c in INDICADORES:
-            mensal[m][c] += numero(l[c])
+            mensal[m][c] += valor(l, c)
     meses = sorted(mensal)
     ultimo = meses[-1]
     serie = [{"mes": m, **{c: int(mensal[m][c]) for c in INDICADORES}} for m in meses]
@@ -111,7 +111,7 @@ def main() -> None:
                                       "soma": defaultdict(float), "soma_ant": defaultdict(float)})
         alvo = reg["soma"] if m in atuais else reg["soma_ant"]
         for c in INDICADORES:
-            alvo[c] += numero(l[c])
+            alvo[c] += valor(l, c)
 
     municipios = []
     for nome, reg in sorted(areas.items()):

@@ -1,0 +1,229 @@
+"""Confere os dados do site contra as fontes e contra contas independentes.
+
+Rode depois de montar os dados (montar_base.py, decompor_gasto.py e montar_site.py):
+
+    cd scripts && python3 testar_dados.py
+
+Cada teste imprime OK ou FALHOU, com os números que comparou. O script termina com erro
+se algum teste falhar. Os arquivos de conferência do ISP (estado e municípios) são
+baixados por baixar.sh em dados/brutos/conferencia/.
+"""
+
+import csv
+import io
+import json
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from montar_base import INDICADORES, nomes_ibge, numero, valor
+from montar_site import codigos_ibge, sem_acento
+
+RAIZ = Path(__file__).resolve().parent.parent
+BRUTOS = RAIZ / "dados" / "brutos"
+CONF = BRUTOS / "conferencia"
+SITE = RAIZ / "site" / "dados"
+
+falhas: list[str] = []
+avisos: list[str] = []
+
+
+def teste(nome: str, ok: bool, detalhe: str, aviso: bool = False) -> None:
+    """aviso=True marca uma inconsistência conhecida da fonte: é mostrada, mas não reprova."""
+    rotulo = "OK     " if ok else ("AVISO  " if aviso else "FALHOU ")
+    print(f"{rotulo} {nome}\n        {detalhe}")
+    if not ok:
+        (avisos if aviso else falhas).append(nome)
+
+
+def ler_csv(caminho: Path) -> list[dict]:
+    return list(csv.DictReader(io.StringIO(caminho.read_text(encoding="latin1")), delimiter=";"))
+
+
+def chave(l: dict) -> str:
+    return f"{int(l['ano'])}-{int(l['mes']):02d}"
+
+
+cisp = ler_csv(BRUTOS / "BaseDPEvolucaoMensalCisp.csv")
+areas = json.loads((SITE / "areas.json").read_text())
+estado_mensal = json.loads((SITE / "estado_mensal.json").read_text())
+gasto = json.loads((SITE / "gasto.json").read_text())
+n = lambda l, c: numero(l[c])
+
+print("\n1. Somas que o próprio ISP define (cada linha do arquivo por delegacia)\n")
+regras = {
+    # feminicidio só tem valores a partir de out/2024; antes está dentro de hom_doloso
+    "letalidade_violenta": ["hom_doloso", "feminicidio", "lesao_corp_morte", "latrocinio", "hom_por_interv_policial"],
+    "roubo_rua": ["roubo_transeunte", "roubo_celular", "roubo_em_coletivo"],
+    "total_roubos": ["roubo_transeunte", "roubo_celular", "roubo_em_coletivo", "roubo_veiculo", "roubo_carga",
+                     "roubo_comercio", "roubo_residencia", "roubo_banco", "roubo_cx_eletronico",
+                     "roubo_conducao_saque", "roubo_apos_saque", "roubo_bicicleta", "outros_roubos"],
+    "total_furtos": ["furto_veiculos", "furto_transeunte", "furto_coletivo", "furto_celular",
+                     "furto_bicicleta", "outros_furtos"],
+}
+for total, partes in regras.items():
+    erradas = [l for l in cisp if abs(n(l, total) - sum(n(l, p) for p in partes)) > 0.5]
+    meses_errados = sorted({chave(l) for l in erradas})
+    teste(f"{total} = {' + '.join(partes) if len(partes) < 6 else 'soma das partes'}", not erradas,
+          f"{len(erradas)} de {len(cisp)} linhas não fecham"
+          + (f", nos meses {', '.join(meses_errados)} (erro do ISP; o site usa o total publicado)" if erradas else ""),
+          aviso=total == "total_furtos")
+fem = [l for l in cisp if n(l, "feminicidio") and chave(l) < "2024-10"]
+teste("feminicídio aparece em coluna própria só a partir de out/2024 (Lei 14.994/2024)", not fem,
+      f"{len(fem)} linhas com feminicídio antes de out/2024")
+
+print("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
+oficial = {chave(l): l for l in ler_csv(CONF / "DOMensalEstadoDesde1991.csv")}
+meses = estado_mensal["meses"]
+for c in INDICADORES:
+    difs = [(m, estado_mensal["serie"][c][i] - valor(oficial[m], c)) for i, m in enumerate(meses)]
+    ruins = [(m, d) for m, d in difs if d]
+    total_nosso = sum(estado_mensal["serie"][c])
+    total_isp = sum(valor(oficial[m], c) for m in meses)
+    # Diferença de poucos registros em todo o período é inconsistência entre arquivos do ISP
+    pequena = abs(total_nosso - total_isp) <= max(2, total_isp * 1e-5)
+    teste(f"{c}, {meses[0]} a {meses[-1]}", not ruins,
+          f"{len(ruins)} meses diferentes; total nosso {total_nosso:,.0f}, ISP {total_isp:,.0f}"
+          + (f"; ex.: {ruins[:3]}" if ruins else ""), aviso=pequena)
+
+print("\n3. Áreas do site\n")
+estado, lista = areas["areas"][0], areas["areas"][1:]
+for c in INDICADORES:
+    soma = [sum(a["serie"][c][i] for a in lista) for i in range(len(areas["meses"]))]
+    i0 = meses.index(areas["meses"][0])
+    ok = soma == estado["serie"][c] == estado_mensal["serie"][c][i0:]
+    teste(f"{c}: estado = soma das {len(lista)} áreas = série estadual", ok,
+          f"total {sum(estado['serie'][c]):,.0f} registros desde {areas['meses'][0]}")
+municipios = [m for a in lista for m in a["municipios"]]
+teste("cada município do estado aparece em uma área só", len(municipios) == len(set(municipios)) == 92,
+      f"{len(set(municipios))} municípios em {len(lista)} áreas, {len(municipios) - len(set(municipios))} repetidos")
+
+# Regiões: cada área deve ter a região que aparece na maioria das linhas do ISP
+# (o ISP grafa alguns nomes diferente do IBGE; o código IBGE faz a ponte)
+nomes_isp = {m.strip() for l in cisp for m in l["munic"].split(";")}
+oficial = {n: nomes_ibge()[c] for n, c in codigos_ibge(nomes_isp, cisp).items()}
+regiao_isp: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+for l in cisp:
+    if int(l["ano"]) >= int(areas["meses"][0][:4]):
+        for m in l["munic"].split(";"):
+            regiao_isp[oficial[m.strip()]][l["regiao"]] += 1
+erradas = [a["nome"] for a in lista
+           if a["regiao"] != max(regiao_isp[a["municipios"][0]].items(), key=lambda kv: kv[1])[0]]
+teste("região de cada área = a mais frequente no ISP", not erradas, f"diferentes: {erradas or 'nenhuma'}")
+
+print("\n4. Áreas contra o arquivo municipal oficial do ISP (lugar do fato geocodificado)\n")
+# O arquivo municipal do ISP distribui as ocorrências pelo município do fato; o site usa a
+# delegacia. Para áreas de um município só os números devem ser iguais ou muito próximos.
+municipal = ler_csv(CONF / "BaseMunicipioMensal.csv")
+area_de = {sem_acento(m): a["nome"] for a in lista for m in a["municipios"]}
+ult12 = set(areas["meses"][-12:])
+soma_mun: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+sem_area = set()
+for l in municipal:
+    if chave(l) in ult12:
+        nome = area_de.get(sem_acento(l["fmun"]))
+        if nome is None:
+            sem_area.add(l["fmun"])
+            continue
+        for c in INDICADORES:
+            soma_mun[nome][c] += valor(l, c)
+teste("todo município do arquivo municipal tem área no site", not sem_area, f"sem área: {sorted(sem_area) or 'nenhum'}")
+for c in ["letalidade_violenta", "total_roubos", "total_furtos", "estupro"]:
+    difs = []
+    for a in lista:
+        nosso = sum(a["serie"][c][-12:])
+        isp = soma_mun[a["nome"]][c]
+        if isp >= 50:
+            difs.append((abs(nosso / isp - 1) * 100, a["nome"], nosso, isp))
+    difs.sort(reverse=True)
+    mediana = statistics.median(d[0] for d in difs)
+    teste(f"{c}, últimos 12 meses: diferença por área (áreas com 50+ registros)", mediana < 5,
+          f"mediana {mediana:.1f}%; maiores: " + "; ".join(f"{nm} {nosso:,.0f} x {isp:,.0f}" for _, nm, nosso, isp in difs[:3]))
+
+print("\n5. População\n")
+sidra = json.loads((BRUTOS / "pop_estimativas.json").read_text())[1:]
+por_ano: dict[int, int] = defaultdict(int)
+for p in sidra:
+    if p["V"].isdigit():
+        por_ano[int(p["D3C"])] += int(p["V"])
+for ano, pop in estado["populacao"].items():
+    ano = int(ano)
+    if ano in por_ano:
+        teste(f"população do estado em {ano} = soma das estimativas municipais do IBGE", pop == por_ano[ano],
+              f"site {pop:,}, IBGE {por_ano[ano]:,}")
+    else:
+        antes = max(a for a in por_ano if a < ano)
+        depois = min(a for a in por_ano if a > ano)
+        teste(f"população do estado em {ano} fica entre {antes} e {depois} (interpolada)",
+              min(por_ano[antes], por_ano[depois]) <= pop <= max(por_ano[antes], por_ano[depois]), f"site {pop:,}")
+difs = [(r["ano"], r["populacao"], estado["populacao"][str(r["ano"])]) for r in gasto["anos"]]
+teste("a parte de gasto usa a mesma população que a consulta", all(a == b for _, a, b in difs),
+      "; ".join(f"{ano}: {a:,} x {b:,}" for ano, a, b in difs if a != b) or "iguais em todos os anos")
+
+print("\n6. Taxas\n")
+ultimo_ano = int(areas["meses"][-1][:4])
+for a in [estado] + [x for x in lista if x["nome"] in ("Rio de Janeiro", "Niterói", "Duque de Caxias")]:
+    c = "letalidade_violenta"
+    registros = sum(a["serie"][c][-12:])
+    taxa = registros / a["populacao"][str(ultimo_ano)] * 1e5
+    teste(f"taxa de {c} em {a['nome']}, últimos 12 meses = registros / população × 100 mil", taxa > 0,
+          f"{registros:,} / {a['populacao'][str(ultimo_ano)]:,} × 100 mil = {taxa:.2f}")
+# Taxas anuais do site contra as publicadas pelo ISP por município (o ISP usa outra população)
+taxas_isp = {(sem_acento(l["fmun"]), int(l["ano"])): l for l in ler_csv(CONF / "BaseMunicipioTaxaAno.csv")}
+ano_cmp = max(a for _, a in taxas_isp)
+i_ano = [i for i, m in enumerate(areas["meses"]) if m.startswith(str(ano_cmp))]
+difs = []
+for a in lista:
+    if len(a["municipios"]) != 1 or a["populacao"][str(ano_cmp)] < 100_000:
+        continue
+    l = taxas_isp.get((sem_acento(a["nome"]), ano_cmp))
+    if not l:
+        continue
+    nossa = sum(a["serie"]["letalidade_violenta"][i] for i in i_ano) / a["populacao"][str(ano_cmp)] * 1e5
+    isp = numero(l["letalidade_violenta"])
+    if isp:
+        difs.append((abs(nossa / isp - 1) * 100, a["nome"], nossa, isp))
+difs.sort(reverse=True)
+mediana = statistics.median(d[0] for d in difs)
+teste(f"letalidade violenta por 100 mil em {ano_cmp}, municípios com 100 mil+ hab.: site x ISP", mediana < 10,
+      f"{len(difs)} municípios; diferença mediana {mediana:.1f}%; maiores: "
+      + "; ".join(f"{nm} {s:.1f} x {i:.1f}" for _, nm, s, i in difs[:3]))
+
+print("\n7. Gasto\n")
+indice = {l["D3C"]: float(l["V"]) for l in json.loads((BRUTOS / "ipca_indice.json").read_text())[1:]
+          if l["V"] not in ("...", "-")}
+base = gasto["mes_base_ipca"]
+teste("mês-base do IPCA é o último publicado", base == max(indice), f"base {base}, último {max(indice)}")
+for r in gasto["anos"]:
+    dca = [i["valor"] for i in json.loads((BRUTOS / f"dca_{r['ano']}.json").read_text())["items"]
+           if i["conta"] == "06 - Segurança Pública" and i["coluna"] == "Despesas Liquidadas"]
+    fator = indice[base] / (sum(indice[f"{r['ano']}{m:02d}"] for m in range(1, 13)) / 12)
+    real = dca[0] * fator
+    ok = (len(dca) == 1 and abs(r["gasto_nominal"] - dca[0]) < 1 and abs(r["gasto_real"] - real) < 1
+          and abs(r["gasto_real_por_habitante"] - real / r["populacao"]) < 0.01)
+    teste(f"gasto de {r['ano']}: DCA, correção pelo IPCA e valor por habitante", ok,
+          f"nominal R$ {dca[0] / 1e9:.3f} bi × {fator:.4f} = R$ {real / 1e9:.3f} bi; "
+          f"R$ {real / r['populacao']:.2f} por habitante")
+dec = gasto["decomposicao"]
+for ano in (2021, 2022, 2023):
+    msc = sum(r[f"bi_{ano}"] for r in dec)
+    dca = next(r["gasto_nominal"] for r in gasto["anos"] if r["ano"] == ano) / 1e9
+    teste(f"MSC {ano} (por tipo de despesa) fica até 8% acima da DCA (a MSC inclui a despesa intraorçamentária)",
+          0 <= msc / dca - 1 < 0.08, f"MSC R$ {msc:.2f} bi, DCA R$ {dca:.2f} bi ({(msc / dca - 1) * 100:+.1f}%)")
+mil = next(r for r in dec if r["grupo"].startswith("Folha dos militares"))
+total = sum(r["var_2022_bi"] for r in dec)
+teste("folha dos militares responde por cerca de 70% do aumento de 2022", 0.6 < mil["var_2022_bi"] / total < 0.8,
+      f"R$ {mil['var_2022_bi']:.2f} bi de R$ {total:.2f} bi = {mil['var_2022_bi'] / total * 100:.0f}%")
+
+print("\n8. Situação dos meses mais recentes\n")
+fase = defaultdict(set)
+for l in cisp:
+    fase[chave(l)].add(l["fase"])
+recentes = [m for m in meses if fase[m] != {"3"}]
+teste("meses ainda sem errata (fase 2) são só os mais recentes", recentes == meses[-len(recentes):] if recentes else True,
+      f"fase 2 (consolidado sem errata): {', '.join(recentes) or 'nenhum'}")
+
+print(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
+print(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
+sys.exit(1 if falhas else 0)

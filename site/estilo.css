@@ -1,3 +1,6 @@
+/* Cores das séries: paleta categórica validada (contraste, daltonismo) para os dois temas.
+   No tema claro, laranja, verde-água, amarelo e rosa ficam abaixo de 3:1 contra o branco:
+   por isso as linhas levam o nome escrito na ponta e todo gráfico tem tabela. */
 :root {
   --fundo: #f7f6f3;
   --painel: #ffffff;
@@ -10,19 +13,26 @@
   --destaque-2: #c2552b;
   --bom: #2f7a4b;
   --ruim: #b3362b;
-  --apagado: #b5b2aa;
-  --serie-1: #245c86;
-  --serie-2: #c2552b;
-  --serie-3: #4b8a3c;
-  --serie-4: #8a5aa8;
-  --serie-5: #b08a1e;
+  --apagado: #8c8880;
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
+  --serie-4: #f2a600;
+  --serie-5: #ee7fac;
+  --seq-1: #cce3fd;
+  --seq-2: #84b9f3;
+  --seq-3: #338ced;
+  --seq-4: #1b64be;
+  --seq-5: #0e3d7e;
+  --sem-dado: #e7e5e0;
   --raio: 10px;
   --sombra: 0 6px 24px rgba(20, 20, 30, 0.12);
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
     --fundo: #141619;
     --painel: #1c1f23;
     --texto: #ececea;
@@ -34,17 +44,53 @@
     --destaque-2: #e88a5f;
     --bom: #6cc08a;
     --ruim: #ef7a6e;
-    --apagado: #5d6168;
-    --serie-1: #6fa8d6;
-    --serie-2: #e88a5f;
-    --serie-3: #8cc66f;
-    --serie-4: #c39be0;
-    --serie-5: #e0c060;
+    --apagado: #7d828a;
+    --serie-1: #338ced;
+    --serie-2: #e76624;
+    --serie-3: #00a888;
+    --serie-4: #d28e05;
+    --serie-5: #e24d8b;
+    --seq-1: #0e3d7e;
+    --seq-2: #1757ac;
+    --seq-3: #257de0;
+    --seq-4: #6aabf1;
+    --seq-5: #b6d5f8;
+    --sem-dado: #3a3e45;
     --sombra: 0 6px 24px rgba(0, 0, 0, 0.5);
   }
 }
+/* Quem embute o site pode forçar o tema com data-theme no elemento raiz */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+    --fundo: #141619;
+    --painel: #1c1f23;
+    --texto: #ececea;
+    --texto-2: #a3a7ad;
+    --linha: #30343a;
+    --grade: #2a2d32;
+    --eixo: #575b62;
+    --destaque: #6fa8d6;
+    --destaque-2: #e88a5f;
+    --bom: #6cc08a;
+    --ruim: #ef7a6e;
+    --apagado: #7d828a;
+    --serie-1: #338ced;
+    --serie-2: #e76624;
+    --serie-3: #00a888;
+    --serie-4: #d28e05;
+    --serie-5: #e24d8b;
+    --seq-1: #0e3d7e;
+    --seq-2: #1757ac;
+    --seq-3: #257de0;
+    --seq-4: #6aabf1;
+    --seq-5: #b6d5f8;
+    --sem-dado: #3a3e45;
+    --sombra: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
@@ -57,6 +103,10 @@ body {
 a { color: var(--destaque); }
 
 .pular { position: absolute; left: -9999px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.link-area { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--eixo); text-underline-offset: 3px; }
+.link-area:hover { text-decoration-color: var(--texto); }
+.link-area:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 2px; }
 .pular:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--painel); padding: 0.5rem 1rem; }
 
 .topo {
@@ -143,7 +193,7 @@ button:hover { border-color: var(--texto-2); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; }
 
-.barras { display: grid; grid-template-columns: minmax(8rem, 17rem) 1fr; gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
+.barras { display: grid; grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
 .barras .nome small { display: block; color: var(--texto-2); font-size: 0.78rem; }
 .barras .trilho { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .barras .barra { height: 16px; border-radius: 3px; background: var(--destaque); flex: none; }
@@ -162,12 +212,54 @@ th button:focus-visible { outline: 2px solid var(--destaque); }
 th[aria-sort="descending"] button::after { content: " ↓"; }
 th[aria-sort="ascending"] button::after { content: " ↑"; }
 
+/* Descrição do indicador escolhido, em linguagem simples */
+.ind-desc { font-size: 0.86rem; color: var(--texto-2); margin: 0.5rem 0 0; max-width: 46rem; }
+.leitura { font-size: 1rem; margin: 0.25rem 0 0.5rem; max-width: 46rem; }
+.leitura b { font-variant-numeric: tabular-nums; }
+.dica-campo { font-size: 0.8rem; color: var(--texto-2); margin: 0.15rem 0 0; max-width: 22rem; }
+
+/* Cartões: seta e palavra além da cor, e a tendência dos últimos anos */
+.cartao .variacao .seta { font-size: 0.8em; }
+.cartao svg { display: block; margin-top: 0.6rem; width: 100%; height: 34px; overflow: visible; }
+.cartao .tendencia { font-size: 0.75rem; color: var(--texto-2); margin: 0.15rem 0 0; }
+
+.grafico svg:focus { outline: none; }
+.grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }
+.grafico .rotulo-serie { font-size: 12px; font-weight: 600; fill: var(--texto); }
+.instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
+
+/* Mapa e barras lado a lado em telas largas */
+.mapa-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1rem; }
+@media (min-width: 960px) { .mapa-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+.mapa { position: relative; }
+.mapa svg { display: block; width: 100%; height: auto; }
+.mapa path { stroke: var(--painel); stroke-width: 0.6; cursor: pointer; }
+.mapa path:hover, .mapa path.ativo { stroke: var(--texto); stroke-width: 1.4; }
+.legenda-mapa { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.8rem; color: var(--texto-2); margin: 0.5rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.legenda-mapa li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legenda-mapa .amostra { width: 0.95rem; height: 0.95rem; border-radius: 3px; border: 1px solid var(--linha); }
+.mapa-grid .barras { margin-top: 0; }
+
 .marcos { font-size: 0.86rem; color: var(--texto-2); padding-left: 1.4rem; margin: 0.75rem 0 0; }
 .metodo { max-width: 52rem; padding-left: 1.2rem; }
 .metodo li { margin: 0.5rem 0; }
 
 .rodape { border-top: 1px solid var(--linha); color: var(--texto-2); font-size: 0.85rem; }
 .rodape p { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+
+/* Página de metodologia */
+.doc { max-width: 46rem; }
+.doc h1 { margin-top: 2rem; }
+.doc h2 { margin: 2.25rem 0 0.5rem; scroll-margin-top: 4.5rem; }
+.doc h3 { margin: 1.5rem 0 0.4rem; }
+.doc p, .doc li { max-width: 46rem; }
+.doc li { margin: 0.3rem 0; }
+.doc pre { background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.88rem; }
+.doc code { font-size: 0.9em; overflow-wrap: anywhere; }
+.doc table { margin: 0.75rem 0; }
+.doc td, .doc th { white-space: normal; text-align: left; vertical-align: top; }
+.doc .rolagem { margin: 0.75rem 0; }
+.indice-doc { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.9rem; padding: 0; list-style: none; margin: 1rem 0 0; }
 
 @media (max-width: 560px) {
   .topo-dentro { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.5rem 1rem; }
