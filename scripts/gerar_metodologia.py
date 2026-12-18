@@ -115,7 +115,6 @@ def gerar() -> None:
       <nav aria-label="Seções">
         <a href="./">Brasil</a>
         <a href="./#municipios">Municípios</a>
-        <a href="rj.html">Rio de Janeiro</a>
         <a href="metodologia.html" aria-current="page">Metodologia</a>
       </nav>
     </div>
