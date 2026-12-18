@@ -34,9 +34,9 @@ Três regras do ISP valem para todos os indicadores:
   contra o patrimônio (roubo, furto) contam casos, qualquer que seja o número de vítimas.
 
 O ISP revisa os registros depois de publicados, quando um ferido morre ou uma corregedoria
-reclassifica um caso. Os meses mais recentes ainda podem mudar: na base usada aqui, outubro e
-novembro de 2026 estão na fase "consolidado sem errata", e os anteriores, em "consolidado com
-errata". Por isso um total do site pode diferir em poucos registros de uma notícia antiga
+reclassifica um caso. Os meses mais recentes ainda podem mudar: costumam estar na fase
+"consolidado sem errata", e os anteriores, em "consolidado com errata". O site diz, no topo,
+quais meses ainda podem ser revistos na versão publicada. Por isso um total do site pode diferir em poucos registros de uma notícia antiga
 sobre o mesmo mês.
 
 Registro não é o mesmo que crime. Roubos e furtos têm subnotificação, porque muita gente não
@@ -107,7 +107,8 @@ parte dos meses.
 As taxas usam as estimativas anuais da população de cada município feitas pelo IBGE. A
 população de uma área é a soma dos seus municípios, e a do estado é a soma dos 92.
 
-- **2014 a 2021 e 2024 a 2026:** estimativa do IBGE para o ano.
+- **2014 a 2021 e de 2024 em diante:** estimativa do IBGE para o ano. Quando um ano ainda não
+  tem estimativa, o site repete a do último ano publicado.
 - **2022 e 2023:** o IBGE não fez estimativas nesses anos, porque publicou o Censo. O site
   interpola em linha reta entre 2021 e 2024: 2022 = 2021 + ⅓ × (2024 − 2021), e 2023 =
   2021 + ⅔ × (2024 − 2021).
@@ -131,8 +132,8 @@ população de uma área é a soma dos seus municípios, e a do estado é a soma
 
 **Últimos 12 meses** (visão geral e ranking)
 
-- Registros: a soma dos 12 meses mais recentes da base (de dezembro de 2025 a novembro de
-  2026, na versão atual).
+- Registros: a soma dos 12 meses mais recentes da base. O período aparece no site, junto a
+  cada número.
 - Variação: `(últimos 12 meses ÷ 12 meses anteriores − 1) × 100`. Comparar 12 meses com os 12
   anteriores evita o efeito das estações do ano, que aparece quando se compara um mês com o
   anterior.
@@ -149,7 +150,7 @@ mês e dos 11 anteriores. Ela começa no 12º mês da série.
   foi reconhecido. Entram a folha da Polícia Militar, da Polícia Civil e dos Bombeiros, o
   custeio e os investimentos. Os gastos das prefeituras e da União não entram.
 - **Correção pela inflação:** cada ano é trazido a reais do último mês com IPCA publicado
-  (novembro de 2026), pela fórmula abaixo. A média do ano é usada porque o gasto se distribui
+  (o mês aparece no site), pela fórmula abaixo. A média do ano é usada porque o gasto se distribui
   ao longo dos 12 meses.
 - **Por habitante:** gasto corrigido ÷ população do estado no ano. A população é a mesma das
   taxas de crime.
@@ -176,9 +177,10 @@ R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o tota
 
 ## Como os dados foram conferidos
 
-`scripts/testar_dados.py` refaz estas conferências a cada atualização. Resultado em dezembro de
-2026, com dados até novembro de 2026: nenhuma falha, e dois avisos sobre inconsistências do
-próprio ISP.
+`scripts/testar_dados.py` refaz estas conferências a cada atualização, e o resultado da última
+fica em [conferencia.txt](conferencia.txt). Os números abaixo são da primeira conferência, em
+dezembro de 2026, com dados até novembro de 2026: nenhuma falha, e dois avisos sobre
+inconsistências do próprio ISP.
 
 1. **Somas do ISP:** em todas as 38.684 linhas do arquivo por delegacia, a letalidade
    violenta é igual à soma das suas partes, e o mesmo vale para os roubos de rua e o total de
@@ -224,6 +226,24 @@ scripts/baixar.sh
 ```bash
 cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 testar_dados.py
 ```
+
+## Como o site se atualiza
+
+Uma tarefa do GitHub Actions (`.github/workflows/atualizar-dados.yml`) roda toda segunda-feira
+às 8h17 (horário de Brasília) e também pode ser disparada à mão, na aba Actions do
+repositório. Ela:
+
+1. baixa de novo todos os arquivos das fontes (`scripts/baixar.sh`);
+2. refaz a base, as áreas e o gasto, com os anos que estiverem completos;
+3. roda todas as conferências de `scripts/testar_dados.py`;
+4. confere que o último mês da série não andou para trás;
+5. se os dados mudaram e nenhuma conferência falhou, grava um commit no repositório. O site
+   publicado (Vercel ou Netlify) se refaz a partir desse commit.
+
+Se uma conferência falhar ou uma fonte estiver fora do ar, nada é publicado e o site continua
+com a versão anterior. Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e
+um ano de crimes só entra na série anual quando os 12 meses estão no arquivo do ISP. Os meses
+já publicados também mudam quando o ISP os revisa.
 
 ## Limitações
 

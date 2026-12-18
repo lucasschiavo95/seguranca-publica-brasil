@@ -4,8 +4,8 @@ Rode depois de montar os dados (montar_base.py, decompor_gasto.py e montar_site.
 
     cd scripts && python3 testar_dados.py
 
-Cada teste imprime OK ou FALHOU, com os números que comparou. O script termina com erro
-se algum teste falhar. Os arquivos de conferência do ISP (estado e municípios) são
+Cada teste imprime OK, AVISO ou FALHOU, com os números que comparou, e o relatório vai para
+site/conferencia.txt. O script termina com erro se algum teste falhar. Os arquivos de conferência do ISP (estado e municípios) são
 baixados por baixar.sh em dados/brutos/conferencia/.
 """
 
@@ -14,6 +14,7 @@ import io
 import json
 import statistics
 import sys
+from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,6 +26,15 @@ BRUTOS = RAIZ / "dados" / "brutos"
 CONF = BRUTOS / "conferencia"
 SITE = RAIZ / "site" / "dados"
 
+relatorio: list[str] = []
+
+
+def mostrar(texto: str = "") -> None:
+    """Imprime e guarda a linha para o relatório publicado no site (site/conferencia.txt)."""
+    print(texto)
+    relatorio.append(texto)
+
+
 falhas: list[str] = []
 avisos: list[str] = []
 
@@ -32,7 +42,7 @@ avisos: list[str] = []
 def teste(nome: str, ok: bool, detalhe: str, aviso: bool = False) -> None:
     """aviso=True marca uma inconsistência conhecida da fonte: é mostrada, mas não reprova."""
     rotulo = "OK     " if ok else ("AVISO  " if aviso else "FALHOU ")
-    print(f"{rotulo} {nome}\n        {detalhe}")
+    mostrar(f"{rotulo} {nome}\n        {detalhe}")
     if not ok:
         (avisos if aviso else falhas).append(nome)
 
@@ -51,7 +61,7 @@ estado_mensal = json.loads((SITE / "estado_mensal.json").read_text())
 gasto = json.loads((SITE / "gasto.json").read_text())
 n = lambda l, c: numero(l[c])
 
-print("\n1. Somas que o próprio ISP define (cada linha do arquivo por delegacia)\n")
+mostrar("\n1. Somas que o próprio ISP define (cada linha do arquivo por delegacia)\n")
 regras = {
     # feminicidio só tem valores a partir de out/2024; antes está dentro de hom_doloso
     "letalidade_violenta": ["hom_doloso", "feminicidio", "lesao_corp_morte", "latrocinio", "hom_por_interv_policial"],
@@ -73,7 +83,7 @@ fem = [l for l in cisp if n(l, "feminicidio") and chave(l) < "2024-10"]
 teste("feminicídio aparece em coluna própria só a partir de out/2024 (Lei 14.994/2024)", not fem,
       f"{len(fem)} linhas com feminicídio antes de out/2024")
 
-print("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
+mostrar("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
 oficial = {chave(l): l for l in ler_csv(CONF / "DOMensalEstadoDesde1991.csv")}
 meses = estado_mensal["meses"]
 for c in INDICADORES:
@@ -87,7 +97,7 @@ for c in INDICADORES:
           f"{len(ruins)} meses diferentes; total nosso {total_nosso:,.0f}, ISP {total_isp:,.0f}"
           + (f"; ex.: {ruins[:3]}" if ruins else ""), aviso=pequena)
 
-print("\n3. Áreas do site\n")
+mostrar("\n3. Áreas do site\n")
 estado, lista = areas["areas"][0], areas["areas"][1:]
 for c in INDICADORES:
     soma = [sum(a["serie"][c][i] for a in lista) for i in range(len(areas["meses"]))]
@@ -112,7 +122,7 @@ erradas = [a["nome"] for a in lista
            if a["regiao"] != max(regiao_isp[a["municipios"][0]].items(), key=lambda kv: kv[1])[0]]
 teste("região de cada área = a mais frequente no ISP", not erradas, f"diferentes: {erradas or 'nenhuma'}")
 
-print("\n4. Áreas contra o arquivo municipal oficial do ISP (lugar do fato geocodificado)\n")
+mostrar("\n4. Áreas contra o arquivo municipal oficial do ISP (lugar do fato geocodificado)\n")
 # O arquivo municipal do ISP distribui as ocorrências pelo município do fato; o site usa a
 # delegacia. Para áreas de um município só os números devem ser iguais ou muito próximos.
 municipal = ler_csv(CONF / "BaseMunicipioMensal.csv")
@@ -141,7 +151,7 @@ for c in ["letalidade_violenta", "total_roubos", "total_furtos", "estupro"]:
     teste(f"{c}, últimos 12 meses: diferença por área (áreas com 50+ registros)", mediana < 5,
           f"mediana {mediana:.1f}%; maiores: " + "; ".join(f"{nm} {nosso:,.0f} x {isp:,.0f}" for _, nm, nosso, isp in difs[:3]))
 
-print("\n5. População\n")
+mostrar("\n5. População\n")
 sidra = json.loads((BRUTOS / "pop_estimativas.json").read_text())[1:]
 por_ano: dict[int, int] = defaultdict(int)
 for p in sidra:
@@ -161,7 +171,7 @@ difs = [(r["ano"], r["populacao"], estado["populacao"][str(r["ano"])]) for r in 
 teste("a parte de gasto usa a mesma população que a consulta", all(a == b for _, a, b in difs),
       "; ".join(f"{ano}: {a:,} x {b:,}" for ano, a, b in difs if a != b) or "iguais em todos os anos")
 
-print("\n6. Taxas\n")
+mostrar("\n6. Taxas\n")
 ultimo_ano = int(areas["meses"][-1][:4])
 for a in [estado] + [x for x in lista if x["nome"] in ("Rio de Janeiro", "Niterói", "Duque de Caxias")]:
     c = "letalidade_violenta"
@@ -190,7 +200,7 @@ teste(f"letalidade violenta por 100 mil em {ano_cmp}, municípios com 100 mil+ h
       f"{len(difs)} municípios; diferença mediana {mediana:.1f}%; maiores: "
       + "; ".join(f"{nm} {s:.1f} x {i:.1f}" for _, nm, s, i in difs[:3]))
 
-print("\n7. Gasto\n")
+mostrar("\n7. Gasto\n")
 indice = {l["D3C"]: float(l["V"]) for l in json.loads((BRUTOS / "ipca_indice.json").read_text())[1:]
           if l["V"] not in ("...", "-")}
 base = gasto["mes_base_ipca"]
@@ -216,7 +226,7 @@ total = sum(r["var_2022_bi"] for r in dec)
 teste("folha dos militares responde por cerca de 70% do aumento de 2022", 0.6 < mil["var_2022_bi"] / total < 0.8,
       f"R$ {mil['var_2022_bi']:.2f} bi de R$ {total:.2f} bi = {mil['var_2022_bi'] / total * 100:.0f}%")
 
-print("\n8. Situação dos meses mais recentes\n")
+mostrar("\n8. Situação dos meses mais recentes\n")
 fase = defaultdict(set)
 for l in cisp:
     fase[chave(l)].add(l["fase"])
@@ -224,6 +234,15 @@ recentes = [m for m in meses if fase[m] != {"3"}]
 teste("meses ainda sem errata (fase 2) são só os mais recentes", recentes == meses[-len(recentes):] if recentes else True,
       f"fase 2 (consolidado sem errata): {', '.join(recentes) or 'nenhum'}")
 
-print(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
-print(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
+mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
+mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
+cabecalho = [
+    "Conferência dos dados do site Segurança pública no RJ",
+    f"Gerada em {date.today():%d/%m/%Y}, com crimes até {meses[-1][5:]}/{meses[-1][:4]} "
+    f"e gasto até {gasto['anos'][-1]['ano']}. Refeita por scripts/testar_dados.py a cada atualização.",
+    "OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;",
+    "FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.",
+    "",
+]
+(SITE.parent / "conferencia.txt").write_text("\n".join(cabecalho + relatorio) + "\n", encoding="utf-8")
 sys.exit(1 if falhas else 0)

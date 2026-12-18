@@ -17,7 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
-ANOS = range(2014, 2026)
+PRIMEIRO_ANO = 2014
 
 # Indicadores do ISP-RJ usados no painel: coluna -> nome para exibir
 INDICADORES = {
@@ -94,15 +94,23 @@ def nomes_ibge() -> dict[str, str]:
 
 
 def gasto_por_ano() -> dict[int, float]:
+    """Despesa liquidada na função 06 em cada ano com DCA publicada.
+
+    A DCA de um ano sai no ano seguinte (o prazo é 30 de abril); até lá a API devolve uma
+    lista vazia, e o ano fica de fora.
+    """
     gasto = {}
-    for ano in ANOS:
-        itens = json.loads((BRUTOS / f"dca_{ano}.json").read_text())["items"]
-        (valor,) = [
+    for arquivo in sorted(BRUTOS.glob("dca_*.json")):
+        ano = int(arquivo.stem.removeprefix("dca_"))
+        itens = json.loads(arquivo.read_text()).get("items", [])
+        valores = [
             i["valor"]
             for i in itens
             if i["conta"] == "06 - Segurança Pública" and i["coluna"] == "Despesas Liquidadas"
         ]
-        gasto[ano] = valor
+        assert len(valores) <= 1, f"mais de uma linha de segurança pública na DCA de {ano}"
+        if ano >= PRIMEIRO_ANO and valores:
+            gasto[ano] = valores[0]
     return gasto
 
 
@@ -124,10 +132,10 @@ def sidra(nome: str) -> list[dict]:
     return linhas[1:]
 
 
-def populacao_por_ano() -> dict[int, int]:
+def populacao_por_ano(anos: list[int]) -> dict[int, int]:
     """População do estado: soma das estimativas municipais, a mesma base das taxas do site."""
-    municipios = estimativas_municipais(ANOS).values()
-    return {ano: sum(m[ano] for m in municipios) for ano in ANOS}
+    municipios = estimativas_municipais(anos).values()
+    return {ano: sum(m[ano] for m in municipios) for ano in anos}
 
 
 def ipca_numero_indice() -> tuple[dict[str, float], str]:
@@ -139,12 +147,14 @@ def ipca_numero_indice() -> tuple[dict[str, float], str]:
 def main() -> None:
     gasto = gasto_por_ano()
     crimes, meses = crimes_por_ano()
-    populacao = populacao_por_ano()
     indice, mes_base = ipca_numero_indice()
+    # Anos com gasto publicado, os 12 meses de crimes e os 12 meses de IPCA
+    anos = [a for a in sorted(gasto) if meses.get(a) == 12 and all(f"{a}{m:02d}" in indice for m in range(1, 13))]
+    assert anos == list(range(PRIMEIRO_ANO, anos[-1] + 1)), f"falta algum ano na série: {anos}"
+    populacao = populacao_por_ano(anos)
 
     linhas = []
-    for ano in ANOS:
-        assert meses[ano] == 12, f"{ano} não tem os 12 meses no ISP-RJ"
+    for ano in anos:
         media_ano = sum(indice[f"{ano}{m:02d}"] for m in range(1, 13)) / 12
         fator = indice[mes_base] / media_ano
         pop = populacao[ano]

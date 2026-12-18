@@ -1,0 +1,78 @@
+# Atualiza os dados do site toda semana.
+#
+# Baixa as bases do ISP-RJ, do Tesouro e do IBGE, remonta os arquivos de site/dados/ e roda a
+# conferência (scripts/testar_dados.py). Só publica se a conferência passar e se a série não
+# tiver recuado. A publicação é um commit no main, que a Vercel ou a Netlify transformam numa
+# nova versão do site. Se algo falhar, nada é publicado e o GitHub avisa por e-mail.
+#
+# Para rodar na hora: aba Actions > Atualizar dados > Run workflow.
+name: Atualizar dados
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"  # segundas, 8h17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Último mês publicado até agora
+        id: antes
+        run: |
+          echo "mes=$(python3 -c "import json; print(json.load(open('site/dados/estado_mensal.json'))['meses'][-1])")" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar as bases
+        run: scripts/baixar.sh
+
+      - name: Montar os dados do site
+        working-directory: scripts
+        run: |
+          python3 montar_base.py
+          python3 montar_crimes.py
+          python3 decompor_gasto.py
+          python3 montar_site.py
+
+      - name: Conferir os dados
+        working-directory: scripts
+        run: python3 testar_dados.py
+
+      - name: Conferir que a série não recuou
+        id: depois
+        run: |
+          depois=$(python3 -c "import json; print(json.load(open('site/dados/estado_mensal.json'))['meses'][-1])")
+          echo "mes=$depois" >> "$GITHUB_OUTPUT"
+          if [[ "$depois" < "${{ steps.antes.outputs.mes }}" ]]; then
+            echo "::error::Os dados novos vão até $depois, antes dos publicados (${{ steps.antes.outputs.mes }})."
+            exit 1
+          fi
+
+      - name: Publicar se algo mudou
+        run: |
+          {
+            echo "### Conferência"
+            echo '```'
+            tail -n 2 site/conferencia.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # A data do relatório muda a cada execução; só ela não justifica publicar
+          if git diff --quiet -- . ':!site/conferencia.txt'; then
+            echo "Nenhum dado mudou." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dados site scripts METODOLOGIA.md
+          git commit -m "Atualiza os dados: crimes até ${{ steps.depois.outputs.mes }}"
+          git push
+          echo "Publicado: crimes até ${{ steps.depois.outputs.mes }}." >> "$GITHUB_STEP_SUMMARY"

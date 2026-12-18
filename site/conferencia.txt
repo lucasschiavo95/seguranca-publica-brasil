@@ -1,0 +1,174 @@
+Conferência dos dados do site Segurança pública no RJ
+Gerada em 18/12/2026, com crimes até 11/2026 e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
+OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;
+FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.
+
+
+1. Somas que o próprio ISP define (cada linha do arquivo por delegacia)
+
+OK      letalidade_violenta = hom_doloso + feminicidio + lesao_corp_morte + latrocinio + hom_por_interv_policial
+        0 de 38684 linhas não fecham
+OK      roubo_rua = roubo_transeunte + roubo_celular + roubo_em_coletivo
+        0 de 38684 linhas não fecham
+OK      total_roubos = soma das partes
+        0 de 38684 linhas não fecham
+AVISO   total_furtos = soma das partes
+        146 de 38684 linhas não fecham, nos meses 2025-09, 2025-10, 2025-11, 2025-12 (erro do ISP; o site usa o total publicado)
+OK      feminicídio aparece em coluna própria só a partir de out/2024 (Lei 14.994/2024)
+        0 linhas com feminicídio antes de out/2024
+
+2. Soma das delegacias contra o arquivo estadual oficial do ISP
+
+OK      letalidade_violenta, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 139,872, ISP 139,872
+OK      hom_doloso, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 111,574, ISP 111,574
+OK      hom_por_interv_policial, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 23,584, ISP 23,584
+OK      latrocinio, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 3,611, ISP 3,611
+AVISO   total_roubos, 2003-01 a 2026-11
+        1 meses diferentes; total nosso 3,240,503, ISP 3,240,504; ex.: [('2026-04', -1.0)]
+OK      roubo_rua, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 1,817,049, ISP 1,817,049
+OK      roubo_veiculo, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 731,858, ISP 731,858
+OK      roubo_carga, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 117,264, ISP 117,264
+OK      total_furtos, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 3,767,912, ISP 3,767,912
+OK      estupro, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 114,228, ISP 114,228
+OK      pol_militares_mortos_serv, 2003-01 a 2026-11
+        0 meses diferentes; total nosso 509, ISP 509
+
+3. Áreas do site
+
+OK      letalidade_violenta: estado = soma das 82 áreas = série estadual
+        total 65,796 registros desde 2014-01
+OK      hom_doloso: estado = soma das 82 áreas = série estadual
+        total 50,054 registros desde 2014-01
+OK      hom_por_interv_policial: estado = soma das 82 áreas = série estadual
+        total 13,517 registros desde 2014-01
+OK      latrocinio: estado = soma das 82 áreas = série estadual
+        total 1,617 registros desde 2014-01
+OK      total_roubos: estado = soma das 82 áreas = série estadual
+        total 1,899,412 registros desde 2014-01
+OK      roubo_rua: estado = soma das 82 áreas = série estadual
+        total 1,095,045 registros desde 2014-01
+OK      roubo_veiculo: estado = soma das 82 áreas = série estadual
+        total 425,640 registros desde 2014-01
+OK      roubo_carga: estado = soma das 82 áreas = série estadual
+        total 76,113 registros desde 2014-01
+OK      total_furtos: estado = soma das 82 áreas = série estadual
+        total 2,053,732 registros desde 2014-01
+OK      estupro: estado = soma das 82 áreas = série estadual
+        total 69,361 registros desde 2014-01
+OK      pol_militares_mortos_serv: estado = soma das 82 áreas = série estadual
+        total 244 registros desde 2014-01
+OK      cada município do estado aparece em uma área só
+        92 municípios em 82 áreas, 0 repetidos
+OK      região de cada área = a mais frequente no ISP
+        diferentes: nenhuma
+
+4. Áreas contra o arquivo municipal oficial do ISP (lugar do fato geocodificado)
+
+OK      todo município do arquivo municipal tem área no site
+        sem área: nenhum
+OK      letalidade_violenta, últimos 12 meses: diferença por área (áreas com 50+ registros)
+        mediana 0.0%; maiores: Volta Redonda 51 x 51; São João de Meriti 100 x 100; São Gonçalo 162 x 162
+OK      total_roubos, últimos 12 meses: diferença por área (áreas com 50+ registros)
+        mediana 0.0%; maiores: São João de Meriti 4,060 x 4,061; Volta Redonda 85 x 85; São Pedro da Aldeia 84 x 84
+OK      total_furtos, últimos 12 meses: diferença por área (áreas com 50+ registros)
+        mediana 0.0%; maiores: Volta Redonda 1,904 x 1,904; Vassouras 157 x 157; Valença 214 x 214
+OK      estupro, últimos 12 meses: diferença por área (áreas com 50+ registros)
+        mediana 0.0%; maiores: Volta Redonda 112 x 112; Teresópolis 120 x 120; São João de Meriti 142 x 142
+
+5. População
+
+OK      população do estado em 2014 = soma das estimativas municipais do IBGE
+        site 16,461,173, IBGE 16,461,173
+OK      população do estado em 2015 = soma das estimativas municipais do IBGE
+        site 16,550,024, IBGE 16,550,024
+OK      população do estado em 2016 = soma das estimativas municipais do IBGE
+        site 16,635,996, IBGE 16,635,996
+OK      população do estado em 2017 = soma das estimativas municipais do IBGE
+        site 16,718,956, IBGE 16,718,956
+OK      população do estado em 2018 = soma das estimativas municipais do IBGE
+        site 17,159,960, IBGE 17,159,960
+OK      população do estado em 2019 = soma das estimativas municipais do IBGE
+        site 17,264,943, IBGE 17,264,943
+OK      população do estado em 2020 = soma das estimativas municipais do IBGE
+        site 17,366,189, IBGE 17,366,189
+OK      população do estado em 2021 = soma das estimativas municipais do IBGE
+        site 17,463,349, IBGE 17,463,349
+OK      população do estado em 2022 fica entre 2021 e 2024 (interpolada)
+        site 17,382,128
+OK      população do estado em 2023 fica entre 2021 e 2024 (interpolada)
+        site 17,300,900
+OK      população do estado em 2024 = soma das estimativas municipais do IBGE
+        site 17,219,679, IBGE 17,219,679
+OK      população do estado em 2025 = soma das estimativas municipais do IBGE
+        site 17,223,547, IBGE 17,223,547
+OK      população do estado em 2026 = soma das estimativas municipais do IBGE
+        site 17,225,410, IBGE 17,225,410
+OK      a parte de gasto usa a mesma população que a consulta
+        iguais em todos os anos
+
+6. Taxas
+
+OK      taxa de letalidade_violenta em Estado do Rio de Janeiro, últimos 12 meses = registros / população × 100 mil
+        3,578 / 17,225,410 × 100 mil = 20.77
+OK      taxa de letalidade_violenta em Duque de Caxias, últimos 12 meses = registros / população × 100 mil
+        260 / 866,167 × 100 mil = 30.02
+OK      taxa de letalidade_violenta em Niterói, últimos 12 meses = registros / população × 100 mil
+        64 / 516,820 × 100 mil = 12.38
+OK      taxa de letalidade_violenta em Rio de Janeiro, últimos 12 meses = registros / população × 100 mil
+        1,403 / 6,731,133 × 100 mil = 20.84
+OK      letalidade violenta por 100 mil em 2020, municípios com 100 mil+ hab.: site x ISP
+        29 municípios; diferença mediana 0.0%; maiores: Nova Friburgo 9.4 x 9.4; Teresópolis 12.5 x 12.5; Nilópolis 15.4 x 15.4
+
+7. Gasto
+
+OK      mês-base do IPCA é o último publicado
+        base 202611, último 202611
+OK      gasto de 2014: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 7.657 bi × 1.9565 = R$ 14.981 bi; R$ 910.09 por habitante
+OK      gasto de 2015: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 8.628 bi × 1.7945 = R$ 15.482 bi; R$ 935.45 por habitante
+OK      gasto de 2016: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 9.155 bi × 1.6502 = R$ 15.107 bi; R$ 908.11 por habitante
+OK      gasto de 2017: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 8.552 bi × 1.5953 = R$ 13.643 bi; R$ 816.02 por habitante
+OK      gasto de 2018: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 9.461 bi × 1.5389 = R$ 14.560 bi; R$ 848.48 por habitante
+OK      gasto de 2019: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 9.654 bi × 1.4835 = R$ 14.322 bi; R$ 829.53 por habitante
+OK      gasto de 2020: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 9.317 bi × 1.4373 = R$ 13.392 bi; R$ 771.17 por habitante
+OK      gasto de 2021: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 9.803 bi × 1.3271 = R$ 13.009 bi; R$ 744.96 por habitante
+OK      gasto de 2022: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 13.652 bi × 1.2144 = R$ 16.579 bi; R$ 953.80 por habitante
+OK      gasto de 2023: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 15.180 bi × 1.1611 = R$ 17.626 bi; R$ 1018.79 por habitante
+OK      gasto de 2024: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 15.757 bi × 1.1125 = R$ 17.530 bi; R$ 1018.03 por habitante
+OK      gasto de 2025: DCA, correção pelo IPCA e valor por habitante
+        nominal R$ 16.860 bi × 1.0594 = R$ 17.861 bi; R$ 1037.03 por habitante
+OK      MSC 2021 (por tipo de despesa) fica até 8% acima da DCA (a MSC inclui a despesa intraorçamentária)
+        MSC R$ 10.29 bi, DCA R$ 9.80 bi (+5.0%)
+OK      MSC 2022 (por tipo de despesa) fica até 8% acima da DCA (a MSC inclui a despesa intraorçamentária)
+        MSC R$ 14.38 bi, DCA R$ 13.65 bi (+5.3%)
+OK      MSC 2023 (por tipo de despesa) fica até 8% acima da DCA (a MSC inclui a despesa intraorçamentária)
+        MSC R$ 15.89 bi, DCA R$ 15.18 bi (+4.7%)
+OK      folha dos militares responde por cerca de 70% do aumento de 2022
+        R$ 2.86 bi de R$ 4.09 bi = 70%
+
+8. Situação dos meses mais recentes
+
+OK      meses ainda sem errata (fase 2) são só os mais recentes
+        fase 2 (consolidado sem errata): 2026-10, 2026-11
+
+0 teste(s) falharam.
+2 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11

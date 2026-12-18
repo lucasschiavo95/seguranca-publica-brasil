@@ -16,7 +16,7 @@ etapa de build.
 - **Mapa e ranking:** as áreas com as maiores taxas nos últimos 12 meses, num mapa e em
   barras, com filtros de população e região, tabela ordenável e CSV. Clicar numa área leva
   à consulta.
-- **Gasto:** o gasto do estado com segurança de 2014 a 2025 e a explicação do salto de 2022.
+- **Gasto:** o gasto do estado com segurança desde 2014 e a explicação do salto de 2022.
 - **Metodologia:** `site/metodologia.html`, gerada a partir de [METODOLOGIA.md](METODOLOGIA.md),
   explica como cada número é calculado e como os dados foram conferidos.
 
@@ -35,6 +35,15 @@ Para testar no computador:
 python3 -m http.server -d site 8000
 ```
 
+## Atualização automática
+
+O workflow `.github/workflows/atualizar-dados.yml` roda toda segunda-feira às 8h17 (Brasília)
+e pode ser disparado à mão em *Actions → Atualizar dados → Run workflow*. Ele baixa as fontes,
+refaz os dados, roda `testar_dados.py` e, se os dados mudaram e nenhum teste falhou, grava um
+commit no `main`. A Vercel ou a Netlify publicam esse commit. Se algo falhar, nada é publicado
+e o GitHub avisa por e-mail. O resultado da última conferência fica em
+`site/conferencia.txt`.
+
 ## Painel no claude.ai
 
 Uma versão anterior, em formato de painel, está em
@@ -44,7 +53,7 @@ https://claude.ai/artifact/ETv7nVkLGEUvb3PPXKwCap.
 
 - **Criminalidade:** os últimos 12 meses comparados com os 12 anteriores, a série mensal
   desde 2003 e o ranking das áreas com as maiores taxas por 100 mil habitantes.
-- **Gasto:** o gasto anual do estado com segurança de 2014 a 2025, corrigido pela inflação,
+- **Gasto:** o gasto anual do estado com segurança desde 2014, corrigido pela inflação,
   ao lado dos indicadores de crime, e a explicação do salto de 2022.
 
 ## Fontes
@@ -79,7 +88,7 @@ do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste conf
 
 | Arquivo | Conteúdo |
 |---|---|
-| `serie_anual.json` / `.csv` | Gasto e crimes por ano, 2014 a 2025 |
+| `serie_anual.json` / `.csv` | Gasto e crimes por ano, desde 2014 (anos completos) |
 | `painel.json` | A série anual no formato do painel, com o código que a gerou |
 | `crimes_mensal.json` | Crimes do estado por mês, desde 2003 |
 | `crimes_municipios.json` | Últimos 12 meses e os 12 anteriores, por área |
