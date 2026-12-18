@@ -484,6 +484,8 @@ inconsistências do próprio ISP.
      casos sem município).
    - A população somada dos municípios é a do estado.
    - A lista dos municípios de 100 mil habitantes ou mais tem todos e só esses.
+   - O índice da busca de municípios tem cada município do IBGE uma vez, com o mesmo nome e o
+     mesmo estado dos arquivos por estado.
 10. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
    próprio ISP (item 1). Como checagem extra, os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP; elas são fonte secundária e servem só para mostrar que o

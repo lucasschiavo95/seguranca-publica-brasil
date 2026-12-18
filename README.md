@@ -18,8 +18,11 @@ etapa de build.
 
 Página principal (`site/index.html`), com dados do Sinesp (Ministério da Justiça):
 
+- **Busca da sua cidade:** no topo da página, acha qualquer um dos 5.571 municípios pelo nome,
+  sem precisar de acento, e leva ao gráfico dele.
 - **Panorama:** os últimos 12 meses comparados com os 12 anteriores, no Brasil ou em qualquer
-  estado, e a série mensal de cada indicador desde 2018.
+  estado, e a série mensal de cada indicador desde 2018. O estado escolhido numa seção vale
+  para as outras.
 - **Estados:** o ranking dos 27 estados por taxa e a evolução de cada um ao lado do Brasil.
 - **Municípios:** os 5.571 municípios, com mortes violentas, homicídios, latrocínios,
   tentativas de homicídio, mortes no trânsito, mortes a esclarecer e mandados de prisão: as

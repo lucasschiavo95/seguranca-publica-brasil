@@ -802,8 +802,9 @@
       const q = new URLSearchParams({ uf: foco, ind: sel.value, ano: selAno.value, com: escolhidos.join('|') });
       return `${location.origin}${location.pathname}#estados?${q.toString()}`;
     };
-    let mexeu = false;
-    const guardar = () => { if (mexeu) history.replaceState(null, '', endereco().replace(location.origin, '')); };
+    let mexeu = false, passivo = false;
+    // O endereço só muda quando o visitante mexe nesta seção (não quando outra seção troca o estado)
+    const guardar = () => { if (mexeu && !passivo) history.replaceState(null, '', endereco().replace(location.origin, '')); };
 
     const desenharRanking = () => {
       const k = sel.value;
@@ -956,14 +957,22 @@
     opcoesAdd();
 
     // Trocar o destaque: o anterior vira uma das linhas de comparação (não some do gráfico)
-    selUf.addEventListener('change', () => {
+    const trocarFoco = (novo) => {
+      if (novo === foco) return;
       const antes = foco;
-      foco = selUf.value;
+      foco = novo;
+      selUf.value = foco;
       escolhidos = [antes, ...escolhidos.filter((s) => s !== foco && s !== antes)].filter(Boolean).slice(0, 3);
-      mexeu = true;
       opcoesAdd();
       desenharRanking();
+    };
+    const aplicar = (s) => { passivo = true; try { trocarFoco(s); } finally { passivo = false; } };
+    estadoEscolhido.ouvir(aplicar);
+    selUf.addEventListener('change', () => {
+      mexeu = true;
+      trocarFoco(selUf.value);
       anunciar(foco ? `${uf(foco).nome} em destaque` : 'Nenhum estado em destaque');
+      estadoEscolhido.mudar(foco, aplicar);
     });
     sel.addEventListener('change', () => { mexeu = true; desenharRanking(); });
     selAno.addEventListener('change', () => { mexeu = true; desenharRanking(); });
@@ -1289,7 +1298,9 @@
     };
     selAno.addEventListener('change', desenhar);
     selMed.addEventListener('change', desenhar);
-    selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); });
+    const aplicar = (uf) => { foco = uf; selUf.value = uf; desenhar(); };
+    estadoEscolhido.ouvir(aplicar);
+    selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); estadoEscolhido.mudar(foco, aplicar); });
     aoRedimensionar(no, desenhar);
     desenhar();
 
@@ -1418,6 +1429,98 @@
   // Estados: nome com sigla, para listas
   const nomeUf = (E, s) => (s === 'BR' ? 'Brasil' : E.ufs.find((u) => u.sigla === s).nome);
 
+  // Estado escolhido na página do Brasil: escolher um estado numa seção leva as outras para ele.
+  // '' quer dizer o Brasil todo. Cada seção ouve as mudanças das outras, sem avisar de volta.
+  const estadoEscolhido = (() => {
+    const ouvintes = [];
+    return {
+      ouvir: (fn) => ouvintes.push(fn),
+      mudar: (uf, origem) => {
+        for (const fn of ouvintes) {
+          if (fn === origem) continue;
+          try { fn(uf); } catch (erro) { console.error(erro); }
+        }
+      },
+    };
+  })();
+
+  // Busca de qualquer município do país, sem diferença de acento ou maiúscula:
+  // "sao goncalo" acha São Gonçalo (RJ) e São Gonçalo do Amarante (CE e RN)
+  const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  let indiceMun = null;
+  const carregarIndice = () => indiceMun || (indiceMun = fetch('dados/municipios/indice.json').then((r) => {
+    if (!r.ok) throw new Error(`municipios/indice.json: ${r.status}`);
+    return r.json();
+  }).then((l) => l.map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: semAcento(nome) }))));
+  const procurarMun = (lista, texto, n = 8, comUf = true) => {
+    let q = semAcento(texto).replace(/\s+/g, ' ');
+    if (!q) return [];
+    // "campinas sp" ou "campinas (sp)": filtra pelo estado
+    let uf = null;
+    const m = q.match(/^(.*?)[\s,(-]+([a-z]{2})\)?$/);
+    if (comUf && m && SIGLAS_UF.has(m[2].toUpperCase())) { q = m[1].trim(); uf = m[2].toUpperCase(); }
+    const ok = (x) => !uf || x.uf === uf;
+    const comeca = lista.filter((x) => ok(x) && x.chave.startsWith(q));
+    const contem = lista.filter((x) => ok(x) && !x.chave.startsWith(q) && x.chave.includes(q));
+    const porPop = (a, b) => b.pop - a.pop;
+    const achados = [...comeca.sort(porPop), ...contem.sort(porPop)].slice(0, n);
+    // As duas últimas letras podem ser o começo de uma palavra ("sao jose do rio pr"): sem resultado, busca o texto todo
+    return achados.length || !uf ? achados : procurarMun(lista, texto, n, false);
+  };
+  const SIGLAS_UF = new Set('AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '));
+  let idBusca = 0;
+  // Liga um campo de texto à busca: lista de sugestões com setas, Enter e Esc (padrão combobox da WAI-ARIA)
+  function buscaMunicipio(input, aoEscolher) {
+    const id = `sugestoes-${++idBusca}`;
+    const lista = el('ul', { class: 'sugestoes', id, role: 'listbox', 'aria-label': 'Municípios encontrados' });
+    lista.hidden = true;
+    input.after(lista);
+    input.parentElement.classList.add('com-sugestoes');
+    Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id, autocomplete: 'off', spellcheck: 'false' })
+      .forEach(([k, v]) => input.setAttribute(k, v));
+    let achados = [], ativo = -1;
+    const fechar = () => { lista.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); ativo = -1; };
+    const marcar = (i) => {
+      ativo = i;
+      [...lista.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+      if (i >= 0) { input.setAttribute('aria-activedescendant', `${id}-${i}`); lista.children[i].scrollIntoView({ block: 'nearest' }); }
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const escolher = (x) => { input.value = `${x.nome} (${x.uf})`; fechar(); aoEscolher(x); };
+    const mostrar = async () => {
+      const texto = input.value;
+      const todos = await carregarIndice().catch(() => null);
+      if (input.value !== texto) return; // o texto mudou enquanto o índice carregava
+      if (!todos) { lista.replaceChildren(el('li', { class: 'vazio', text: 'Não foi possível carregar a lista de municípios.' })); lista.hidden = false; return; }
+      achados = procurarMun(todos, texto);
+      if (!semAcento(texto)) { fechar(); return; }
+      lista.replaceChildren(...(achados.length ? achados.map((x, i) => {
+        const li = el('li', { id: `${id}-${i}`, role: 'option', 'aria-selected': 'false' },
+          el('span', { text: `${x.nome} (${x.uf})` }), el('small', { text: x.pop ? `${f0(x.pop)} hab.` : '' }));
+        li.addEventListener('pointerdown', (ev) => { ev.preventDefault(); escolher(x); });
+        return li;
+      }) : [el('li', { class: 'vazio', text: 'Nenhum município com esse nome.' })]));
+      lista.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      marcar(achados.length ? 0 : -1);
+    };
+    input.addEventListener('focus', () => { carregarIndice().catch(() => {}); });
+    input.addEventListener('input', mostrar);
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        if (lista.hidden) { mostrar(); ev.preventDefault(); return; }
+        const n = achados.length;
+        if (n) marcar((ativo + (ev.key === 'ArrowDown' ? 1 : -1) + n) % n);
+        ev.preventDefault();
+      } else if (ev.key === 'Enter') {
+        if (!lista.hidden && achados[ativo]) { escolher(achados[ativo]); ev.preventDefault(); }
+      } else if (ev.key === 'Escape') {
+        if (!lista.hidden) { fechar(); ev.preventDefault(); }
+      }
+    });
+    input.addEventListener('blur', () => setTimeout(fechar, 100));
+  }
+
   // Cartão com a soma dos últimos 12 meses e a variação sobre os 12 anteriores.
   // neutro: atividade policial, sem cor de bom ou ruim
   function cartao12(titulo, s, meses, opc = {}) {
@@ -1491,6 +1594,15 @@
       }));
       const { meses, s } = ateUltimo(M.meses, serie(lugar, k));
       $('#pn-titulo').textContent = `${IUF[k].nome} por mês: ${nome}`;
+      if (!meses.length) {
+        // Indicador que o lugar não informou em nenhum mês (ou, no Brasil, que algum estado nunca informou)
+        no.replaceChildren(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' }));
+        $('#pn-leitura').textContent = lugar === 'BR'
+          ? `O Brasil não tem o total de ${IUF[k].nome.toLowerCase()}: nem todos os estados informam esse dado ao Sinesp.`
+          : `${nome} não informa ${IUF[k].nome.toLowerCase()} ao Sinesp.`;
+        $('#pn-baixar').onclick = null;
+        return;
+      }
       const pts = meses.map((m, i) => ({ x: parseMes(m), y: s[i], rotulo: nomeMes(m), mes: m }));
       const mov = soma12(s);
       const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
@@ -1515,7 +1627,12 @@
       $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', IUF[k].nome],
         meses.map((m, i) => [m, s[i] ?? '']));
     };
-    selLugar.addEventListener('change', desenhar);
+    const aplicar = (uf) => { selLugar.value = uf || 'BR'; desenhar(); };
+    estadoEscolhido.ouvir(aplicar);
+    selLugar.addEventListener('change', () => {
+      desenhar();
+      estadoEscolhido.mudar(selLugar.value === 'BR' ? '' : selLugar.value, aplicar);
+    });
     sel.addEventListener('change', () => { descrever(); desenhar(); });
     descrever();
     aoRedimensionar(no, desenhar);
@@ -1615,7 +1732,11 @@
       const i = E.anos.indexOf(ano);
       if (i < 0) return null;
       const v = E.brasil.valores;
-      const n = k === 'mortes_violentas' ? (v.mvi[i] == null || v.morte_intervencao[i] == null ? null : v.mvi[i] - v.morte_intervencao[i]) : (v[k] ? v[k][i] : null);
+      // Mortes violentas sem as por intervenção: soma dos estados. Onde a morte por intervenção não foi
+      // informada, as mortes violentas do estado já vêm sem ela (somam zero), e entram inteiras.
+      const n = k === 'mortes_violentas'
+        ? (E.ufs.some((u) => u.valores.mvi[i] == null) ? null : d3.sum(E.ufs, (u) => u.valores.mvi[i] - (u.valores.morte_intervencao[i] ?? 0)))
+        : (v[k] ? v[k][i] : null);
       return n == null ? null : n / E.brasil.populacao[i] * 1e5;
     };
 
@@ -1702,7 +1823,6 @@
         ['codigo_ibge', 'municipio', 'uf', 'ano', 'populacao', IM[k].nome, 'por_100_mil'],
         D.municipios.flatMap((m) => anos.map((a, j) => [m.cod, m.nome, m.uf || estado.uf, a, m.populacao[j] ?? '', m.valores[k][j] ?? '', csvNum(taxa(m, k, j), 2)])));
       ficha();
-      guardar();
     };
 
     // Um município ao longo dos anos, ao lado do estado e do Brasil
@@ -1717,7 +1837,7 @@
         busca.value = '';
         return;
       }
-      $('#mu-busca').value = `${m.nome}${estado.uf === 'BR' ? ` (${m.uf})` : ''}`;
+      $('#mu-busca').value = `${m.nome} (${m.uf || estado.uf})`;
       const ufM = m.uf || estado.uf;
       const series = [{ nome: `${m.nome} (${ufM})`, cor: 'var(--destaque)', espessura: 2.5, marcadores: true,
         pontos: anos.map((a, j) => ({ x: a, y: taxa(m, k, j), rotulo: String(a) })) }];
@@ -1745,15 +1865,6 @@
     aoRedimensionar(noG, () => { if (D && estado.mun) ficha(); });
 
     const busca = $('#mu-busca');
-    const rotuloMun = (m) => `${m.nome}${estado.uf === 'BR' ? ` (${m.uf})` : ''}`;
-    busca.addEventListener('change', () => {
-      const m = D.municipios.find((x) => rotuloMun(x).toLowerCase() === busca.value.trim().toLowerCase())
-        || D.municipios.find((x) => x.nome.toLowerCase() === busca.value.trim().toLowerCase());
-      estado.mun = m ? m.cod : null;
-      mexeu = true;
-      ficha();
-      guardar();
-    });
 
     const abrir = () => carregar(estado.uf === 'BR' ? 'grandes' : estado.uf).then((dados) => {
       D = dados;
@@ -1762,7 +1873,6 @@
       selAno.replaceChildren(...[...D.anos].reverse().map((a) => new Option(String(a), String(a))));
       if (!D.anos.includes(estado.ano)) estado.ano = D.anos[D.anos.length - 1];
       selAno.value = String(estado.ano);
-      $('#mu-lista').replaceChildren(...D.municipios.map((m) => el('option', { value: rotuloMun(m) })));
       if (estado.mun && !D.municipios.some((m) => m.cod === estado.mun)) estado.mun = null;
       // Sem escolha, a ficha começa no município mais populoso (em geral, a capital)
       if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => ((b.populacao.at(-1) || 0) > (a.populacao.at(-1) || 0) ? b : a)).cod;
@@ -1771,11 +1881,49 @@
 
     // No Brasil todo, o filtro de população não se aplica (já são só os de 100 mil ou mais)
     const filtroAtivo = () => { selMin.closest('label').hidden = estado.uf === 'BR'; };
-    selUf.addEventListener('change', () => { estado.uf = selUf.value; estado.mun = null; mexeu = true; filtroAtivo(); abrir(); });
+    const trocarUf = (uf, mun = null) => {
+      estado.uf = uf;
+      selUf.value = uf;
+      estado.mun = mun;
+      filtroAtivo();
+      return abrir();
+    };
+    // Outra seção trocou o estado: segue, sem mudar o endereço da página
+    const aplicar = (uf) => { if ((uf || 'BR') !== estado.uf) trocarUf(uf || 'BR'); };
+    estadoEscolhido.ouvir(aplicar);
+    selUf.addEventListener('change', () => {
+      mexeu = true;
+      trocarUf(selUf.value).then(guardar);
+      estadoEscolhido.mudar(estado.uf === 'BR' ? '' : estado.uf, aplicar);
+    });
     filtroAtivo();
-    sel.addEventListener('change', () => { estado.ind = sel.value; $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || ''; mexeu = true; desenhar(); });
-    selAno.addEventListener('change', () => { estado.ano = +selAno.value; mexeu = true; desenhar(); });
-    selMin.addEventListener('change', () => { estado.min = +selMin.value; mexeu = true; desenhar(); });
+    sel.addEventListener('change', () => { estado.ind = sel.value; $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || ''; mexeu = true; desenhar(); guardar(); });
+    selAno.addEventListener('change', () => { estado.ano = +selAno.value; mexeu = true; desenhar(); guardar(); });
+    selMin.addEventListener('change', () => { estado.min = +selMin.value; mexeu = true; desenhar(); guardar(); });
+
+    // Ir a um município de qualquer estado: abre o estado dele (ou fica no Brasil, se ele estiver na lista dos grandes)
+    const irPara = (x, ficarNoBrasil) => {
+      mexeu = true;
+      if (ficarNoBrasil && estado.uf === 'BR' && D && D.municipios.some((m) => m.cod === x.cod)) {
+        estado.mun = x.cod;
+        ficha();
+        guardar();
+        return Promise.resolve();
+      }
+      const p = trocarUf(x.uf, x.cod).then(guardar);
+      estadoEscolhido.mudar(x.uf, aplicar);
+      return p;
+    };
+    buscaMunicipio(busca, (x) => irPara(x, true));
+    // Busca do topo da página: leva ao gráfico do município
+    const buscaTopo = $('#busca-cidade');
+    if (buscaTopo) {
+      buscaMunicipio(buscaTopo, (x) => irPara(x, false).then(() => {
+        const alvo = $('#mu-ficha-painel');
+        alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        $('#mu-ficha').focus({ preventScroll: true });
+      }));
+    }
     abrir().then(() => { if (veioDoLink) setTimeout(() => $('#municipios').scrollIntoView(), 50); });
   }
 

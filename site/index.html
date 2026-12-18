@@ -38,13 +38,17 @@
     <section class="intro">
       <h1>Segurança pública no Brasil</h1>
       <p class="lede" id="lede">Carregando os dados…</p>
+      <div class="busca-topo" role="search">
+        <label class="campo" for="busca-cidade">Veja os números da sua cidade</label>
+        <input id="busca-cidade" type="text" placeholder="Digite o nome do município">
+      </div>
       <ul class="destaques" id="destaques" aria-label="Destaques" hidden></ul>
       <p class="nota">Os números são os que as secretarias de segurança dos 27 estados enviam ao Sinesp, do Ministério da Justiça, com as mesmas definições para todos. Contam o que foi registrado pela polícia, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>; os meses mais recentes ainda podem ser revistos pelos estados. <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
 
     <section id="panorama" class="secao">
       <h2>Panorama</h2>
-      <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores, no Brasil ou no estado escolhido.</p>
+      <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores, no Brasil ou no estado escolhido. O estado escolhido aqui vale também para as outras seções da página, e o escolhido nelas vale aqui.</p>
       <div class="controles">
         <label class="campo">Lugar
           <select id="pn-lugar"></select>
@@ -156,15 +160,14 @@
         </details>
       </div>
 
-      <div class="painel">
+      <div class="painel" id="mu-ficha-painel">
         <h3>Um município ao longo dos anos</h3>
         <div class="controles">
-          <label class="campo">Município
-            <input id="mu-busca" list="mu-lista" autocomplete="off" placeholder="Digite o nome">
-            <datalist id="mu-lista"></datalist>
+          <label class="campo">Município (de qualquer estado)
+            <input id="mu-busca" type="text" placeholder="Digite o nome">
           </label>
         </div>
-        <p class="leitura" id="mu-ficha"></p>
+        <p class="leitura" id="mu-ficha" tabindex="-1"></p>
         <div class="grafico" id="mu-grafico"></div>
         <ul class="legenda-linhas" id="mu-legenda" aria-label="Legenda do gráfico"></ul>
       </div>
@@ -236,6 +239,7 @@
   <div class="dica" id="dica" role="tooltip" hidden></div>
   <p class="so-leitor" id="anuncio" aria-live="polite"></p>
   <script src="vendor/d3.min.js"></script>
+  <script src="menu.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

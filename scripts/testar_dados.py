@@ -467,6 +467,12 @@ esperados = sum(1 for d in arquivos_mun.values() for m in d["municipios"] if m["
 teste(f"municípios com {MINIMO_GRANDES:,} habitantes ou mais".replace(",", "."),
       len(grandes["municipios"]) == esperados and all(m["populacao"][-1] >= MINIMO_GRANDES for m in grandes["municipios"]),
       f"{len(grandes['municipios'])} municípios")
+# Índice da busca: cada município uma vez, com o nome e o estado dos arquivos por estado
+indice = json.loads((PASTA_MUN / "indice.json").read_text())
+nos_arquivos = {(m["cod"], m["nome"], uf) for uf, d in arquivos_mun.items() for m in d["municipios"]}
+teste("índice da busca = todos os municípios, cada um uma vez",
+      len(indice) == len(nos_arquivos) and {(c, n, u) for n, u, c, _ in indice} == nos_arquivos,
+      f"{len(indice)} no índice, {len(nos_arquivos)} nos arquivos")
 # Conferência com o ISP: homicídio (com feminicídio) da capital do RJ no Sinesp e no ISP
 rio = next(m for m in arquivos_mun["RJ"]["municipios"] if m["cod"] == "3304557")
 mostrar(f"INFO    capital do RJ, homicídio doloso + feminicídio no Sinesp: "

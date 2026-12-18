@@ -123,6 +123,7 @@ a { color: var(--destaque); }
 .topo nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.92rem; }
 .topo nav a { color: var(--texto-2); text-decoration: none; }
 .topo nav a:hover, .topo nav a:focus-visible { color: var(--texto); text-decoration: underline; }
+.menu-botao { display: none; padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 3rem; }
 
@@ -142,6 +143,7 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .sub { margin: 0.25rem 0 0; }
 
 .secao { padding-top: 2.5rem; scroll-margin-top: 4rem; }
+#mu-ficha-painel { scroll-margin-top: 4.5rem; }
 h2 { font-size: 1.55rem; margin: 0; letter-spacing: -0.01em; }
 h3 { font-size: 1.05rem; margin: 0; }
 
@@ -291,10 +293,13 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .indice-doc { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.9rem; padding: 0; list-style: none; margin: 1rem 0 0; }
 
 @media (max-width: 560px) {
-  .topo-dentro { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.5rem 1rem; }
+  .topo-dentro { gap: 0.3rem 1rem; padding: 0.5rem 1rem; }
   .marca { font-size: 0.95rem; }
-  .topo nav { flex-wrap: nowrap; overflow-x: auto; gap: 1rem; white-space: nowrap; scrollbar-width: none; padding-bottom: 0.15rem; }
-  .topo nav::-webkit-scrollbar { display: none; }
+  .topo nav { gap: 0.3rem 1rem; }
+  .menu-botao { display: inline-block; }
+  .topo.com-menu nav { display: none; }
+  .topo.com-menu.aberto nav { display: flex; flex-direction: column; flex-basis: 100%; gap: 0; padding-bottom: 0.3rem; }
+  .topo.com-menu.aberto nav a { padding: 0.6rem 0; border-top: 1px solid var(--linha); font-size: 1rem; color: var(--texto); }
   .painel { padding: 1rem 0.8rem; }
   .barras { grid-template-columns: 1fr; gap: 0.15rem; }
   .barras .trilho { margin-bottom: 0.5rem; }
@@ -324,4 +329,16 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .barras-mu { grid-template-columns: minmax(9.5rem, 1.2fr) minmax(0, 1fr); gap: 0.2rem 0.5rem; }
   .barras-mu .pos { width: 1.9rem; }
 }
+.busca-topo { margin: 1.25rem 0 0.5rem; max-width: 28rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.busca-topo .campo { font-size: 0.95rem; color: var(--texto); font-weight: 600; }
+.busca-topo input { font-size: 1rem; padding: 0.6rem 0.75rem; }
+.com-sugestoes { position: relative; }
+.sugestoes { position: absolute; z-index: 6; top: 100%; left: 0; right: 0; margin: 0.2rem 0 0; padding: 0.25rem 0; list-style: none;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+  max-height: 20rem; overflow-y: auto; font-size: 0.95rem; color: var(--texto); }
+.sugestoes li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.75rem; cursor: pointer; }
+.sugestoes li small { color: var(--texto-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sugestoes li[aria-selected="true"], .sugestoes li:hover { background: color-mix(in srgb, var(--destaque) 14%, transparent); }
+.sugestoes li.vazio { cursor: default; color: var(--texto-2); }
+#mu-ficha:focus { outline: none; }
 [hidden] { display: none !important; }

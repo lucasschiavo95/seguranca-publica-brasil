@@ -93,7 +93,7 @@ def main() -> None:
     soma = lambda evs, d, i: sum((d.get(ev) or [None] * len(mun["anos"]))[i] or 0 for ev in evs)
 
     SAIDA.mkdir(parents=True, exist_ok=True)
-    grandes, sem_par, nulos = [], [], 0
+    grandes, sem_par, nulos, indice = [], [], 0, []
     for uf, municipios in sorted(mun["serie"].items()):
         lista, nao_inf = [], None
         total_uf = {k: [0] * len(anos) for k in INDICADORES}
@@ -139,15 +139,20 @@ def main() -> None:
         lista.sort(key=lambda m: sem_acento(m["nome"]))
         pop_uf = [sum(m["populacao"][j] or 0 for m in lista) for j in range(len(anos))]
         estado = {"populacao": pop_uf,
-                  "valores": {k: [total_uf[k][j] if completo(uf, k, a) else None for j, a in enumerate(anos)]
+                  "valores": {k: [total_uf[k][j] if completo(uf, k, a) and not (k in ZERO_E_FALTA and total_uf[k][j] == 0)
+                                  else None for j, a in enumerate(anos)]
                               for k in INDICADORES}}
         saida = {"uf": uf, "anos": anos, "indicadores": {k: {"nome": n, "unidade": u, "eventos": e}
                                                           for k, (n, u, e) in INDICADORES.items()},
                  "estado": estado, "municipios": lista}
         (SAIDA / f"{uf}.json").write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")))
         grandes += [{"uf": uf, **m} for m in lista if m["populacao"][-1] >= MINIMO_GRANDES]
+        indice += [[m["nome"], uf, m["cod"], m["populacao"][-1] or 0] for m in lista]
 
     assert not sem_par, f"municípios do Sinesp sem par no IBGE: {sem_par}"
+    # Índice para a busca de qualquer município do país: [nome, UF, código do IBGE, população]
+    indice.sort(key=lambda m: (sem_acento(m[0]), m[1]))
+    (SAIDA / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, separators=(",", ":")))
     grandes.sort(key=lambda m: (sem_acento(m["nome"]), m["uf"]))
     (SAIDA / "grandes.json").write_text(json.dumps(
         {"anos": anos, "minimo": MINIMO_GRANDES, "indicadores": {k: {"nome": n, "unidade": u, "eventos": e}
@@ -155,7 +160,7 @@ def main() -> None:
          "municipios": grandes}, ensure_ascii=False, separators=(",", ":")))
     tamanho = sum(f.stat().st_size for f in SAIDA.glob("*.json")) // 1024
     print(f"municipios/: {sum(len(json.loads(f.read_text())['municipios']) for f in SAIDA.glob('??.json'))} municípios, "
-          f"{len(grandes)} com {MINIMO_GRANDES:,} habitantes ou mais, anos {anos[0]} a {anos[-1]}, "
+          f"{len(grandes)} com {MINIMO_GRANDES:,} habitantes".replace(",", ".") + f" ou mais, anos {anos[0]} a {anos[-1]}, "
           f"{nulos} estado-ano-indicador sem dado, {tamanho} KB")
 
 

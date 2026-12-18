@@ -97,6 +97,14 @@ async function textoSemFalhas(p, nome) {
         ok(achou, `${modo}: ${parte}`);
       }
       await textoSemFalhas(p, modo);
+      if (modoBase === 'celular') {
+        // Menu do celular: as seções ficam atrás de um botão
+        ok(!(await p.isVisible('.topo nav')) && await p.isVisible('.menu-botao'), `${modo}: o menu começa fechado`);
+        await p.click('.menu-botao');
+        ok(await p.isVisible('.topo nav a[href="metodologia.html"]') && await p.getAttribute('.menu-botao', 'aria-expanded') === 'true', `${modo}: o botão abre o menu com todas as seções`);
+        await p.keyboard.press('Escape');
+        ok(!(await p.isVisible('.topo nav')), `${modo}: Esc fecha o menu`);
+      }
 
       if (pagina === '/rj.html' && modoBase === 'claro') {
         // Visão geral do RJ: todos os indicadores
@@ -108,9 +116,17 @@ async function textoSemFalhas(p, nome) {
       }
 
       if (pagina === '/' && modoBase === 'claro') {
+        // Panorama: indicador que nem todos os estados informam (o Brasil fica sem total)
+        await p.selectOption('#pn-indicador', 'mortes_esclarecer');
+        ok((await p.textContent('#pn-leitura')).includes('nem todos os estados informam'), 'Brasil: o panorama avisa quando o país não tem o total');
+        await p.selectOption('#pn-indicador', 'mvi');
         // Panorama: um estado e todos os indicadores
         await p.selectOption('#pn-lugar', 'BA');
         ok((await p.textContent('#pn-leitura')).startsWith('Bahia'), 'Brasil: o panorama troca para o estado escolhido');
+        // O estado escolhido numa seção vale para as outras
+        await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('Bahia'));
+        ok(await p.$eval('#es-uf', (x) => x.value) === 'BA' && await p.$eval('#ge-uf', (x) => x.value) === 'BA' && await p.$eval('#mu-uf', (x) => x.value) === 'BA',
+          'Brasil: o estado escolhido no panorama vale para estados, municípios e gasto');
         for (const k of await p.$$eval('#pn-indicador option', (os) => os.map((o) => o.value))) {
           await p.selectOption('#pn-indicador', k);
           ok(await p.locator('#pn-grafico svg path').count() > 0, `Brasil: indicador do panorama "${k}"`);
@@ -123,12 +139,25 @@ async function textoSemFalhas(p, nome) {
           ok(await p.locator('#mu-tabela tbody tr').count() > 100, `Brasil: municípios de MG, indicador "${k}"`);
         }
         await p.selectOption('#mu-indicador', 'homicidio');
-        await p.fill('#mu-busca', 'Belo Horizonte');
-        await p.dispatchEvent('#mu-busca', 'change');
-        await p.waitForSelector('#mu-grafico svg path', { state: 'attached' });
+        await p.fill('#mu-busca', '');
+        await p.type('#mu-busca', 'belo horizonte');
+        await p.waitForSelector('#mu-busca + .sugestoes li[role="option"]');
+        await p.press('#mu-busca', 'Enter');
+        await p.waitForFunction(() => document.querySelector('#mu-ficha').textContent.startsWith('Belo Horizonte'));
         ok((await p.textContent('#mu-ficha')).startsWith('Belo Horizonte (MG)'), 'Brasil: a ficha do município abre');
         ok((await p.evaluate(() => location.hash)).includes('mun=3106200'), 'Brasil: o link da consulta guarda o município');
         await textoSemFalhas(p, 'Brasil, depois de trocar panorama e municípios');
+        // Busca do topo: acha qualquer município, sem acento, e abre o estado dele
+        await p.type('#busca-cidade', 'sao goncalo rn');
+        await p.waitForSelector('#busca-cidade + .sugestoes li[role="option"]');
+        ok((await p.textContent('#busca-cidade + .sugestoes li[role="option"]')).startsWith('São Gonçalo do Amarante (RN)'), 'Brasil: a busca do topo acha o município sem acento e com a sigla');
+        await p.press('#busca-cidade', 'Enter');
+        await p.waitForFunction(() => document.querySelector('#mu-ficha').textContent.startsWith('São Gonçalo do Amarante (RN)'));
+        ok(await p.$eval('#mu-uf', (x) => x.value) === 'RN' && await p.$eval('#pn-lugar', (x) => x.value) === 'RN', 'Brasil: a busca do topo abre o município e leva as seções ao estado dele');
+        await p.fill('#busca-cidade', 'xyzw');
+        await p.waitForSelector('#busca-cidade + .sugestoes li.vazio');
+        ok(true, 'Brasil: a busca avisa quando não acha nada');
+        await p.press('#busca-cidade', 'Escape');
         // Estados: trocar o estado em destaque muda a leitura e o link
         const antes = await p.textContent('#es-leitura');
         await p.selectOption('#es-uf', 'SP');
