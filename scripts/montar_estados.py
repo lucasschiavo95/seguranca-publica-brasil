@@ -12,6 +12,8 @@ só aquele indicador fica em branco naquele estado e ano (e no total do Brasil).
 import json
 from pathlib import Path
 
+from montar_base import ipca_numero_indice
+
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
 SAIDA = RAIZ / "site" / "dados" / "estados.json"
@@ -91,17 +93,44 @@ def soma_ano(eventos: dict, nomes: list[str], ano: int) -> int | None:
     return sum(sum(m) for m in meses)
 
 
+PARTES_MSC = ("ativos", "inativos", "custeio", "investimento", "outros")
+MSC_TOLERANCIA = 0.10
+
+
+def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
+    """Gasto de cada estado com segurança, em reais do último mês do IPCA: o total da função 06
+    (DCA) e, dele, as aposentadorias e pensões (MSC). Ano sem dado ou sem os 12 meses de IPCA
+    fica None. Vem de gasto_estados.py."""
+    indice, mes_base = ipca_numero_indice()
+    fator = {a: indice[mes_base] / (sum(indice[f"{a}{m:02d}"] for m in range(1, 13)) / 12)
+             for a in anos if all(f"{a}{m:02d}" in indice for m in range(1, 13))}
+    dados = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
+    saida = {}
+    for cod, por_ano in dados.items():
+        total, inativos = [], []
+        for a in anos:
+            g = por_ano.get(str(a))
+            ok = g is not None and a in fator
+            total.append(round(g["dca"] * fator[a]) if ok else None)
+            # A separação só vale se a MSC estiver completa: a soma dela a até 10% da DCA
+            completa = ok and abs(sum(g[k] for k in PARTES_MSC) / g["dca"] - 1) <= MSC_TOLERANCIA
+            inativos.append(round(g["inativos"] * fator[a]) if completa else None)
+        saida[SIGLAS[cod]] = {"total": total, "inativos": inativos}
+    return saida, mes_base
+
+
 def main() -> None:
     base = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())
     serie = base["serie"]
     anos = anos_completos(serie)
     pop, nomes = populacao_uf(anos)
+    gasto, mes_base = gasto_uf(anos)
     ufs = []
     for uf in sorted(serie, key=lambda u: nomes[u]):
         valores = {k: [soma_ano(serie[uf], evs, a) for a in anos] for k, (_, _, evs) in INDICADORES.items()}
         cod = next(c for c, s in SIGLAS.items() if s == uf)
         ufs.append({"sigla": uf, "nome": nomes[uf], "regiao": REGIOES[cod[0]],
-                    "populacao": [pop[uf][a] for a in anos], "valores": valores})
+                    "populacao": [pop[uf][a] for a in anos], "valores": valores, "gasto": gasto[uf]})
     brasil = {"sigla": "BR", "nome": "Brasil", "regiao": "Brasil",
               "populacao": [sum(u["populacao"][i] for u in ufs) for i in range(len(anos))],
               "valores": {k: [None if any(u["valores"][k][i] is None for u in ufs) else sum(u["valores"][k][i] for u in ufs)
@@ -109,8 +138,10 @@ def main() -> None:
     SAIDA.write_text(json.dumps({
         "anos": anos,
         "indicadores": {k: {"nome": v[0], "unidade": v[1], "eventos": v[2]} for k, v in INDICADORES.items()},
-        "ufs": ufs, "brasil": brasil,
-        "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados"},
+        "ufs": ufs, "brasil": brasil, "mes_base_ipca": mes_base,
+        "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",
+                   "gasto": json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["fonte"],
+                   "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês"},
     }, ensure_ascii=False, separators=(",", ":")))
     print(f"estados.json: {len(ufs)} estados, {anos[0]} a {anos[-1]}, {SAIDA.stat().st_size // 1024} KB")
 

@@ -302,5 +302,20 @@ OK      RJ, homicídio em 2025: Sinesp acima do ISP, perto do ISP + encontros de
 OK      população do RJ na comparação = a do resto do site (diferença até 0,1%)
         iguais
 
+11. Gasto dos estados com segurança (SICONFI)
+
+OK      gasto de todos os 27 estados
+        27 estados
+OK      todos os estados com gasto de 2019 a 2025
+        completo
+OK      gasto do RJ na comparação = gasto da série do RJ
+        iguais
+AVISO   matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)
+        incompletas: 14 2022 (0%), 16 2022 (85%), 16 2025 (84%), 21 2019 (2%), 23 2019 (0%), 23 2020 (0%), 23 2021 (0%), 53 2019 (192%)
+OK      gasto por habitante do RJ na comparação = o da seção Gasto (diferença até 0,1%)
+        iguais
+OK      aposentadorias entre zero e o total em cada estado e ano
+        ok
+
 0 teste(s) falharam.
-3 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia
+4 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia; matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)

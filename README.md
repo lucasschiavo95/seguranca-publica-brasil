@@ -25,7 +25,9 @@ etapa de build.
   recuperados e policiais mortos em serviço, para o estado ou qualquer área, e a taxa de
   elucidação da letalidade violenta. A seção avisa que esses números medem trabalho da
   polícia, não quantidade de crime.
-- **Gasto:** o gasto do estado com segurança desde 2014 e a explicação do salto de 2022.
+- **Gasto:** o gasto do estado com segurança desde 2014, a explicação do salto de 2022 e o
+  gasto por habitante dos 27 estados ao lado da taxa de mortes violentas, com as
+  aposentadorias de policiais separadas.
 - **Metodologia:** `site/metodologia.html`, gerada a partir de [METODOLOGIA.md](METODOLOGIA.md),
   explica como cada número é calculado e como os dados foram conferidos.
 
@@ -93,7 +95,7 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 montar_estados.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 testar_dados.py
 ```
 
 `testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas

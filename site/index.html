@@ -263,7 +263,7 @@
 
     <section id="gasto" class="secao">
       <h2>Quanto o estado gasta com segurança</h2>
-      <p class="sub">Despesa do governo do estado com segurança pública (Polícia Militar, Polícia Civil, Bombeiros e outros), corrigida pela inflação, e a taxa do indicador escolhido no mesmo ano.</p>
+      <p class="sub">Despesa do governo do estado com segurança pública (Polícia Militar, Polícia Civil, Bombeiros e outros), corrigida pela inflação, e a taxa do indicador escolhido no mesmo ano. Mais abaixo, o RJ comparado com os outros estados.</p>
       <p id="gs-texto"></p>
       <div class="painel">
         <div class="painel-topo">
@@ -275,6 +275,32 @@
         <div class="grafico" id="gs-grafico"></div>
         <ol class="marcos" id="gs-marcos"></ol>
         <p class="aviso">Gasto e crime aparecerem juntos no tempo não mostra que um causou o outro: economia, política de segurança, decisões judiciais e a forma de registrar ocorrências mudam ao mesmo tempo.</p>
+      </div>
+      <div class="painel" id="gasto-estados">
+        <h3>Gasto por habitante e mortes violentas nos estados</h3>
+        <p class="sub">Cada ponto é um estado: quanto o governo estadual gastou com segurança por habitante (em reais de hoje) e a taxa de mortes violentas intencionais no mesmo ano, com dados do Sinesp.</p>
+        <div class="controles">
+          <label class="campo">Ano
+            <select id="ge-ano"></select>
+          </label>
+          <label class="campo">Gasto
+            <select id="ge-medida">
+              <option value="sem" selected>Sem aposentadorias e pensões</option>
+              <option value="total">Total da função segurança pública</option>
+            </select>
+          </label>
+        </div>
+        <p id="ge-leitura" class="leitura"></p>
+        <div class="grafico" id="ge-grafico"></div>
+        <p class="sub" id="ge-fora"></p>
+        <div class="controles">
+          <button type="button" id="ge-baixar">Baixar CSV de todos os anos</button>
+        </div>
+        <details class="tabela-detalhe">
+          <summary>Ver os estados em tabela</summary>
+          <div class="rolagem"><table id="ge-tabela"></table></div>
+        </details>
+        <p class="aviso">Cada estado organiza o orçamento de um jeito. Em alguns, como Minas Gerais e Rondônia, as aposentadorias e pensões de policiais entram na segurança pública; na maioria, entram na previdência. Por isso o padrão é o gasto sem elas. O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, pelo Fundo Constitucional do DF, e não aparece nas contas do DF. No Amapá, em Roraima e em Rondônia, parte dos policiais também é paga pela União, como servidores dos antigos territórios. E gastar mais não reduz mortes por si só: o gráfico mostra onde cada estado está, não o efeito do gasto.</p>
       </div>
       <div class="painel">
         <h3>O que explica o salto de 2022</h3>
@@ -295,7 +321,7 @@
         <li><b>População:</b> estimativas anuais do IBGE por município. 2022 e 2023, anos sem estimativa, são interpolados entre 2021 e 2024.</li>
         <li><b>Outros estados:</b> números que as secretarias estaduais enviam ao <a href="https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023">Sinesp</a>, do Ministério da Justiça, com a população de cada estado estimada pelo IBGE.</li>
         <li><b>Ação policial:</b> prisões, apreensões e veículos recuperados vêm do mesmo arquivo do ISP; armas apreendidas, policiais mortos e a taxa de elucidação, de arquivos próprios do ISP. Prisões e mandados contam pessoas; apreensões de drogas e veículos recuperados contam registros.</li>
-        <li><b>Gasto:</b> despesa liquidada do governo do estado com segurança pública, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>) e corrigida pelo IPCA.</li>
+        <li><b>Gasto:</b> despesa liquidada do governo do estado com segurança pública, declarada ao Tesouro Nacional (<a href="https://siconfi.tesouro.gov.br/">SICONFI</a>) e corrigida pelo IPCA. Na comparação entre os estados, as aposentadorias e pensões de policiais saem da conta pela Matriz de Saldos Contábeis, que traz a despesa por tipo.</li>
         <li><b>Conferência:</b> os totais são comparados com os arquivos oficiais do ISP para o estado e os municípios a cada atualização. <a href="conferencia.txt">Resultado da última conferência</a>.</li>
         <li><b>Atualização:</b> toda segunda-feira o site baixa os dados de novo e só publica a nova versão se todas as conferências passarem.</li>
       </ul>

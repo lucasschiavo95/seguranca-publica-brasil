@@ -22,6 +22,7 @@ conferências descritas no fim deste documento.
 | Taxa de elucidação da letalidade violenta, por semestre | ISP-RJ | `base_elucidacao.csv` (no site do ISP, `base_elucidacao..csv`) |
 | Os 27 estados, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
 | População dos estados | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_uf.json` |
+| Gasto dos 27 estados com segurança, desde 2019 | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado | somados em `dados/gasto_uf.json` por `scripts/gasto_estados.py` |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
 
 `scripts/baixar.sh` baixa todos os arquivos para `dados/brutos/`.
@@ -267,6 +268,39 @@ com a mesma taxa (em geral zero) dividem a posição.
   corrente (`scripts/somar_sinesp.py` e `scripts/montar_estados.py`). Se o download falhar, o
   site continua com o que já estava somado.
 
+## Gasto dos estados com segurança
+
+A seção Gasto compara o gasto por habitante dos governos estaduais com a taxa de mortes
+violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o último ano com DCA.
+
+- **Total:** despesa liquidada na função 06 (Segurança Pública) da DCA, Anexo I-E, de cada
+  estado, corrigida pelo IPCA como o gasto do RJ e dividida pela estimativa de população do
+  IBGE.
+- **Sem aposentadorias e pensões (o padrão):** cada estado decide onde pagar os policiais
+  aposentados, os da reserva e os pensionistas. A maioria os paga na função 09 (Previdência
+  Social), mas Minas Gerais põe cerca de 40% do seu gasto com segurança nessas despesas, e
+  Rondônia, cerca de 18%. O Rio Grande do Norte (2023 e 2024) e Sergipe (2021) também as
+  puseram por um tempo. Com elas, Minas gasta por habitante tanto quanto o RJ (em 2025,
+  R$ 1.041 e R$ 1.037); sem elas, R$ 637, contra R$ 1.016 do RJ. O site tira da DCA o que a Matriz de Saldos Contábeis (MSC) de
+  dezembro registra na função 06 como pessoal (grupo 1) nos elementos 01 (aposentadorias,
+  reserva remunerada e reformas), 03 (pensões) e 05 (outros benefícios previdenciários). A
+  despesa liquidada é o saldo das contas 6.2.2.1.3.03 e 6.2.2.1.3.04, sem a despesa
+  intraorçamentária (modalidade 91), como na DCA.
+- **MSC incompleta:** em alguns estados e anos a soma da MSC fica a mais de 10% da DCA
+  (Ceará de 2019 a 2021, Maranhão e Distrito Federal em 2019, Roraima em 2022, Amapá em 2022 e
+  2025). Ali as aposentadorias não são separadas, e o estado sai do gráfico no modo padrão; no
+  modo "total" ele aparece.
+- **Distrito Federal fora do gráfico:** a União paga a maior parte das polícias Civil e
+  Militar e dos bombeiros do DF pelo Fundo Constitucional do Distrito Federal, que é despesa
+  federal e não aparece na DCA do DF. O DF fica na tabela, com o aviso.
+- **Antigos territórios:** no Amapá, em Roraima e em Rondônia, parte dos policiais é paga
+  pela União, como servidores dos antigos territórios. O gasto desses estados fica, por isso,
+  abaixo do custo real das suas polícias.
+- **Atualização:** a MSC tem cerca de 30 mil linhas por estado e ano, e a API do SICONFI não
+  filtra por conta. `scripts/gasto_estados.py` baixa as páginas numa pasta temporária, soma e
+  apaga; o resultado fica em `dados/gasto_uf.json`. A atualização semanal baixa de novo só os
+  dois últimos anos, que ainda podem ser corrigidos pelos estados.
+
 ## Ação policial
 
 Estes números contam o que a polícia registrou ter feito: prisões, apreensões e veículos
@@ -358,7 +392,13 @@ inconsistências do próprio ISP.
    - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
      roubo e furto de veículo.
    - A população do RJ na comparação é a mesma do resto do site.
-9. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
+9. **Gasto dos estados:**
+   - O gasto do RJ na comparação é igual ao da série do RJ, em reais e por habitante.
+   - Os 27 estados têm gasto em todos os anos da comparação.
+   - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
+     aviso e as aposentadorias não são separadas.
+   - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
+10. **Comparação com o que o ISP divulgou:** os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP. As diferenças de 1 a 3 registros vêm das revisões que o
    ISP faz depois de divulgar um mês.
 
@@ -377,7 +417,7 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 montar_estados.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 testar_dados.py
 ```
 
 ## Como o site se atualiza
@@ -410,6 +450,9 @@ já publicados também mudam quando o ISP os revisa.
 - **Gasto:** é só o do governo do estado. A divisão do gasto em subfunções (policiamento,
   informação e inteligência etc.) muda de critério entre os anos, por isso o site usa só o
   total.
+- **Gasto entre estados:** além das aposentadorias, os estados diferem em quanto da
+  segurança é paga por municípios e pela União, e no custo de vida. A comparação mostra onde
+  cada estado está, não quanto vale cada real gasto.
 - **Gasto e crime juntos não mostram causa:** os dois mudam ao mesmo tempo por muitos
   motivos, como a economia, as decisões judiciais (a ADPF 635, por exemplo), a política de
   segurança e a forma de registrar.

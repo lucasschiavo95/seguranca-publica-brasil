@@ -347,6 +347,43 @@ difs = [(a, rj["populacao"][i], pop_isp.get(str(a))) for i, a in enumerate(anos_
 teste("população do RJ na comparação = a do resto do site (diferença até 0,1%)", not difs,
       f"diferentes: {difs}" if difs else "iguais")
 
+mostrar("\n11. Gasto dos estados com segurança (SICONFI)\n")
+from montar_estados import MSC_TOLERANCIA, PARTES_MSC  # noqa: E402
+
+guf = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
+teste("gasto de todos os 27 estados", len(guf) == 27, f"{len(guf)} estados")
+anos_g = sorted({int(a) for v in guf.values() for a in v})
+faltam = [(uf, a) for uf, v in guf.items() for a in anos_g if str(a) not in v]
+teste(f"todos os estados com gasto de {anos_g[0]} a {anos_g[-1]}", not faltam, f"faltam: {faltam}" if faltam else "completo")
+# O gasto do RJ na comparação = o da série do RJ (os dois vêm da DCA)
+rj_dca = {r["ano"]: r["gasto_nominal"] for r in gasto["anos"]}
+difs = [(a, v["dca"], rj_dca[int(a)]) for a, v in guf["33"].items() if int(a) in rj_dca and abs(v["dca"] - rj_dca[int(a)]) > 1]
+teste("gasto do RJ na comparação = gasto da série do RJ", not difs, f"diferentes: {difs}" if difs else "iguais")
+# A MSC (despesa por tipo) deve somar perto da DCA; onde não soma, as aposentadorias não são separadas
+incompletas = []
+for cod, v in guf.items():
+    for a, g in v.items():
+        r = sum(g[k] for k in PARTES_MSC) / g["dca"]
+        if abs(r - 1) > MSC_TOLERANCIA:
+            incompletas.append(f"{cod} {a} ({r:.0%})")
+teste("matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)",
+      not incompletas, f"incompletas: {', '.join(incompletas)}" if incompletas else "todas completas", aviso=True)
+# No site: gasto por habitante do RJ = o da série do RJ; inativos em branco onde a MSC está incompleta
+rj_e = next(u for u in est["ufs"] if u["sigla"] == "RJ")
+porhab = {r["ano"]: r["gasto_real_por_habitante"] for r in gasto["anos"]}
+difs = [(a, round(rj_e["gasto"]["total"][i] / rj_e["populacao"][i], 2), porhab[a]) for i, a in enumerate(est["anos"])
+        if rj_e["gasto"]["total"][i] is not None and a in porhab
+        and abs(rj_e["gasto"]["total"][i] / rj_e["populacao"][i] / porhab[a] - 1) > 0.001]
+teste("gasto por habitante do RJ na comparação = o da seção Gasto (diferença até 0,1%)", not difs,
+      f"diferentes: {difs}" if difs else "iguais")
+erros = []
+for u in est["ufs"]:
+    for i, a in enumerate(est["anos"]):
+        tot, ina = u["gasto"]["total"][i], u["gasto"]["inativos"][i]
+        if tot is not None and ina is not None and not 0 <= ina <= tot:
+            erros.append((u["sigla"], a))
+teste("aposentadorias entre zero e o total em cada estado e ano", not erros, f"fora: {erros}" if erros else "ok")
+
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
 cabecalho = [

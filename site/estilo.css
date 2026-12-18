@@ -294,3 +294,4 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .topo, .controles, .acoes, .pular { display: none; }
   .painel { break-inside: avoid; }
 }
+#ge-tabela caption { caption-side: top; text-align: left; color: var(--texto-2); font-size: 0.85rem; padding: 0.25rem 0 0.5rem; }

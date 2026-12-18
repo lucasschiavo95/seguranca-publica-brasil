@@ -46,6 +46,7 @@ jobs:
           python3 decompor_gasto.py
           python3 montar_site.py
           python3 somar_sinesp.py
+          python3 gasto_estados.py
           python3 montar_estados.py
 
       - name: Conferir os dados
