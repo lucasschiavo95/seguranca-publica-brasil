@@ -28,8 +28,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "dados" / "brutos" / "sinesp"
 SAIDA = RAIZ / "dados" / "sinesp_uf.json"
 SAIDA_MUN = RAIZ / "dados" / "sinesp_mun.json"
-COLUNAS = ("uf", "municipio", "evento", "data_referencia", "total_vitima", "total", "abrangencia", "feminino", "masculino",
-           "nao_informado", "arma")
+COLUNAS = ("uf", "municipio", "evento", "data_referencia", "total_vitima", "total", "abrangencia", "arma")
 # Eventos guardados (os demais, como vistorias e atendimentos dos bombeiros, ficam de fora)
 EVENTOS = {
     "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
@@ -38,13 +37,7 @@ EVENTOS = {
     "Mortes a esclarecer (sem indício de crime)", "Arma de Fogo Apreendida", "Pessoa Desaparecida",
     "Morte no trânsito ou em decorrência dele (exceto homicídio doloso)", "Mandado de prisão cumprido",
 }
-# Detalhes guardados como eventos à parte, com o nome do evento seguido de " | ":
-# as vítimas por sexo das mortes violentas, e os fuzis entre as armas apreendidas
-POR_SEXO = {
-    "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
-    "Morte por intervenção de Agente do Estado",
-}
-SEXOS = {"feminino": "mulheres", "masculino": "homens", "nao_informado": "sexo não informado"}
+# Os fuzis entre as armas apreendidas ficam como um evento à parte: "Arma de Fogo Apreendida | fuzil"
 # Eventos que o Sinesp traz por município (os outros vêm só com o total do estado)
 MUNICIPAIS = {
     "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
@@ -83,9 +76,6 @@ def somar(arquivo: Path) -> tuple[int, dict, dict]:
             nome = (l[i["municipio"]] or "").strip()
             assert nome, f"{arquivo.name}: {uf} {ev} {mes} sem município"
             mun[uf][nome][ev] += (l[i["total_vitima"]] or 0) + (l[i["total"]] or 0)
-        if ev in POR_SEXO:
-            for coluna, nome in SEXOS.items():
-                vitimas[uf][f"{ev} | {nome}"][mes] += l[i[coluna]] or 0
         if ev == "Arma de Fogo Apreendida":
             # Soma zero nas outras armas, para o mês sem fuzil ficar 0 e não em branco
             fuzil = (l[i["arma"]] or "").strip() == "Fuzil"

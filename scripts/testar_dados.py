@@ -20,7 +20,7 @@ from pathlib import Path
 
 from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
-from montar_estados import ZERO_E_FALTA
+from montar_estados import INDICADORES as INDICADORES_UF, ZERO_E_FALTA
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -76,13 +76,16 @@ regras = {
 for total, partes in regras.items():
     erradas = [l for l in cisp if abs(n(l, total) - sum(n(l, p) for p in partes)) > 0.5]
     meses_errados = sorted({chave(l) for l in erradas})
-    teste(f"{total} = {' + '.join(partes) if len(partes) < 6 else 'soma das partes'}", not erradas,
+    titulo = ("homicídio doloso + lesão corporal seguida de morte + latrocínio + morte por intervenção"
+              if total == "letalidade_violenta" else " + ".join(partes) if len(partes) < 6 else "soma das partes")
+    teste(f"{total} = {titulo}", not erradas,
           f"{len(erradas)} de {len(cisp)} linhas não fecham"
           + (f", nos meses {', '.join(meses_errados)} (erro do ISP; o site usa o total publicado)" if erradas else ""),
           aviso=total == "total_furtos")
 for c, desde in COLUNA_PROPRIA_DESDE.items():
     antes = [l for l in cisp if n(l, c) and not existe(c, chave(l))]
-    teste(f"{c} aparece em coluna própria só a partir de {desde} (Lei 14.994/2024)", not antes,
+    nome = "tentativa de homicídio" if c.startswith("tentativa") else "homicídio doloso"
+    teste(f"coluna nova de {nome} só a partir de {desde} (Lei 14.994/2024)", not antes,
           f"{len(antes)} linhas com valor antes de {desde}")
 # Quando a tentativa de feminicídio ganhou coluna própria, a tentativa de homicídio somada a ela
 # não deve ter caído de repente (sinal de que o ISP a tirou da tentativa de homicídio)
@@ -91,7 +94,7 @@ for l in cisp:
     th[chave(l)] += valor(l, "tentat_hom")
 antes = sum(th[m] for m in ("2024-07", "2024-08", "2024-09")) / 3
 depois = sum(th[m] for m in ("2024-10", "2024-11", "2024-12")) / 3
-teste("tentativa de homicídio + de feminicídio sem quebra em out/2024", abs(depois / antes - 1) < 0.15,
+teste("tentativa de homicídio sem quebra em out/2024", abs(depois / antes - 1) < 0.15,
       f"média de jul. a set. de 2024: {antes:.0f}; de out. a dez.: {depois:.0f}")
 
 mostrar("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
@@ -310,7 +313,7 @@ difs = []
 for u in est["ufs"]:
     for k, ind in est["indicadores"].items():
         for i, a in enumerate(anos_uf):
-            meses = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in ind["eventos"]]
+            meses = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in INDICADORES_UF[k][2]]
             esperado = None if any(m is None or None in m for m in meses) else sum(sum(m) for m in meses)
             if k in ZERO_E_FALTA and esperado == 0:
                 esperado = None  # zero no ano inteiro: o estado não informou
@@ -354,24 +357,6 @@ difs = [(a, rj["populacao"][i], pop_isp.get(str(a))) for i, a in enumerate(anos_
 teste("população do RJ na comparação = a do resto do site (diferença até 0,1%)", not difs,
       f"diferentes: {difs}" if difs else "iguais")
 
-# Vítimas por sexo: mulheres + homens + sexo não informado = total, em cada evento, estado e mês
-sinesp = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())["serie"]
-from somar_sinesp import POR_SEXO, SEXOS  # noqa: E402
-difs = []
-for uf_s, evs in sinesp.items():
-    for ev in POR_SEXO:
-        for a_s, meses_s in evs.get(ev, {}).items():
-            if int(a_s) < est["anos"][0]:
-                continue
-            partes = [evs.get(f"{ev} | {n}", {}).get(a_s) for n in SEXOS.values()]
-            for m_i, v in enumerate(meses_s):
-                if v is not None and (None in partes or sum(p_[m_i] or 0 for p_ in partes) != v):
-                    difs.append((uf_s, ev, a_s, m_i + 1))
-teste("vítimas por sexo somam o total (mortes violentas, cada estado e mês)", not difs,
-      f"diferentes: {difs[:5]}" if difs else "iguais")
-fora = [(u["sigla"], round(u["mulheres"][i] / u["populacao"][i], 3)) for u in est["ufs"] for i in range(len(est["anos"]))
-        if not 0.46 <= u["mulheres"][i] / u["populacao"][i] <= 0.54]
-teste("mulheres entre 46% e 54% da população de cada estado", not fora, f"fora: {fora[:5]}" if fora else "ok")
 # Fuzis: RJ no Sinesp contra o ISP (o ISP revisa meses depois de enviar ao Sinesp)
 fz_isp = {}
 acoes = json.loads((SITE / "acoes.json").read_text())
@@ -473,9 +458,9 @@ nos_arquivos = {(m["cod"], m["nome"], uf) for uf, d in arquivos_mun.items() for 
 teste("índice da busca = todos os municípios, cada um uma vez",
       len(indice) == len(nos_arquivos) and {(c, n, u) for n, u, c, _ in indice} == nos_arquivos,
       f"{len(indice)} no índice, {len(nos_arquivos)} nos arquivos")
-# Conferência com o ISP: homicídio (com feminicídio) da capital do RJ no Sinesp e no ISP
+# Conferência com o ISP: homicídio doloso da capital do RJ no Sinesp e no ISP
 rio = next(m for m in arquivos_mun["RJ"]["municipios"] if m["cod"] == "3304557")
-mostrar(f"INFO    capital do RJ, homicídio doloso + feminicídio no Sinesp: "
+mostrar(f"INFO    capital do RJ, homicídio doloso no Sinesp: "
         f"{dict(zip(arquivos_mun['RJ']['anos'], rio['valores']['homicidio']))}")
 
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))

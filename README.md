@@ -96,7 +96,6 @@ e o GitHub avisa por e-mail. O resultado da última conferência fica em
 | Limites dos municípios, para o mapa | IBGE, via [geodata-br](https://github.com/tbrugz/geodata-br) (domínio público, CC0) |
 | Armas apreendidas, policiais mortos e taxa de elucidação | ISP-RJ, `ArmasApreendidasEvolucaoCisp.csv`, `PoliciaisMortos.csv` e `base_elucidacao..csv` |
 | Os 27 estados | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça; população dos estados do IBGE (SIDRA 6579) |
-| Mulheres em cada estado | IBGE, Censo 2022 (SIDRA 9514) |
 | Gasto dos 27 estados com segurança | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado |
 | Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
 
@@ -169,8 +168,8 @@ com a atualização semanal; para refazê-las com o último ano completo, rode
 - **População:** estimativas anuais do IBGE, no site e na parte de gasto; 2022 e 2023 são
   interpolados entre 2021 e 2024, porque o Censo 2022 contou menos gente que as estimativas de
   antes e de depois.
-- **Feminicídio:** desde outubro de 2024 o ISP conta o feminicídio fora do homicídio doloso.
-  O site soma os dois para a série de homicídio continuar comparável.
+- **Homicídio doloso:** desde outubro de 2024 o ISP publica parte dos homicídios numa coluna à
+  parte. O site soma as duas para a série de homicídio contar todas as vítimas, como antes.
 - **Gasto:** só o governo do estado. O gasto das prefeituras e o da União não entram. A
   divisão em subfunções muda de critério entre os anos, por isso só o total é usado.
 - **Correlação não é causa:** gasto e crime aparecerem juntos no tempo não mostra que um

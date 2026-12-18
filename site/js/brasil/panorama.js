@@ -4,7 +4,7 @@ import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal } fr
 import { DESCRICOES_UF } from '../textos.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
-const ORDEM = ['mvi', 'homicidio', 'mvi_mulheres', 'morte_intervencao', 'latrocinio', 'tentativa_homicidio', 'estupro',
+const ORDEM = ['mvi', 'homicidio', 'morte_intervencao', 'latrocinio', 'tentativa_homicidio', 'estupro',
   'roubo_veiculo', 'furto_veiculo', 'roubo_carga', 'mortes_esclarecer', 'transito', 'desaparecidos', 'armas', 'fuzis', 'mandados'];
 const CARTOES = [
   ['mvi', 'Mortes violentas intencionais'], ['morte_intervencao', 'Mortes causadas por policiais e outros agentes do Estado'],
@@ -30,7 +30,7 @@ export function panorama(E, M) {
   $('#lede').replaceChildren(
     `Entre ${nomeMesLongo(mBr[mBr.length - 12])} e ${nomeMesLongo(ultimo)}, o Brasil registrou `,
     el('b', { text: f0(a) }),
-    ' mortes violentas intencionais (homicídios, feminicídios, latrocínios, mortes causadas por policiais e outras), ',
+    ' mortes violentas intencionais (homicídios, latrocínios, mortes causadas por policiais e outras), ',
     el('b', { text: `${f1(Math.abs(v))}%` }),
     `${v < 0 ? ' a menos' : ' a mais'} que nos 12 meses anteriores: cerca de ${f1(a / pop * 1e5)} por 100 mil habitantes.`);
 

@@ -35,7 +35,7 @@ def sem_acento(texto: str) -> str:
 INDICADORES = {
     # Mortes violentas
     "letalidade_violenta": "Letalidade violenta",
-    "hom_doloso": "Homicídio doloso (inclui feminicídio)",
+    "hom_doloso": "Homicídio doloso",
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",
     # Violência contra a pessoa

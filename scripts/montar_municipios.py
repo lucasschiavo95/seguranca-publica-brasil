@@ -46,7 +46,7 @@ MORTES = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocí
 # Indicador: (nome, unidade, eventos do Sinesp somados)
 INDICADORES = {
     "mortes_violentas": ("Mortes violentas (sem as causadas por agentes do Estado)", "vítimas", MORTES),
-    "homicidio": ("Homicídio doloso (inclui feminicídio)", "vítimas", ["Homicídio doloso", "Feminicídio"]),
+    "homicidio": ("Homicídio doloso", "vítimas", ["Homicídio doloso", "Feminicídio"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
     "tentativa_homicidio": ("Tentativa de homicídio", "vítimas",
                             ["Tentativa de homicídio", "Tentativa de feminicídio"]),
@@ -142,8 +142,8 @@ def main() -> None:
                   "valores": {k: [total_uf[k][j] if completo(uf, k, a) and not (k in ZERO_E_FALTA and total_uf[k][j] == 0)
                                   else None for j, a in enumerate(anos)]
                               for k in INDICADORES}}
-        saida = {"uf": uf, "anos": anos, "indicadores": {k: {"nome": n, "unidade": u, "eventos": e}
-                                                          for k, (n, u, e) in INDICADORES.items()},
+        saida = {"uf": uf, "anos": anos, "indicadores": {k: {"nome": n, "unidade": u}
+                                                          for k, (n, u, _) in INDICADORES.items()},
                  "estado": estado, "municipios": lista}
         (SAIDA / f"{uf}.json").write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")))
         grandes += [{"uf": uf, **m} for m in lista if m["populacao"][-1] >= MINIMO_GRANDES]
@@ -155,8 +155,8 @@ def main() -> None:
     (SAIDA / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, separators=(",", ":")))
     grandes.sort(key=lambda m: (sem_acento(m["nome"]), m["uf"]))
     (SAIDA / "grandes.json").write_text(json.dumps(
-        {"anos": anos, "minimo": MINIMO_GRANDES, "indicadores": {k: {"nome": n, "unidade": u, "eventos": e}
-                                                                for k, (n, u, e) in INDICADORES.items()},
+        {"anos": anos, "minimo": MINIMO_GRANDES, "indicadores": {k: {"nome": n, "unidade": u}
+                                                                for k, (n, u, _) in INDICADORES.items()},
          "municipios": grandes}, ensure_ascii=False, separators=(",", ":")))
     tamanho = sum(f.stat().st_size for f in SAIDA.glob("*.json")) // 1024
     print(f"municipios/: {sum(len(json.loads(f.read_text())['municipios']) for f in SAIDA.glob('??.json'))} municípios, "

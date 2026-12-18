@@ -26,7 +26,6 @@ conferências descritas no fim deste documento.
 | Os 27 estados e os municípios, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
 | População dos estados | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_uf.json` |
 | População de todos os municípios do país | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_municipios_br.json` |
-| Mulheres e homens em cada estado | IBGE, Censo 2022 (SIDRA, tabela 9514) | `pop_sexo_uf.json` |
 | Gasto dos 27 estados com segurança, desde 2019 | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado | somados em `dados/gasto_uf.json` por `scripts/gasto_estados.py` |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
 
@@ -60,12 +59,12 @@ O site tem 27 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia 
 | Indicador no site | Como o ISP conta | Unidade |
 |---|---|---|
 | **Mortes violentas** | | |
-| Letalidade violenta | Homicídio doloso + feminicídio + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
-| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio (veja abaixo) | vítimas |
+| Letalidade violenta | Homicídio doloso + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
+| Homicídio doloso | Homicídio doloso, com a coluna à parte criada em outubro de 2024 (veja abaixo) | vítimas |
 | Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
 | Latrocínio | Roubo seguido de morte | vítimas |
 | **Violência contra a pessoa** | | |
-| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio (veja abaixo) | vítimas |
+| Tentativa de homicídio | Tentativa de homicídio, com a coluna à parte criada em outubro de 2024 (veja abaixo) | vítimas |
 | Lesão corporal dolosa | Agressão intencional com ferimento | vítimas |
 | Estupro | Estupro | vítimas |
 | Ameaça | Ameaça | vítimas |
@@ -94,17 +93,12 @@ O site tem 27 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia 
 
 Cuidados com indicadores específicos:
 
-- **Feminicídio:** desde outubro de 2024 o feminicídio é crime autônomo (Lei federal
-  14.994/2024), e o ISP passou a contá-lo à parte do homicídio doloso. Antes, os feminicídios
-  estavam dentro do homicídio doloso. Para a série não cair de forma artificial em outubro de
-  2024, o site soma as duas colunas. A letalidade violenta do ISP já inclui o feminicídio.
-  O feminicídio não aparece como indicador à parte: a série própria só começa em outubro de
-  2024, curta demais para comparar com os anos anteriores. Quem quiser a série pode usar a
-  coluna `feminicidio` do arquivo do ISP.
-- **Tentativa de feminicídio:** pela mesma lei, desde outubro de 2024 o ISP publica a tentativa
-  de feminicídio à parte da tentativa de homicídio. O site soma as duas na tentativa de
-  homicídio. Somadas, a série não tem quebra (média de 345 por mês de julho a setembro de 2024
-  e de 346 de outubro a dezembro), sinal de que o ISP de fato tirou uma da outra.
+- **Homicídio doloso e tentativa de homicídio:** desde outubro de 2024 (Lei federal
+  14.994/2024), o ISP publica parte dos homicídios dolosos e das tentativas de homicídio em
+  colunas novas, à parte. O site soma as colunas novas às antigas, para a série não cair de
+  forma artificial em outubro de 2024: o homicídio doloso conta todas as vítimas, como antes.
+  A letalidade violenta do ISP já inclui todas. Somadas, a tentativa de homicídio não tem
+  quebra (média de 345 por mês de julho a setembro de 2024 e de 346 de outubro a dezembro).
 - **Crimes que dependem de a vítima ir à delegacia,** como estelionato, ameaça e furto, mudam
   também quando fica mais fácil ou mais difícil registrar. Uma alta pode ser mais crime, mais
   registro ou as duas coisas.
@@ -240,18 +234,17 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 
 | Indicador | Eventos do Sinesp somados |
 |---|---|
-| Mortes violentas intencionais | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
-| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
+| Mortes violentas intencionais | Homicídio doloso + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
+| Homicídio doloso | Homicídio doloso |
 | Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
 | Latrocínio | Roubo seguido de morte |
-| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio |
+| Tentativa de homicídio | Tentativa de homicídio |
 | Estupro | Estupro + estupro de vulnerável |
 | Roubo de veículo, furto de veículo, roubo de carga | O evento de mesmo nome |
 | Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
 | Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
 | Pessoas desaparecidas | Pessoa desaparecida |
 | Armas de fogo apreendidas | Arma de fogo apreendida |
-| Mortes violentas intencionais de mulheres | Os eventos das mortes violentas intencionais, só as vítimas do sexo feminino |
 | Fuzis apreendidos | Arma de fogo apreendida, só as do tipo fuzil |
 
 - **Mortes violentas intencionais** é o mesmo conjunto que o Anuário do Fórum Brasileiro de
@@ -261,13 +254,6 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   estimativa do IBGE para cada estado, com 2022 e 2023 interpolados entre 2021 e 2024, como
   nos municípios. O Brasil é a soma dos 27 estados. No ranking ele não
   ocupa posição: aparece como uma linha tracejada de referência que corta as barras.
-- **Mulheres:** a taxa de mortes violentas de mulheres é por 100 mil mulheres. O IBGE não
-  estima a população por sexo a cada ano, então o site multiplica a estimativa do estado
-  pela proporção de mulheres no Censo 2022 (SIDRA, tabela 9514), que muda pouco de um ano
-  para outro. O Sinesp tem também vítimas de sexo não informado (5% das mortes violentas do
-  RJ em 2025 e 12% das de Goiás); onde essa parcela é grande, a taxa de mulheres fica abaixo
-  da real. O Sinesp não informa a idade das vítimas de mortes violentas: o campo de faixa
-  etária só vem preenchido para pessoas desaparecidas e localizadas.
 - **Fuzis:** o tipo de arma vem na própria linha do Sinesp. No RJ, os fuzis do Sinesp são
   iguais aos do ISP (922 no ISP e 924 no Sinesp em 2025, por revisão de meses).
 - **Período:** um ano só entra se os 27 estados tiverem os 12 meses de homicídio, nenhum com
@@ -296,8 +282,7 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   letalidade violenta do resto do site. O roubo de carga também difere desde 2023.
 - **Cuidados:** cada estado registra e classifica as ocorrências do seu jeito, e a qualidade
   dos dados varia. Onde há muitas mortes a esclarecer, homicídios podem estar escondidos nessa
-  categoria. O feminicídio ainda é classificado de formas muito diferentes entre os estados; por isso ele
-  entra somado ao homicídio doloso, e não à parte.
+  categoria.
 - **Atualização:** cada planilha anual do Sinesp tem cerca de 25 MB. Os anos já somados ficam
   em `dados/sinesp_uf.json`, e a atualização semanal baixa de novo só o ano passado e o
   corrente (`scripts/somar_sinesp.py` e `scripts/montar_estados.py`). Se o download falhar, o
@@ -305,18 +290,18 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 
 ## Municípios
 
-O Sinesp traz por município só uma parte dos eventos: homicídio doloso, feminicídio,
-latrocínio, lesão corporal seguida de morte, tentativa de homicídio e de feminicídio, mortes
+O Sinesp traz por município só uma parte dos eventos: homicídio doloso,
+latrocínio, lesão corporal seguida de morte, tentativa de homicídio, mortes
 no trânsito, mortes a esclarecer e mandados de prisão cumpridos. Estupro, roubos, furtos,
 armas apreendidas e mortes por intervenção de agentes do Estado vêm só com o total do estado.
 Por isso a seção de municípios tem estes indicadores:
 
 | Indicador | Eventos do Sinesp somados |
 |---|---|
-| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + feminicídio + latrocínio + lesão corporal seguida de morte |
-| Homicídio doloso (inclui feminicídio) | Homicídio doloso + feminicídio |
+| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
+| Homicídio doloso | Homicídio doloso |
 | Latrocínio | Roubo seguido de morte |
-| Tentativa de homicídio | Tentativa de homicídio + tentativa de feminicídio |
+| Tentativa de homicídio | Tentativa de homicídio |
 | Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
 | Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
 | Mandados de prisão cumpridos | Mandado de prisão cumprido |
@@ -468,8 +453,6 @@ inconsistências do próprio ISP.
    - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
      roubo e furto de veículo.
    - A população do RJ na comparação é a mesma do resto do site.
-   - Nas mortes violentas, mulheres, homens e vítimas de sexo não informado somam o total em
-     cada evento, estado e mês, e as mulheres ficam entre 46% e 54% da população de cada estado.
    - Os fuzis apreendidos do RJ no Sinesp são iguais aos do ISP, com diferença de até 1%.
 9. **Gasto dos estados:**
    - O gasto do RJ na comparação é igual ao da série do RJ, em reais e por habitante.

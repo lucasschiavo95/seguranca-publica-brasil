@@ -16,8 +16,8 @@ export const DESCRICOES_ACOES = {
 };
 // Página do RJ: indicadores de crime do ISP
 export const DESCRICOES = {
-  letalidade_violenta: 'Mortes violentas intencionais: homicídios dolosos e feminicídios, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. Conta vítimas.',
-  hom_doloso: 'Assassinatos intencionais, incluindo feminicídios. Desde outubro de 2024 o ISP publica o feminicídio à parte; aqui os dois são somados para a série continuar comparável. Conta vítimas.',
+  letalidade_violenta: 'Mortes violentas intencionais: homicídios dolosos, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. Conta vítimas.',
+  hom_doloso: 'Assassinatos intencionais, de todas as vítimas. Conta vítimas.',
   hom_por_interv_policial: 'Pessoas mortas por policiais ou outros agentes do Estado em serviço. Conta vítimas.',
   latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
   total_roubos: 'Todos os roubos, isto é, subtrações com violência ou ameaça: na rua, de veículo, de carga, a comércio, a residência e outros. Conta casos.',
@@ -50,8 +50,8 @@ export const AVISOS = {
 };
 // Página do Brasil: indicadores do Sinesp por estado
 export const DESCRICOES_UF = {
-  mvi: 'Homicídio doloso, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. É o que mais se parece com a letalidade violenta do ISP. Conta vítimas.',
-  homicidio: 'Homicídio doloso e feminicídio somados. Conta vítimas.',
+  mvi: 'Homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. É o que mais se parece com a letalidade violenta do ISP. Conta vítimas.',
+  homicidio: 'Assassinatos intencionais, de todas as vítimas. Conta vítimas.',
   morte_intervencao: 'Mortes causadas por policiais e outros agentes do Estado, informadas pela secretaria estadual. Conta vítimas.',
   latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
   tentativa_homicidio: 'Tentativas de assassinato em que a vítima sobreviveu. Conta vítimas.',
@@ -63,13 +63,12 @@ export const DESCRICOES_UF = {
   transito: 'Mortes no trânsito e em decorrência dele, exceto homicídio doloso, informadas pela secretaria estadual. Conta vítimas.',
   desaparecidos: 'Registros de desaparecimento de pessoas. Conta vítimas.',
   armas: 'Armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
-  mvi_mulheres: 'Mulheres vítimas de mortes violentas intencionais (homicídio, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado). A taxa é por 100 mil mulheres. Inclui as vítimas de feminicídio e também as mulheres mortas em outras circunstâncias.',
   fuzis: 'Fuzis entre as armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
   mandados: 'Mandados de prisão cumpridos pelas polícias estaduais. Mede o trabalho da polícia, não a quantidade de crime. Conta mandados.',
 };
 // Página do Brasil: indicadores do Sinesp por município (os iguais aos dos estados vêm de lá)
 export const DESCRICOES_MUN = {
-  mortes_violentas: 'Homicídio doloso, feminicídio, latrocínio e lesão corporal seguida de morte. Sem as mortes causadas por policiais e outros agentes do Estado, que o Sinesp só publica por estado. Conta vítimas.',
+  mortes_violentas: 'Homicídio doloso, latrocínio e lesão corporal seguida de morte. Sem as mortes causadas por policiais e outros agentes do Estado, que o Sinesp só publica por estado. Conta vítimas.',
   homicidio: DESCRICOES_UF.homicidio,
   latrocinio: DESCRICOES_UF.latrocinio,
   tentativa_homicidio: DESCRICOES_UF.tentativa_homicidio,

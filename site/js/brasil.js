@@ -27,11 +27,6 @@ function destaques(E) {
       `causadas por policiais e outros agentes do Estado em ${ano}: ${f0(v.morte_intervencao[i] / v.mvi[i] * 100)}% das mortes violentas do país.`,
       'Ver por estado', '#estados?ind=morte_intervencao'));
   }
-  if (v.mvi_mulheres[i] != null) {
-    itens.push(item(`${f0(v.mvi_mulheres[i])} mulheres`,
-      `vítimas de mortes violentas em ${ano}, ${f1(v.mvi_mulheres[i] / E.brasil.mulheres[i] * 1e5)} por 100 mil mulheres.`,
-      'Ver por estado', '#estados?ind=mvi_mulheres'));
-  }
   // Os links trocam o indicador da comparação em vez de recarregar a página
   for (const a of itens.map((li) => li.querySelector('a'))) {
     a.addEventListener('click', (ev) => {
