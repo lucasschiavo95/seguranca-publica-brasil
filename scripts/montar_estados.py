@@ -18,13 +18,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
 SAIDA = RAIZ / "site" / "dados" / "estados.json"
 
+MVI = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)",
+       "Lesão corporal seguida de morte", "Morte por intervenção de Agente do Estado"]
 # Indicador do site: (nome, unidade, eventos do Sinesp somados)
 INDICADORES = {
-    "mvi": ("Mortes violentas intencionais", "vítimas",
-            ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)",
-             "Lesão corporal seguida de morte", "Morte por intervenção de Agente do Estado"]),
+    "mvi": ("Mortes violentas intencionais", "vítimas", MVI),
     "homicidio": ("Homicídio doloso (inclui feminicídio)", "vítimas", ["Homicídio doloso", "Feminicídio"]),
     "feminicidio": ("Feminicídio", "vítimas", ["Feminicídio"]),
+    "mvi_mulheres": ("Mortes violentas intencionais de mulheres", "vítimas",
+                     [f"{ev} | mulheres" for ev in MVI]),
     "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas",
                           ["Morte por intervenção de Agente do Estado"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
@@ -39,7 +41,10 @@ INDICADORES = {
                  ["Morte no trânsito ou em decorrência dele (exceto homicídio doloso)"]),
     "desaparecidos": ("Pessoas desaparecidas", "vítimas", ["Pessoa Desaparecida"]),
     "armas": ("Armas de fogo apreendidas", "armas", ["Arma de Fogo Apreendida"]),
+    "fuzis": ("Fuzis apreendidos", "fuzis", ["Arma de Fogo Apreendida | fuzil"]),
 }
+# Indicadores cuja taxa é por 100 mil mulheres (os demais, por 100 mil habitantes)
+POR_MULHERES = {"mvi_mulheres"}
 
 # Código IBGE do estado -> sigla
 SIGLAS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA",
@@ -69,6 +74,15 @@ def populacao_uf(anos: list[int]) -> tuple[dict[str, dict[int, int]], dict[str, 
             else:
                 saida[uf][ano] = pop[max(a for a in pop if a < ano)]
     return saida, nomes
+
+
+def parcela_mulheres() -> dict[str, float]:
+    """Proporção de mulheres na população de cada estado no Censo 2022 (SIDRA 9514)."""
+    linhas = json.loads((BRUTOS / "pop_sexo_uf.json").read_text())[1:]
+    pop: dict[str, dict[str, int]] = {}
+    for l in linhas:
+        pop.setdefault(SIGLAS[l["D1C"]], {})[l["D4N"]] = int(l["V"])
+    return {uf: p["Mulheres"] / p["Total"] for uf, p in pop.items()}
 
 
 def anos_completos(serie: dict) -> list[int]:
@@ -125,21 +139,27 @@ def main() -> None:
     anos = anos_completos(serie)
     pop, nomes = populacao_uf(anos)
     gasto, mes_base = gasto_uf(anos)
+    mulheres = parcela_mulheres()
     ufs = []
     for uf in sorted(serie, key=lambda u: nomes[u]):
         valores = {k: [soma_ano(serie[uf], evs, a) for a in anos] for k, (_, _, evs) in INDICADORES.items()}
         cod = next(c for c, s in SIGLAS.items() if s == uf)
         ufs.append({"sigla": uf, "nome": nomes[uf], "regiao": REGIOES[cod[0]],
-                    "populacao": [pop[uf][a] for a in anos], "valores": valores, "gasto": gasto[uf]})
+                    "populacao": [pop[uf][a] for a in anos],
+                    "mulheres": [round(pop[uf][a] * mulheres[uf]) for a in anos],
+                    "valores": valores, "gasto": gasto[uf]})
     brasil = {"sigla": "BR", "nome": "Brasil", "regiao": "Brasil",
               "populacao": [sum(u["populacao"][i] for u in ufs) for i in range(len(anos))],
+              "mulheres": [sum(u["mulheres"][i] for u in ufs) for i in range(len(anos))],
               "valores": {k: [None if any(u["valores"][k][i] is None for u in ufs) else sum(u["valores"][k][i] for u in ufs)
                               for i in range(len(anos))] for k in INDICADORES}}
     SAIDA.write_text(json.dumps({
         "anos": anos,
-        "indicadores": {k: {"nome": v[0], "unidade": v[1], "eventos": v[2]} for k, v in INDICADORES.items()},
+        "indicadores": {k: {"nome": v[0], "unidade": v[1], "eventos": v[2],
+                            "base": "mulheres" if k in POR_MULHERES else "habitantes"} for k, v in INDICADORES.items()},
         "ufs": ufs, "brasil": brasil, "mes_base_ipca": mes_base,
         "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",
+                   "mulheres": "estimativa da população × proporção de mulheres no Censo 2022 (SIDRA 9514)",
                    "gasto": json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["fonte"],
                    "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês"},
     }, ensure_ascii=False, separators=(",", ":")))

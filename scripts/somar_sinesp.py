@@ -25,7 +25,8 @@ import openpyxl
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "dados" / "brutos" / "sinesp"
 SAIDA = RAIZ / "dados" / "sinesp_uf.json"
-COLUNAS = ("uf", "evento", "data_referencia", "total_vitima", "total", "abrangencia")
+COLUNAS = ("uf", "evento", "data_referencia", "total_vitima", "total", "abrangencia", "feminino", "masculino",
+           "nao_informado", "arma")
 # Eventos guardados (os demais, como vistorias e atendimentos dos bombeiros, ficam de fora)
 EVENTOS = {
     "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
@@ -34,6 +35,13 @@ EVENTOS = {
     "Mortes a esclarecer (sem indício de crime)", "Arma de Fogo Apreendida", "Pessoa Desaparecida",
     "Morte no trânsito ou em decorrência dele (exceto homicídio doloso)",
 }
+# Detalhes guardados como eventos à parte, com o nome do evento seguido de " | ":
+# as vítimas por sexo das mortes violentas, e os fuzis entre as armas apreendidas
+POR_SEXO = {
+    "Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte",
+    "Morte por intervenção de Agente do Estado",
+}
+SEXOS = {"feminino": "mulheres", "masculino": "homens", "nao_informado": "sexo não informado"}
 
 
 def somar(arquivo: Path) -> tuple[int, dict]:
@@ -60,8 +68,15 @@ def somar(arquivo: Path) -> tuple[int, dict]:
             continue
         vitimas[uf][ev][mes] += l[i["total_vitima"]] or 0
         ocorrencias[uf][ev][mes] += l[i["total"]] or 0
+        if ev in POR_SEXO:
+            for coluna, nome in SEXOS.items():
+                vitimas[uf][f"{ev} | {nome}"][mes] += l[i[coluna]] or 0
+        if ev == "Arma de Fogo Apreendida":
+            # Soma zero nas outras armas, para o mês sem fuzil ficar 0 e não em branco
+            fuzil = (l[i["arma"]] or "").strip() == "Fuzil"
+            ocorrencias[uf][f"{ev} | fuzil"][mes] += (l[i["total"]] or 0) if fuzil else 0
     saida: dict = defaultdict(dict)
-    eventos = {ev for uf in vitimas for ev in vitimas[uf]}
+    eventos = {ev for d in (vitimas, ocorrencias) for uf in d for ev in d[uf]}
     for ev in eventos:
         tem_v = any(v for uf in vitimas for v in vitimas[uf][ev].values())
         tem_o = any(v for uf in ocorrencias for v in ocorrencias[uf][ev].values())

@@ -347,6 +347,35 @@ difs = [(a, rj["populacao"][i], pop_isp.get(str(a))) for i, a in enumerate(anos_
 teste("população do RJ na comparação = a do resto do site (diferença até 0,1%)", not difs,
       f"diferentes: {difs}" if difs else "iguais")
 
+# Vítimas por sexo: mulheres + homens + sexo não informado = total, em cada evento, estado e mês
+sinesp = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())["serie"]
+from somar_sinesp import POR_SEXO, SEXOS  # noqa: E402
+difs = []
+for uf_s, evs in sinesp.items():
+    for ev in POR_SEXO:
+        for a_s, meses_s in evs.get(ev, {}).items():
+            if int(a_s) < est["anos"][0]:
+                continue
+            partes = [evs.get(f"{ev} | {n}", {}).get(a_s) for n in SEXOS.values()]
+            for m_i, v in enumerate(meses_s):
+                if v is not None and (None in partes or sum(p_[m_i] or 0 for p_ in partes) != v):
+                    difs.append((uf_s, ev, a_s, m_i + 1))
+teste("vítimas por sexo somam o total (mortes violentas, cada estado e mês)", not difs,
+      f"diferentes: {difs[:5]}" if difs else "iguais")
+fora = [(u["sigla"], round(u["mulheres"][i] / u["populacao"][i], 3)) for u in est["ufs"] for i in range(len(est["anos"]))
+        if not 0.46 <= u["mulheres"][i] / u["populacao"][i] <= 0.54]
+teste("mulheres entre 46% e 54% da população de cada estado", not fora, f"fora: {fora[:5]}" if fora else "ok")
+# Fuzis: RJ no Sinesp contra o ISP (o ISP revisa meses depois de enviar ao Sinesp)
+fz_isp = {}
+acoes = json.loads((SITE / "acoes.json").read_text())
+for m_, v in zip(acoes["meses_estado"], acoes["estado"]["fuzis"]):
+    if v is not None:
+        fz_isp[int(m_[:4])] = fz_isp.get(int(m_[:4]), 0) + v
+difs = [(a, rj["valores"]["fuzis"][i], fz_isp.get(a)) for i, a in enumerate(anos_uf)
+        if rj["valores"]["fuzis"][i] is not None and abs(rj["valores"]["fuzis"][i] - fz_isp.get(a, 0)) > max(3, 0.01 * fz_isp.get(a, 0))]
+teste("RJ, fuzis apreendidos: Sinesp = ISP (diferença até 1% ou 3 fuzis)", not difs,
+      f"diferentes: {difs}" if difs else f"iguais ou quase de {anos_uf[0]} a {anos_uf[-1]}", aviso=True)
+
 mostrar("\n11. Gasto dos estados com segurança (SICONFI)\n")
 from montar_estados import MSC_TOLERANCIA, PARTES_MSC  # noqa: E402
 

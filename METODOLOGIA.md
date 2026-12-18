@@ -22,6 +22,7 @@ conferências descritas no fim deste documento.
 | Taxa de elucidação da letalidade violenta, por semestre | ISP-RJ | `base_elucidacao.csv` (no site do ISP, `base_elucidacao..csv`) |
 | Os 27 estados, por mês, desde 2015 | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça | `sinesp/bancovde-<ano>.xlsx`, somados em `dados/sinesp_uf.json` |
 | População dos estados | IBGE, estimativas da população (SIDRA, tabela 6579) | `pop_uf.json` |
+| Mulheres e homens em cada estado | IBGE, Censo 2022 (SIDRA, tabela 9514) | `pop_sexo_uf.json` |
 | Gasto dos 27 estados com segurança, desde 2019 | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado | somados em `dados/gasto_uf.json` por `scripts/gasto_estados.py` |
 | Conferência: crimes do estado e por município | ISP-RJ | `conferencia/*.csv` |
 
@@ -241,6 +242,8 @@ com a mesma taxa (em geral zero) dividem a posição.
 | Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
 | Pessoas desaparecidas | Pessoa desaparecida |
 | Armas de fogo apreendidas | Arma de fogo apreendida |
+| Mortes violentas intencionais de mulheres | Os eventos das mortes violentas intencionais, só as vítimas do sexo feminino |
+| Fuzis apreendidos | Arma de fogo apreendida, só as do tipo fuzil |
 
 - **Mortes violentas intencionais** é o mesmo conjunto que o Anuário do Fórum Brasileiro de
   Segurança Pública usa com esse nome. É o indicador que mais se parece com a letalidade
@@ -248,6 +251,15 @@ com a mesma taxa (em geral zero) dividem a posição.
 - **Taxa:** `registros do ano ÷ população do estado no ano × 100.000`. A população é a
   estimativa do IBGE para cada estado, com 2022 e 2023 interpolados entre 2021 e 2024, como
   nos municípios. O Brasil é a soma dos 27 estados.
+- **Mulheres:** a taxa de mortes violentas de mulheres é por 100 mil mulheres. O IBGE não
+  estima a população por sexo a cada ano, então o site multiplica a estimativa do estado
+  pela proporção de mulheres no Censo 2022 (SIDRA, tabela 9514), que muda pouco de um ano
+  para outro. O Sinesp tem também vítimas de sexo não informado (5% das mortes violentas do
+  RJ em 2025 e 12% das de Goiás); onde essa parcela é grande, a taxa de mulheres fica abaixo
+  da real. O Sinesp não informa a idade das vítimas de mortes violentas: o campo de faixa
+  etária só vem preenchido para pessoas desaparecidas e localizadas.
+- **Fuzis:** o tipo de arma vem na própria linha do Sinesp. No RJ, os fuzis do Sinesp são
+  iguais aos do ISP (922 no ISP e 924 no Sinesp em 2025, por revisão de meses).
 - **Período:** um ano só entra se os 27 estados tiverem os 12 meses de homicídio, nenhum com
   zero. Um mês sem homicídio num estado inteiro é sinal de que ele não enviou os dados: o
   Espírito Santo não tem 2015, e Goiás e Roraima têm meses zerados até 2017. Por isso a
@@ -392,6 +404,9 @@ inconsistências do próprio ISP.
    - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
      roubo e furto de veículo.
    - A população do RJ na comparação é a mesma do resto do site.
+   - Nas mortes violentas, mulheres, homens e vítimas de sexo não informado somam o total em
+     cada evento, estado e mês, e as mulheres ficam entre 46% e 54% da população de cada estado.
+   - Os fuzis apreendidos do RJ no Sinesp são iguais aos do ISP, com diferença de até 1%.
 9. **Gasto dos estados:**
    - O gasto do RJ na comparação é igual ao da série do RJ, em reais e por habitante.
    - Os 27 estados têm gasto em todos os anos da comparação.

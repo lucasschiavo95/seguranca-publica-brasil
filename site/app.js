@@ -743,6 +743,8 @@
     transito: 'Mortes no trânsito e em decorrência dele, exceto homicídio doloso, informadas pela secretaria estadual. Conta vítimas.',
     desaparecidos: 'Registros de desaparecimento de pessoas. Conta vítimas.',
     armas: 'Armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
+    mvi_mulheres: 'Mulheres vítimas de mortes violentas intencionais (homicídio, feminicídio, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado). A taxa é por 100 mil mulheres. Inclui as vítimas de feminicídio e também as mulheres mortas em outras circunstâncias.',
+    fuzis: 'Fuzis entre as armas de fogo apreendidas pelas polícias estaduais. Conta armas.',
   };
 
   function estados(E) {
@@ -753,7 +755,10 @@
     sel.replaceChildren(...Object.entries(IUF).map(([k, v]) => new Option(v.nome, k, k === 'mvi', k === 'mvi')));
     const selAno = $('#es-ano');
     selAno.replaceChildren(...[...anos].reverse().map((a, i) => new Option(String(a), String(a), i === 0, i === 0)));
-    const taxa = (u, k, i) => (u.valores[k][i] == null ? null : u.valores[k][i] / u.populacao[i] * 1e5);
+    // A taxa é por 100 mil habitantes, ou por 100 mil mulheres no indicador de mulheres
+    const base = (u, k, i) => (IUF[k].base === 'mulheres' ? u.mulheres[i] : u.populacao[i]);
+    const porQuem = (k) => (IUF[k].base === 'mulheres' ? 'mulheres' : 'habitantes');
+    const taxa = (u, k, i) => (u.valores[k][i] == null ? null : u.valores[k][i] / base(u, k, i) * 1e5);
     const ord = (n) => `${n}ª`;
     // "maior" para o 1º lugar, "5ª maior" para os outros
     const maior = (n) => (n === 1 ? 'maior' : `${ord(n)} maior`);
@@ -811,22 +816,22 @@
           trilho.append(barra, el('span', { class: 'valor' }, el('b', { text: fmt(l.t) })));
         }
         const dica = (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'Sem os 12 meses informados' }] : [
-          { texto: `${fmt(l.t)} por 100 mil hab.` },
+          { texto: `${fmt(l.t)} por 100 mil ${porQuem(k)}` },
           { texto: `${f0(l.n)} ${IUF[k].unidade} em ${anos[i]}` },
-          { texto: `${f0(l.u.populacao[i])} habitantes` },
+          { texto: `${f0(base(l.u, k, i))} ${porQuem(k)}` },
           ...(l.pos ? [{ texto: `${maior(l.pos)} taxa entre os ${com.length} estados` }] : []),
         ]);
         for (const c of [nome, trilho]) { c.addEventListener('pointermove', dica); c.addEventListener('pointerleave', esconderDica); }
         box.append(nome, trilho);
       }
-      box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil habitantes em ${anos[i]}, do maior para o menor`);
+      box.setAttribute('aria-label', `${IUF[k].nome} por 100 mil ${porQuem(k)} em ${anos[i]}, do maior para o menor`);
 
       // Leitura (sem artigo antes do nome: "o Rio", "a Bahia", "São Paulo")
       const d = com.find((l) => l.u.sigla === foco);
       const leitura = $('#es-leitura');
       if (!d) leitura.textContent = `${uf(foco).nome} não tem os 12 meses de ${IUF[k].nome.toLowerCase()} informados em ${anos[i]}.`;
       else {
-        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}, ${d.u.nome}: `), el('b', { text: `${fmt(d.t)} por 100 mil habitantes` }),
+        leitura.replaceChildren(document.createTextNode(`${IUF[k].nome} em ${anos[i]}, ${d.u.nome}: `), el('b', { text: `${fmt(d.t)} por 100 mil ${porQuem(k)}` }),
           document.createTextNode(` (${f0(d.n)} ${IUF[k].unidade}), a `), el('b', { text: `${maior(d.pos)} taxa` }),
           document.createTextNode(` entre os ${com.length} estados`));
         const empate = com.filter((l) => l.t === d.t).length - 1;
@@ -840,13 +845,13 @@
       }
 
       // Tabela
-      const cols = ['Posição', 'Estado', 'Região', 'População', `Registros em ${anos[i]}`, 'Por 100 mil hab.', i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'];
+      const cols = ['Posição', 'Estado', 'Região', IUF[k].base === 'mulheres' ? 'Mulheres' : 'População', `Registros em ${anos[i]}`, `Por 100 mil ${porQuem(k)}`, i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'];
       $('#es-tabela').replaceChildren(el('thead', null, el('tr', null, ...cols.map((c) => el('th', { text: c })))),
         el('tbody', null, ...[...lista, ...sem].map((l) => {
           const ant = i > 0 ? taxa(l.u, k, i - 1) : null;
           const v = ant && l.t != null ? (l.t / ant - 1) * 100 : null;
           return el('tr', { class: l.u.sigla === foco ? 'destaque' : '' }, el('td', { text: l.pos ? String(l.pos) : '—' }), el('td', { text: l.u.nome }), el('td', { text: l.u.regiao }),
-            el('td', { text: f0(l.u.populacao[i]) }), el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) }),
+            el('td', { text: f0(base(l.u, k, i)) }), el('td', { text: l.n == null ? '—' : f0(l.n) }), el('td', { text: l.t == null ? '—' : fmt(l.t) }),
             el('td', { text: v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}%` }));
         })));
       desenharEvolucao();
@@ -862,6 +867,7 @@
     };
     const noEv = $('#es-grafico');
     function desenharEvolucao() {
+      $('#es-titulo-ev').textContent = `Evolução da taxa por 100 mil ${porQuem(sel.value)}`;
       const k = sel.value;
       const linhas = [uf(foco), E.brasil, ...escolhidos.map(uf)];
       $('#es-fichas').replaceChildren(...linhas.map((u, j) => {
@@ -881,7 +887,7 @@
         pontos: anos.map((a, i) => ({ x: a, y: taxa(u, k, i), rotulo: String(a) })),
       })), {
         tipoX: 'ano', altura: 320, fmtY: fmt, fmtDica: (p) => `${fmt(p.y)} por 100 mil`,
-        descricao: `${IUF[k].nome} por 100 mil habitantes, ${anos[0]} a ${anos[anos.length - 1]}, em ${linhas.map((u) => u.nome).join(', ')}`,
+        descricao: `${IUF[k].nome} por 100 mil ${porQuem(k)}, ${anos[0]} a ${anos[anos.length - 1]}, em ${linhas.map((u) => u.nome).join(', ')}`,
       });
     }
     $('#es-adicionar').addEventListener('click', () => {
@@ -916,9 +922,9 @@
     $('#es-baixar').addEventListener('click', () => {
       const linhas = [];
       for (const u of todos) for (const [k, ind] of Object.entries(IUF)) anos.forEach((a, i) => {
-        linhas.push([u.sigla, u.nome, a, ind.nome, u.valores[k][i] ?? '', u.populacao[i], csvNum(taxa(u, k, i), 2)]);
+        linhas.push([u.sigla, u.nome, a, ind.nome, u.valores[k][i] ?? '', porQuem(k), base(u, k, i), csvNum(taxa(u, k, i), 2)]);
       });
-      baixarCSV('estados_sinesp.csv', ['uf', 'estado', 'ano', 'indicador', 'registros', 'populacao', 'taxa_por_100_mil'], linhas);
+      baixarCSV('estados_sinesp.csv', ['uf', 'estado', 'ano', 'indicador', 'registros', 'taxa_por_100_mil_de', 'populacao_base', 'taxa_por_100_mil'], linhas);
     });
     aoRedimensionar(noEv, desenharEvolucao);
     desenharRanking();

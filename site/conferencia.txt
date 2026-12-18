@@ -1,5 +1,5 @@
 Conferência dos dados do site Segurança pública no RJ
-Gerada em 18/12/2026, com crimes até [46, 69, 95, 57, 92, 60, 77]/[50, 113, 85, 40] e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
+Gerada em 18/12/2026, com crimes até [1, 0, 0, 0, 0, 0, 0]/[0, 0, 1, 0] e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
 OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;
 FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.
 
@@ -301,6 +301,12 @@ OK      RJ, homicídio em 2025: Sinesp acima do ISP, perto do ISP + encontros de
         Sinesp 3,447; ISP 2,949; ISP + cadáver e ossada 3,446
 OK      população do RJ na comparação = a do resto do site (diferença até 0,1%)
         iguais
+OK      vítimas por sexo somam o total (mortes violentas, cada estado e mês)
+        iguais
+OK      mulheres entre 46% e 54% da população de cada estado
+        ok
+OK      RJ, fuzis apreendidos: Sinesp = ISP (diferença até 1% ou 3 fuzis)
+        iguais ou quase de 2018 a 2025
 
 11. Gasto dos estados com segurança (SICONFI)
 

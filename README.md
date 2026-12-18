@@ -19,7 +19,9 @@ etapa de build.
   à consulta.
 - **Estados:** qualquer um dos 27 estados (o RJ vem selecionado) no ranking por taxa por 100
   mil habitantes, ao lado do Brasil, de 2018 até o último ano completo, com dados do Sinesp
-  (Ministério da Justiça), e a evolução do estado escolhido ao lado de até três outros. A
+  (Ministério da Justiça), e a evolução do estado escolhido ao lado de até três outros.
+  Entre os 16 indicadores estão as mortes violentas de mulheres (por 100 mil mulheres) e os
+  fuzis apreendidos. A
   escolha fica no endereço da página, para compartilhar.
 - **Ação policial:** prisões, mandados cumpridos, apreensões de drogas e de armas, veículos
   recuperados e policiais mortos em serviço, para o estado ou qualquer área, e a taxa de

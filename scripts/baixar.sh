@@ -39,6 +39,8 @@ baixar "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%2033/v/9324/p/all"
 
 # População estimada dos 27 estados (IBGE), para a comparação com outros estados
 baixar "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/p/all" -o pop_uf.json
+# Mulheres e homens em cada estado no Censo 2022 (taxa de mortes violentas de mulheres)
+baixar "https://apisidra.ibge.gov.br/values/t/9514/n3/all/v/93/p/2022/c2/all" -o pop_sexo_uf.json
 
 # Sinesp VDE (Ministério da Justiça), para a comparação com outros estados. Só o ano passado e o
 # corrente: os anteriores já estão somados em dados/sinesp_uf.json. O servidor do gov.br costuma
