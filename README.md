@@ -38,6 +38,10 @@ pasta `site/` sem build. Cada push no `main` publica de novo.
 - **Netlify:** em app.netlify.com, *Add new site → Import an existing project*, escolha este
   repositório e clique em *Deploy*.
 
+Depois de publicar, troque `compartilhar.png` pelo endereço completo da imagem na tag
+`og:image` de `site/index.html` (por exemplo `https://seu-site.vercel.app/compartilhar.png`):
+o WhatsApp e o Facebook só mostram a imagem com o endereço completo.
+
 Para testar no computador:
 
 ```bash
@@ -108,6 +112,10 @@ do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste conf
 | `marcos.json` | Acontecimentos que dão contexto ao gráfico (escritos à mão) |
 
 `painel/index.html` é a página do painel.
+
+`site/compartilhar.png` é a imagem que aparece quando o link é compartilhado. Ela não muda
+com a atualização semanal; para refazê-la com o último ano completo, rode
+`node scripts/imagem_compartilhamento.js` (precisa do Playwright com o Chromium).
 
 ## Cuidados na leitura
 
