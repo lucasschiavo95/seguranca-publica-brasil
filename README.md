@@ -12,7 +12,13 @@ número e qual a fonte oficial. Correções e melhorias também são bem-vindas 
 antes de propor, rode `scripts/testar_dados.py` (veja [Como rodar](#como-rodar)).
 
 O site fica em `site/`: HTML, CSS e JavaScript puros, com os dados em `site/dados/`. Não há
-etapa de build.
+etapa de build. O JavaScript fica em `site/js/`, em módulos:
+
+- `util.js`: cálculos e formatos, sem mexer na página (testados em `testes/util.test.mjs`);
+- `componentes.js`: gráficos, cartões, tabelas, dica, CSV e links compartilháveis;
+- `busca.js`: busca de qualquer município; `textos.js`: o que cada indicador conta;
+- `brasil.js` e `brasil/`: a página principal, uma seção por arquivo;
+- `rj.js` e `rj/`: a página do RJ; `menu.js`: o menu do topo no celular.
 
 ## O que o site mostra
 
@@ -111,8 +117,9 @@ cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 deco
 do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste confere está em
 [METODOLOGIA.md](METODOLOGIA.md#como-os-dados-foram-conferidos).
 
-Os testes do site no navegador ficam em `testes/`: abrem o site no tema claro, no escuro e no
-celular e conferem que cada seção monta, que não há erro de JavaScript nem "NaN" no texto, e
+Os testes do site ficam em `testes/`. `util.test.mjs` confere os cálculos (somas de 12 meses,
+taxas, variações, busca de municípios). `site.test.js` abre o site no tema claro, no escuro e no
+celular e confere que cada seção monta, que não há erro de JavaScript nem "NaN" no texto, e
 que o axe-core não aponta problema de acessibilidade. Precisam do Node 22.
 
 ```bash

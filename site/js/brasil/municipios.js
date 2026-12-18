@@ -1,0 +1,222 @@
+/* Municípios: ranking das taxas num estado (ou nos maiores do país) e a ficha de um município. */
+import { f0, fTaxa, porCemMil } from '../util.js';
+import {
+  $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte,
+  lerLink, montarLink, guardarLink, ligarCopiar,
+} from '../componentes.js';
+import { buscaMunicipio } from '../busca.js';
+import { DESCRICOES_MUN } from '../textos.js';
+import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+import { largura, linhaReferencia, trilho } from './barras.js';
+
+const N_BARRAS = 20;
+
+// Arquivos de dados por estado (e o dos municípios grandes), cada um baixado uma vez
+const cache = {};
+const carregar = (arq) => cache[arq] || (cache[arq] = fetch(`dados/municipios/${arq}.json`).then((r) => {
+  if (!r.ok) throw new Error(`municipios/${arq}.json: ${r.status}`);
+  return r.json();
+}));
+const taxa = (m, k, i) => porCemMil(m.valores[k][i], m.populacao[i]);
+const taxaEstado = (d, k, i) => porCemMil(d.estado.valores[k][i], d.estado.populacao[i]);
+
+export function municipios(E) {
+  const selUf = $('#mu-uf'), sel = $('#mu-indicador'), selAno = $('#mu-ano'), selMin = $('#mu-minimo');
+  const busca = $('#mu-busca'), noG = $('#mu-grafico'), textoFicha = $('#mu-ficha');
+  opcoes(selUf, opcoesUf(E, ['BR', 'Todo o Brasil (100 mil habitantes ou mais)']));
+  const estado = { uf: 'BR', ind: 'mortes_violentas', ano: null, min: 20000, mun: null };
+  // Link compartilhável: #municipios?uf=SP&ind=homicidio&ano=2025&min=20000&mun=3550308
+  const q = lerLink('municipios');
+  if (q) {
+    if (q.get('uf') === 'BR' || E.ufs.some((u) => u.sigla === q.get('uf'))) estado.uf = q.get('uf');
+    if (DESCRICOES_MUN[q.get('ind')]) estado.ind = q.get('ind');
+    if (q.get('ano')) estado.ano = +q.get('ano');
+    if (['0', '20000', '100000'].includes(q.get('min'))) estado.min = +q.get('min');
+    if (q.get('mun')) estado.mun = q.get('mun');
+  }
+  selUf.value = estado.uf;
+  selMin.value = String(estado.min);
+  const link = () => montarLink('municipios', { uf: estado.uf, ind: estado.ind, ano: String(estado.ano), min: String(estado.min), ...(estado.mun ? { mun: estado.mun } : {}) });
+  let mexeu = Boolean(q);
+  const guardar = () => { if (mexeu) guardarLink(link()); };
+  ligarCopiar($('#mu-copiar'), $('#mu-copiado'), link);
+
+  let D = null; // dados do estado escolhido (ou dos municípios grandes)
+  // Taxa do Brasil para o indicador municipal, a partir da comparação entre estados
+  const brasilTaxa = (k, ano) => {
+    const i = E.anos.indexOf(ano);
+    if (i < 0) return null;
+    // Mortes violentas sem as por intervenção: soma dos estados. Onde a morte por intervenção não foi
+    // informada, as mortes violentas do estado já vêm sem ela, e entram inteiras.
+    const n = k === 'mortes_violentas'
+      ? (E.ufs.some((u) => u.valores.mvi[i] == null) ? null : d3.sum(E.ufs, (u) => u.valores.mvi[i] - (u.valores.morte_intervencao[i] ?? 0)))
+      : (E.brasil.valores[k] ? E.brasil.valores[k][i] : null);
+    return porCemMil(n, E.brasil.populacao[i]);
+  };
+
+  const desenhar = () => {
+    const k = estado.ind, IM = D.indicadores, ind = IM[k], anos = D.anos;
+    const i = anos.indexOf(estado.ano);
+    const noBrasil = estado.uf === 'BR';
+    const nomeLugar = nomeUf(E, estado.uf);
+    const lugar = noBrasil ? 'do Brasil' : `do estado (${nomeLugar})`;
+    // No Brasil todo, só os municípios grandes vêm no arquivo
+    const minimo = Math.max(estado.min, D.minimo || 0);
+    const lista = D.municipios.map((m) => ({ m, n: m.valores[k][i], t: taxa(m, k, i), pop: m.populacao[i] }))
+      .filter((l) => l.pop != null && l.pop >= minimo);
+    const com = lista.filter((l) => l.t != null).sort((p, o) => o.t - p.t || o.n - p.n);
+    com.forEach((l) => { l.pos = com.filter((o) => o.t > l.t).length + 1; });
+    const ref = noBrasil ? brasilTaxa(k, estado.ano) : taxaEstado(D, k, i);
+    const deQuem = noBrasil ? 'do Brasil' : 'do estado';
+    const filtro = minimo ? ` com ${minimo >= 1000 ? `${f0(minimo / 1000)} mil` : f0(minimo)} habitantes ou mais` : '';
+    const comUf = (m) => `${m.nome}${m.uf ? ` (${m.uf})` : ''}`;
+
+    // Leitura
+    const leitura = $('#mu-leitura');
+    if (com.length && !com[0].t) leitura.textContent = `${ind.nome} em ${estado.ano}, ${nomeLugar}: nenhum dos ${f0(com.length)} municípios${filtro} registrou caso.`;
+    else if (!com.length) leitura.textContent = `${nomeLugar} não tem ${ind.nome.toLowerCase()} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
+    else {
+      const zero = com.filter((l) => l.n === 0).length;
+      leitura.replaceChildren(`${ind.nome} em ${estado.ano}, ${nomeLugar}: entre os ${f0(com.length)} municípios${filtro}, a maior taxa foi a de `,
+        el('b', { text: noBrasil ? comUf(com[0].m) : com[0].m.nome }), ', com ',
+        el('b', { text: `${fTaxa(com[0].t)} por 100 mil habitantes` }), ` (${f0(com[0].n)} ${ind.unidade}).`,
+        ref == null ? '' : ` A taxa ${deQuem} foi ${fTaxa(ref)}.`,
+        zero ? ` ${f0(zero)} ${zero > 1 ? 'municípios não registraram nenhum caso' : 'município não registrou nenhum caso'}.` : '');
+    }
+
+    // Barras: as maiores taxas (sem os municípios com zero, que a leitura já conta)
+    const top = com.filter((l) => l.t > 0).slice(0, N_BARRAS);
+    const titulo = $('#mu-titulo-barras');
+    titulo.textContent = top.length > 1 ? `As ${top.length} maiores taxas por 100 mil habitantes` : '';
+    titulo.hidden = top.length <= 1;
+    const box = $('#mu-barras');
+    box.replaceChildren();
+    const max = d3.max([...top.map((l) => l.t), ref || 0]) || 1;
+    const posRef = ref == null ? null : largura(ref / max);
+    if (posRef && top.length) linhaReferencia(box, `${noBrasil ? 'Brasil' : nomeLugar}: ${fTaxa(ref)}`, ref, max);
+    for (const l of top) {
+      const nome = el('div', { class: 'nome', title: noBrasil ? comUf(l.m) : l.m.nome },
+        el('span', { class: 'pos', text: `${l.pos}º` }), el('span', { class: 'nome-texto', text: l.m.nome }),
+        noBrasil ? el('span', { class: 'nome-uf', text: `(${l.m.uf})` }) : null);
+      const tr = trilho(l.t / max, fTaxa(l.t), posRef);
+      comDica([nome, tr], (ev) => mostrarDica(ev, comUf(l.m), [
+        { texto: `${fTaxa(l.t)} por 100 mil habitantes` }, { texto: `${f0(l.n)} ${ind.unidade} em ${estado.ano}` },
+        { texto: `${f0(l.pop)} habitantes` }]));
+      box.append(nome, tr);
+    }
+    box.setAttribute('role', 'list');
+    box.setAttribute('aria-label', `${ind.nome} por 100 mil habitantes em ${estado.ano}, os ${top.length} municípios ${lugar}${filtro} com as maiores taxas` +
+      (ref == null ? '' : `. A linha tracejada marca a taxa ${deQuem}, ${fTaxa(ref)}`));
+    for (const c of box.children) c.setAttribute('role', 'listitem');
+
+    const aviso = $('#mu-aviso');
+    const pequenos = top.filter((l) => l.pop < 20000).length;
+    aviso.textContent = pequenos ? `${pequenos} dos municípios acima ${pequenos > 1 ? 'têm' : 'tem'} menos de 20 mil habitantes: poucos casos mudam muito a taxa.` : '';
+    aviso.hidden = !pequenos;
+
+    // Tabela com todos
+    $('#mu-resumo-tabela').textContent = `Ver os ${f0(lista.length)} municípios em tabela`;
+    tabela($('#mu-tabela'),
+      ['Posição', 'Município', ...(noBrasil ? ['UF'] : []), 'População', `${ind.nome} em ${estado.ano}`, 'Por 100 mil habitantes'],
+      [...com, ...lista.filter((l) => l.t == null)].map((l) => [l.pos ? String(l.pos) : '—', l.m.nome, ...(noBrasil ? [l.m.uf] : []),
+        f0(l.pop), l.n == null ? '—' : f0(l.n), l.t == null ? '—' : fTaxa(l.t)]),
+      el('caption', { class: 'so-leitor', text: `${ind.nome} nos municípios ${lugar}${filtro}, ${estado.ano}` }));
+    $('#mu-baixar').onclick = () => baixarCSV(`municipios_${estado.uf}_${k}.csv`,
+      ['codigo_ibge', 'municipio', 'uf', 'ano', 'populacao', ind.nome, 'por_100_mil'],
+      D.municipios.flatMap((m) => anos.map((a, j) => [m.cod, m.nome, m.uf || estado.uf, a, m.populacao[j] ?? '', m.valores[k][j] ?? '', csvNum(taxa(m, k, j), 2)])));
+    ficha();
+  };
+
+  // Um município ao longo dos anos, ao lado do estado e do Brasil
+  const ficha = () => {
+    const k = estado.ind, ind = D.indicadores[k], anos = D.anos;
+    const m = D.municipios.find((x) => x.cod === estado.mun) || null;
+    if (!m) {
+      textoFicha.textContent = 'Escolha um município para ver a evolução da taxa ao lado do estado e do Brasil.';
+      noG.replaceChildren(); $('#mu-legenda').replaceChildren();
+      busca.value = '';
+      return;
+    }
+    const ufM = m.uf || estado.uf;
+    busca.value = `${m.nome} (${ufM})`;
+    const ponto = (y, a) => ({ x: a, y, rotulo: String(a) });
+    const desenharFicha = (dUf) => {
+      const series = [
+        { nome: `${m.nome} (${ufM})`, cor: 'var(--destaque)', espessura: 2.5, marcadores: true, pontos: anos.map((a, j) => ponto(taxa(m, k, j), a)) },
+        ...(dUf ? [{ nome: ufM === 'DF' ? 'Distrito Federal (todo)' : `${nomeUf(E, ufM)} (estado)`, cor: 'var(--serie-3)', espessura: 2, pontos: anos.map((a, j) => ponto(taxaEstado(dUf, k, j), a)) }] : []),
+        { nome: 'Brasil', cor: 'var(--serie-2)', espessura: 2, pontos: anos.map((a) => ponto(brasilTaxa(k, a), a)) },
+      ];
+      graficoLinhas(noG, series, { tipoX: 'ano', altura: 300, fmtY: f0, fmtDica: (p) => fTaxa(p.y),
+        descricao: `${ind.nome} por 100 mil habitantes em ${m.nome}, ${nomeUf(E, ufM)} e no Brasil, de ${anos[0]} a ${anos[anos.length - 1]}` });
+      legendaLinhas($('#mu-legenda'), series);
+      const j = anos.indexOf(estado.ano), t = taxa(m, k, j);
+      textoFicha.replaceChildren(`${m.nome} (${ufM}), ${f0(m.populacao[j])} habitantes em ${estado.ano}: `,
+        ...(t == null ? [`sem dado de ${ind.nome.toLowerCase()} neste ano.`]
+          : [el('b', { text: `${f0(m.valores[k][j])} ${ind.unidade}` }), ', ', el('b', { text: `${fTaxa(t)} por 100 mil habitantes` }), '.']));
+    };
+    // No Brasil, a linha do estado vem do arquivo do estado do município
+    if (estado.uf === 'BR') carregar(ufM).then(desenharFicha, () => desenharFicha(null));
+    else desenharFicha(D);
+  };
+  aoRedimensionar(noG, () => { if (D && estado.mun) ficha(); });
+
+  const abrir = () => carregar(estado.uf === 'BR' ? 'grandes' : estado.uf).then((dados) => {
+    D = dados;
+    opcoes(sel, Object.entries(D.indicadores).map(([k, v]) => [k, v.nome]), estado.ind);
+    $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || '';
+    if (!D.anos.includes(estado.ano)) estado.ano = D.anos[D.anos.length - 1];
+    opcoes(selAno, [...D.anos].reverse().map(String).map((a) => [a, a]), String(estado.ano));
+    if (estado.mun && !D.municipios.some((m) => m.cod === estado.mun)) estado.mun = null;
+    // Sem escolha, a ficha começa no município mais populoso (em geral, a capital)
+    if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => ((b.populacao.at(-1) || 0) > (a.populacao.at(-1) || 0) ? b : a)).cod;
+    desenhar();
+  }).catch((erro) => { $('#mu-leitura').textContent = 'Não foi possível carregar os municípios.'; console.error(erro); });
+
+  // No Brasil todo, o filtro de população não se aplica (já são só os de 100 mil ou mais)
+  const filtroAtivo = () => { selMin.closest('label').hidden = estado.uf === 'BR'; };
+  const trocarUf = (uf, mun = null) => {
+    estado.uf = uf;
+    selUf.value = uf;
+    estado.mun = mun;
+    filtroAtivo();
+    return abrir();
+  };
+  // Outra seção trocou o estado: segue, sem mudar o endereço da página
+  const aplicar = (uf) => { if ((uf || 'BR') !== estado.uf) trocarUf(uf || 'BR'); };
+  estadoEscolhido.ouvir(aplicar);
+  selUf.addEventListener('change', () => {
+    mexeu = true;
+    trocarUf(selUf.value).then(guardar);
+    estadoEscolhido.mudar(estado.uf === 'BR' ? '' : estado.uf, aplicar);
+  });
+  filtroAtivo();
+  // Mudanças nesta seção: redesenha e guarda no endereço
+  const mudou = (fn) => () => { fn(); mexeu = true; desenhar(); guardar(); };
+  sel.addEventListener('change', mudou(() => { estado.ind = sel.value; $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || ''; }));
+  selAno.addEventListener('change', mudou(() => { estado.ano = +selAno.value; }));
+  selMin.addEventListener('change', mudou(() => { estado.min = +selMin.value; }));
+
+  // Ir a um município de qualquer estado: abre o estado dele (ou fica no Brasil, se ele estiver na lista dos grandes)
+  const irPara = (x, ficarNoBrasil) => {
+    mexeu = true;
+    if (ficarNoBrasil && estado.uf === 'BR' && D && D.municipios.some((m) => m.cod === x.cod)) {
+      estado.mun = x.cod;
+      ficha();
+      guardar();
+      return Promise.resolve();
+    }
+    const p = trocarUf(x.uf, x.cod).then(guardar);
+    estadoEscolhido.mudar(x.uf, aplicar);
+    return p;
+  };
+  buscaMunicipio(busca, (x) => irPara(x, true));
+  // Busca do topo da página: leva ao gráfico do município
+  const buscaTopo = $('#busca-cidade');
+  if (buscaTopo) {
+    buscaMunicipio(buscaTopo, (x) => irPara(x, false).then(() => {
+      rolarAte($('#mu-ficha-painel'), { block: 'start' });
+      textoFicha.focus({ preventScroll: true });
+    }));
+  }
+  abrir().then(() => { if (q) setTimeout(() => $('#municipios').scrollIntoView(), 50); });
+}

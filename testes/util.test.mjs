@@ -1,0 +1,103 @@
+/* Testes dos cálculos e formatos do site (site/js/util.js), fora do navegador.
+   Para rodar: cd testes && node --test util.test.mjs */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+globalThis.d3 = createRequire(import.meta.url)('../site/vendor/d3.min.js');
+const u = await import('../site/js/util.js');
+
+test('formatos em português', () => {
+  assert.equal(u.f0(1234567.4), '1.234.567');
+  assert.equal(u.f1(3.25), '3,3');
+  assert.equal(u.f2(0.5), '0,50');
+  assert.equal(u.fTaxa(9.876), '9,88');
+  assert.equal(u.fTaxa(12.34), '12,3');
+  assert.equal(u.fVar(3.21), '+3,2%');
+  assert.equal(u.fVar(-1.5), '−1,5%');
+  assert.equal(u.fVar(0), '0,0%');
+  assert.equal(u.fVar(null), '—');
+});
+
+test('meses', () => {
+  assert.equal(u.nomeMes('2025-03'), 'mar. 2025');
+  assert.equal(u.nomeMesLongo('2025-12'), 'dezembro de 2025');
+  assert.equal(u.mesBase('202510'), 'outubro de 2025');
+  assert.equal(u.parseMes('2025-03').toISOString(), '2025-03-01T00:00:00.000Z');
+  assert.equal(u.anoDe('2019-07'), 2019);
+});
+
+test('textos de ranking e listas', () => {
+  assert.equal(u.listaE(['a']), 'a');
+  assert.equal(u.listaE(['a', 'b', 'c']), 'a, b e c');
+  assert.equal(u.maiorF(1), 'maior');
+  assert.equal(u.maiorF(4), '4ª maior');
+  assert.equal(u.maiorM(2), '2º maior');
+  // Empates dividem a posição
+  assert.equal(u.posicao([10, 8, 8, 5], 8), 2);
+  assert.equal(u.posicao([10, 8, 8, 5], 5), 4);
+  assert.equal(u.porCemMil(50, 1e6), 5);
+  assert.equal(u.porCemMil(null, 1e6), null);
+  assert.equal(u.porCemMil(3, 0), null);
+});
+
+test('somas de 12 meses: um mês sem dado anula a soma', () => {
+  const s = Array.from({ length: 24 }, (_, i) => i + 1); // 1..24
+  assert.equal(u.somaUltimos(s, 12, 0), d3.sum(s.slice(12)));
+  assert.equal(u.somaUltimos(s, 12, 12), d3.sum(s.slice(0, 12)));
+  assert.equal(u.somaUltimos(s, 12, 13), null);
+  const v = u.variacao12(s);
+  assert.equal(v.atual, 222);
+  assert.equal(v.antes, 78);
+  assert.ok(Math.abs(v.v - (222 / 78 - 1) * 100) < 1e-9);
+  const m = u.soma12(s);
+  assert.equal(m[10], null);
+  assert.equal(m[11], 78);
+  const buraco = [...s]; buraco[20] = null;
+  assert.equal(u.somaUltimos(buraco, 12, 0), null);
+  assert.equal(u.variacao12(buraco).v, null);
+  // Sem os 12 meses anteriores não há comparação
+  assert.equal(u.variacao12(Array(12).fill(1)).v, null);
+  assert.equal(u.variacao12([...Array(12).fill(0), ...Array(12).fill(5)]).v, null);
+});
+
+test('séries: primeiro e último mês com dado, totais anuais', () => {
+  assert.equal(u.primeiroComDado([null, null, 3, 4]), 2);
+  assert.equal(u.primeiroComDado([null, null]), 0);
+  const meses = ['2024-11', '2024-12', '2025-01'];
+  assert.deepEqual(u.ateUltimo(meses, [1, 2, null]), { meses: ['2024-11', '2024-12'], s: [1, 2] });
+  const ms = Array.from({ length: 30 }, (_, i) => `${2023 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`);
+  // Só os anos com os 12 meses: 2023 e 2024 (2025 tem 6)
+  assert.deepEqual(u.totaisAnuais(ms, Array(30).fill(2)), [[2023, 24], [2024, 24]]);
+});
+
+test('gasto por habitante e taxa de mortes violentas', () => {
+  const uf = { populacao: [1000, 2000], gasto: { total: [5000, null], inativos: [1000, null] }, valores: { mvi: [3, null] } };
+  assert.equal(u.gastoPorHabitante(uf, 0, 'total'), 5);
+  assert.equal(u.gastoPorHabitante(uf, 0, 'sem'), 4);
+  assert.equal(u.gastoPorHabitante(uf, 1, 'total'), null);
+  assert.equal(u.taxaMvi(uf, 0), 300);
+  assert.equal(u.taxaMvi(uf, 1), null);
+  const semInativos = { populacao: [10], gasto: { total: [100], inativos: [null] } };
+  assert.equal(u.gastoPorHabitante(semInativos, 0, 'sem'), null);
+});
+
+test('busca de municípios: sem acento, com sigla e pelos mais populosos', () => {
+  const lista = [
+    ['São Gonçalo', 'RJ', 900000], ['São Gonçalo do Amarante', 'RN', 100000], ['São Gonçalo do Amarante', 'CE', 50000],
+    ['Campinas', 'SP', 1100000], ['Campina Grande', 'PB', 400000], ['Lagoa de São Gonçalo', 'XX', 1000],
+    ['São José do Rio Preto', 'SP', 480000], ['São José do Rio Pardo', 'SP', 55000],
+  ].map(([nome, uf, pop]) => ({ nome, uf, pop, chave: u.semAcento(nome) }));
+  const nomes = (r) => r.map((x) => `${x.nome}/${x.uf}`);
+  assert.deepEqual(nomes(u.procurarMun(lista, 'sao goncalo')).slice(0, 3), ['São Gonçalo/RJ', 'São Gonçalo do Amarante/RN', 'São Gonçalo do Amarante/CE']);
+  // Começa com o texto antes de contém o texto
+  assert.equal(nomes(u.procurarMun(lista, 'sao goncalo')).at(-1), 'Lagoa de São Gonçalo/XX');
+  assert.deepEqual(nomes(u.procurarMun(lista, 'São Gonçalo RN')), ['São Gonçalo do Amarante/RN']);
+  assert.deepEqual(nomes(u.procurarMun(lista, 'campina (pb)')), ['Campina Grande/PB']);
+  assert.deepEqual(nomes(u.procurarMun(lista, '  CAMPINAS  ')), ['Campinas/SP']);
+  // "pr" no fim é o começo de "Preto", não o Paraná
+  assert.deepEqual(nomes(u.procurarMun(lista, 'sao jose do rio pr')), ['São José do Rio Preto/SP']);
+  assert.deepEqual(u.procurarMun(lista, ''), []);
+  assert.deepEqual(u.procurarMun(lista, 'xyzw'), []);
+  assert.equal(u.procurarMun(lista, 'sao', 2).length, 2);
+});

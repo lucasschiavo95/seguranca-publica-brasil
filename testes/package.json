@@ -3,7 +3,7 @@
   "private": true,
   "description": "Testes do site no navegador: cada seção monta, sem erros de JavaScript, sem números quebrados e sem problemas de acessibilidade.",
   "scripts": {
-    "test": "node site.test.js"
+    "test": "node --test util.test.mjs && node site.test.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

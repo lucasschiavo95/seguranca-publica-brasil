@@ -1,0 +1,97 @@
+/* Cálculos e formatos usados pelas duas páginas. Nada aqui mexe na página, por isso dá para
+   testar estas funções fora do navegador (testes/util.test.mjs). Usa o d3, carregado antes. */
+
+const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+export const f0 = loc.format(',.0f');
+export const f1 = loc.format(',.1f');
+export const f2 = loc.format(',.2f');
+// Taxas pequenas com duas casas, as outras com uma
+export const fTaxa = (v) => (v < 10 ? f2(v) : f1(v));
+// Variação em porcentagem com sinal: "+3,2%", "−1,5%", "0,0%"; vazio vira "—"
+export const fVar = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}%`);
+
+export const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+export const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+// Meses vêm como "2025-03"
+export const parseMes = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1));
+export const nomeMes = (m) => `${MESES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+export const nomeMesLongo = (m) => `${MESES_LONGOS[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`;
+export const anoDe = (m) => +m.slice(0, 4);
+// Mês-base do IPCA ("202510") por extenso: "outubro de 2025"
+export const mesBase = (aaaamm) => nomeMesLongo(`${aaaamm.slice(0, 4)}-${aaaamm.slice(4, 6)}`);
+
+// Cores das séries de um gráfico, em ordem fixa (definidas no CSS)
+const CORES = ['--serie-1', '--serie-2', '--serie-3', '--serie-4', '--serie-5'];
+export const cor = (i) => `var(${CORES[i % CORES.length]})`;
+
+// "a, b e c"
+export const listaE = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : String(xs[0]));
+// Posição num ranking: "maior" no 1º lugar, "4º maior" (gasto) ou "4ª maior" (taxa) nos outros
+export const maiorM = (n) => (n === 1 ? 'maior' : `${n}º maior`);
+export const maiorF = (n) => (n === 1 ? 'maior' : `${n}ª maior`);
+// Posição de v entre vals: 1 + quantos são maiores (empates dividem a posição)
+export const posicao = (vals, v) => vals.filter((x) => x > v).length + 1;
+export const porCemMil = (n, pop) => (n == null || !pop ? null : n / pop * 1e5);
+
+// ---------- séries mensais ----------
+// Soma que só existe se nenhum mês faltar
+export const somaCompleta = (vs) => (vs.some((v) => v == null) ? null : d3.sum(vs));
+// Soma móvel de 12 meses: cada mês com os 11 anteriores
+export const soma12 = (s) => s.map((_, i) => (i >= 11 ? somaCompleta(s.slice(i - 11, i + 1)) : null));
+// Soma dos n meses que terminam desloc meses antes do fim
+export function somaUltimos(serie, n, desloc) {
+  const fim = serie.length - desloc;
+  return fim - n < 0 ? null : somaCompleta(serie.slice(fim - n, fim));
+}
+// Variação, em %, dos últimos 12 meses sobre os 12 anteriores
+export function variacao12(s) {
+  const atual = somaUltimos(s, 12, 0), antes = somaUltimos(s, 12, 12);
+  return { atual, antes, v: atual != null && antes ? (atual / antes - 1) * 100 : null };
+}
+// Índice do primeiro mês com dado
+export const primeiroComDado = (s) => Math.max(0, s.findIndex((v) => v != null));
+// A série cortada no último mês com dado
+export function ateUltimo(meses, s) {
+  let fim = s.length;
+  while (fim > 0 && s[fim - 1] == null) fim -= 1;
+  return { meses: meses.slice(0, fim), s: s.slice(0, fim) };
+}
+// Totais dos anos que têm os 12 meses: [[ano, soma], ...]
+export function totaisAnuais(meses, serie) {
+  return d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])
+    .filter(([, r]) => r.n === 12).map(([ano, r]) => [ano, r.soma]);
+}
+
+// ---------- estados ----------
+// Gasto por habitante, total ou sem aposentadorias e pensões ('sem')
+export function gastoPorHabitante(u, i, med) {
+  const g = u.gasto, t = g.total[i];
+  if (t == null) return null;
+  if (med === 'total') return t / u.populacao[i];
+  return g.inativos[i] == null ? null : (t - g.inativos[i]) / u.populacao[i];
+}
+export const taxaMvi = (u, i) => porCemMil(u.valores.mvi[i], u.populacao[i]);
+// A União paga a maior parte das polícias do DF (Fundo Constitucional): fica fora da comparação de gasto
+export const UF_FORA_GASTO = 'DF';
+
+// ---------- busca de municípios ----------
+export const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export const SIGLAS_UF = new Set('AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '));
+
+/* Procura municípios pelo nome, sem diferença de acento ou maiúscula: primeiro os que começam com
+   o texto, depois os que o contêm, os mais populosos antes. "campinas sp" ou "campinas (sp)"
+   filtra pelo estado. lista: [{nome, uf, pop, chave: semAcento(nome)}] */
+export function procurarMun(lista, texto, n = 8, comUf = true) {
+  let q = semAcento(texto).replace(/\s+/g, ' ');
+  if (!q) return [];
+  let uf = null;
+  const m = q.match(/^(.*?)[\s,(-]+([a-z]{2})\)?$/);
+  if (comUf && m && SIGLAS_UF.has(m[2].toUpperCase())) { q = m[1].trim(); uf = m[2].toUpperCase(); }
+  const ok = (x) => !uf || x.uf === uf;
+  const porPop = (a, b) => b.pop - a.pop;
+  const comeca = lista.filter((x) => ok(x) && x.chave.startsWith(q)).sort(porPop);
+  const contem = lista.filter((x) => ok(x) && !x.chave.startsWith(q) && x.chave.includes(q)).sort(porPop);
+  const achados = [...comeca, ...contem].slice(0, n);
+  // As duas últimas letras podem ser o começo de uma palavra ("sao jose do rio pr"): sem resultado, busca o texto todo
+  return achados.length || !uf ? achados : procurarMun(lista, texto, n, false);
+}

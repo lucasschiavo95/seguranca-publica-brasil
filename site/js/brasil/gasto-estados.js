@@ -1,0 +1,156 @@
+/* Gasto dos estados com segurança por habitante contra a taxa de mortes violentas (dispersão). */
+import { f0, f1, f2, listaE, maiorM, maiorF, mesBase, gastoPorHabitante, taxaMvi, UF_FORA_GASTO as FORA } from '../util.js';
+import { $, el, opcoes, mostrarDica, esconderDica, gradeY, larguraTextos, aoRedimensionar, baixarCSV, csvNum, tabela } from '../componentes.js';
+import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+
+export function gastoEstados(E) {
+  const anos = E.anos;
+  const base = mesBase(E.mes_base_ipca);
+  const comGasto = anos.filter((a, i) => E.ufs.some((u) => u.gasto.total[i] != null));
+  const selAno = $('#ge-ano'), selMed = $('#ge-medida'), selUf = $('#ge-uf');
+  opcoes(selAno, [...comGasto].reverse().map(String).map((a) => [a, a]), String(comGasto[comGasto.length - 1]));
+  // Estado em destaque no gráfico (começa sem nenhum)
+  opcoes(selUf, opcoesUf(E, ['', 'Nenhum']), '');
+  let foco = '';
+  const no = $('#ge-grafico');
+
+  const desenhar = () => {
+    const i = anos.indexOf(+selAno.value), ano = anos[i], med = selMed.value;
+    const pts = E.ufs.filter((u) => u.sigla !== FORA)
+      .map((u) => ({ u, g: gastoPorHabitante(u, i, med), t: taxaMvi(u, i) }))
+      .filter((p) => p.g != null && p.t != null);
+    const semDado = E.ufs.filter((u) => u.sigla !== FORA && !pts.some((p) => p.u === u)).map((u) => u.nome);
+    const posG = (p) => pts.filter((q) => q.g > p.g).length + 1;
+    const posT = (p) => pts.filter((q) => q.t > p.t).length + 1;
+
+    // Leitura
+    const d = pts.find((p) => p.u.sigla === foco);
+    const oQue = med === 'sem' ? 'sem contar aposentadorias e pensões' : 'contando tudo o que entra na função segurança pública';
+    const leitura = $('#ge-leitura');
+    let extremos = '';
+    if (pts.length) {
+      const maisG = pts.reduce((a, b) => (b.g > a.g ? b : a)), menosG = pts.reduce((a, b) => (b.g < a.g ? b : a));
+      extremos = `Maior gasto: ${maisG.u.nome} (R$ ${f0(maisG.g)}); menor: ${menosG.u.nome} (R$ ${f0(menosG.g)}).`;
+    }
+    if (!foco) {
+      leitura.replaceChildren(`Gasto com segurança por habitante em ${ano}, ${oQue}, nos ${pts.length} estados do gráfico. `,
+        el('b', { text: extremos }), ' Escolha um estado para ver a posição dele.');
+    } else if (foco === FORA) {
+      leitura.textContent = 'O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, e esse gasto não aparece nas contas do DF.';
+    } else if (!d) {
+      leitura.textContent = `${nomeUf(E, foco)}: sem o gasto ${med === 'sem' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`;
+    } else {
+      leitura.replaceChildren(`Em ${ano}, ${d.u.nome}: `, el('b', { text: `R$ ${f0(d.g)} por habitante` }),
+        ` com segurança, ${oQue}, o ${maiorM(posG(d))} gasto entre os ${pts.length} estados do gráfico. Taxa de mortes violentas: `,
+        el('b', { text: `${f1(d.t)} por 100 mil` }), `, a ${maiorF(posT(d))} entre eles. ${extremos}`);
+    }
+    $('#ge-fora').textContent = 'Fora do gráfico: Distrito Federal (pago em grande parte pela União)' +
+      (semDado.length ? `; ${listaE(semDado)} (${med === 'sem' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'}).` : '.');
+
+    dispersao(pts, i, ano);
+
+    // Tabela: todos os estados, do maior gasto por habitante para o menor
+    const linhas = E.ufs.map((u) => ({ u, g: gastoPorHabitante(u, i, med), t: taxaMvi(u, i) }))
+      .sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
+    tabela($('#ge-tabela'),
+      ['Estado', 'Gasto total (R$ bi)', 'Aposentadorias e pensões (R$ bi)', `Por habitante (${med === 'sem' ? 'sem aposentadorias' : 'total'})`, 'Mortes violentas por 100 mil'],
+      linhas.map((l) => {
+        const gt = l.u.gasto, tot = gt.total[i], ina = gt.inativos[i];
+        return {
+          classe: l.u.sigla === foco ? 'destaque' : '',
+          celulas: [l.u.sigla === FORA ? `${l.u.nome} (fora do gráfico)` : l.u.nome,
+            tot == null ? '—' : f2(tot / 1e9),
+            tot == null ? '—' : ina == null ? 'não separável' : ina === 0 ? 'nenhuma' : `${f2(ina / 1e9)} (${f0(ina / tot * 100)}%)`,
+            l.g == null ? '—' : `R$ ${f0(l.g)}`,
+            l.t == null ? '—' : f1(l.t)],
+        };
+      }),
+      el('caption', { text: `${ano}, em reais de ${base}` }));
+  };
+
+  // Gráfico de dispersão: gasto por habitante (x) e taxa de mortes violentas (y)
+  const dispersao = (pts, i, ano) => {
+    const W = Math.max(280, no.clientWidth), estreito = W < 520;
+    const H = estreito ? 360 : 420, mt = 14, mr = 16, mb = 46;
+    no.replaceChildren();
+    if (!pts.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }
+    const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Gasto com segurança por habitante e taxa de mortes violentas por 100 mil habitantes nos estados em ${ano}`);
+    const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.t)]).nice().range([H - mb, mt]);
+    const ty = y.ticks(5);
+    const ml = Math.ceil(larguraTextos(svg, ty.map(f0))) + 14;
+    const x = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.g)]).nice().range([ml, W - mr]);
+    svg.append('g').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(f0))
+      .call(gradeY);
+    svg.append('g').attr('transform', `translate(0,${H - mb})`)
+      .call(d3.axisBottom(x).ticks(estreito ? 4 : 6).tickFormat((v) => 'R$ ' + f0(v)).tickSizeOuter(0));
+    svg.append('text').attr('class', 'titulo-eixo').attr('x', W - mr).attr('y', H - 8).attr('text-anchor', 'end')
+      .text(`Gasto por habitante (R$ de ${base})`);
+    svg.append('text').attr('class', 'titulo-eixo').attr('x', ml + 4).attr('y', mt + 4).attr('dy', '0.7em')
+      .text('Mortes violentas por 100 mil hab.');
+    const eh = (p) => p.u.sigla === foco;
+    const ordem = [...pts].sort((a, b) => eh(a) - eh(b));
+    const g = svg.append('g').selectAll('g').data(ordem).join('g')
+      .attr('transform', (p) => `translate(${x(p.g)},${y(p.t)})`);
+    g.append('circle').attr('r', (p) => (eh(p) ? 7 : 5))
+      .style('fill', (p) => (eh(p) ? 'var(--destaque)' : 'var(--apagado)'))
+      .style('opacity', (p) => (eh(p) ? 1 : 0.7));
+    // Rótulos: à direita do ponto, ou à esquerda se bater em outro; se não couber, só na dica.
+    // O estado em destaque é posto primeiro e sempre aparece.
+    const caixas = [], larg = 22, alt = 12;
+    const bate = (bx, by) => caixas.some((c) => bx < c.x + c.w && bx + larg > c.x && by < c.y + alt && by + alt > c.y)
+      || pts.some((q) => { const qx = x(q.g), qy = y(q.t); return qx > bx - 4 && qx < bx + larg + 4 && qy > by - 4 && qy < by + alt + 4; });
+    const lado = new Map();
+    for (const p of [...ordem].reverse()) {
+      const px = x(p.g), py = y(p.t) - alt / 2;
+      for (const [dx, ancora] of [[8, 'start'], [-8, 'end']]) {
+        const bx = ancora === 'start' ? px + dx : px + dx - larg;
+        if (eh(p) || (!bate(bx, py) && bx > ml && bx + larg < W - mr + 4)) {
+          caixas.push({ x: bx, y: py, w: larg });
+          lado.set(p, [dx, ancora]);
+          break;
+        }
+      }
+    }
+    g.filter((p) => lado.has(p)).append('text').attr('class', 'rotulo').attr('dy', '0.35em')
+      .attr('x', (p) => lado.get(p)[0]).attr('text-anchor', (p) => lado.get(p)[1])
+      .style('font-weight', (p) => (eh(p) ? 700 : null))
+      .style('fill', (p) => (eh(p) ? 'var(--destaque)' : null))
+      .text((p) => p.u.sigla);
+    g.append('circle').attr('r', 14).attr('fill', 'transparent')
+      .on('pointermove', (ev, p) => {
+        const gt = p.u.gasto;
+        const itens = [
+          { texto: `Gasto por habitante: R$ ${f0(p.g)}` },
+          { texto: `Gasto total: R$ ${f2(gt.total[i] / 1e9)} bi` },
+        ];
+        if (gt.inativos[i]) itens.push({ texto: `Aposentadorias e pensões: R$ ${f2(gt.inativos[i] / 1e9)} bi (${f0(gt.inativos[i] / gt.total[i] * 100)}%)` });
+        itens.push({ texto: `Mortes violentas: ${f1(p.t)} por 100 mil (${f0(p.u.valores.mvi[i])})` });
+        mostrarDica(ev, p.u.nome, itens);
+      })
+      .on('pointerleave', esconderDica);
+  };
+
+  selAno.addEventListener('change', desenhar);
+  selMed.addEventListener('change', desenhar);
+  const aplicar = (uf) => { foco = uf; selUf.value = uf; desenhar(); };
+  estadoEscolhido.ouvir(aplicar);
+  selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); estadoEscolhido.mudar(foco, aplicar); });
+  aoRedimensionar(no, desenhar);
+  desenhar();
+
+  $('#ge-baixar').addEventListener('click', () => {
+    const linhas = [];
+    for (const u of E.ufs) anos.forEach((a, i) => {
+      const t = u.gasto.total[i], ina = u.gasto.inativos[i];
+      if (t == null) return;
+      linhas.push([a, u.sigla, u.nome, u.populacao[i], Math.round(t), ina == null ? '' : Math.round(ina),
+        ina == null ? '' : csvNum((t - ina) / u.populacao[i], 2), csvNum(t / u.populacao[i], 2),
+        u.valores.mvi[i] ?? '', u.valores.mvi[i] == null ? '' : csvNum(taxaMvi(u, i), 2)]);
+    });
+    baixarCSV('gasto_seguranca_estados.csv', ['ano', 'sigla', 'estado', 'populacao', `gasto_total_reais_${E.mes_base_ipca}`,
+      `aposentadorias_pensoes_reais_${E.mes_base_ipca}`, 'gasto_por_habitante_sem_aposentadorias', 'gasto_por_habitante_total',
+      'mortes_violentas', 'mortes_violentas_por_100_mil'], linhas);
+  });
+}

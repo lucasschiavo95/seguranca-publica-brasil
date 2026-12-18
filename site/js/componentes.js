@@ -1,0 +1,332 @@
+/* Peças de página usadas pelas duas páginas: elementos, dica, gráficos, cartões, tabelas, CSV e links. */
+import { f0, f1, nomeMes, parseMes, soma12, variacao12, fVar, totaisAnuais } from './util.js';
+
+export const $ = (sel) => document.querySelector(sel);
+export const texto = (t) => document.createTextNode(t);
+
+// el('p', {class: 'x', text: 'oi', onclick: fn}, filho1, filho2)
+export function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f != null) e.append(typeof f === 'string' ? texto(f) : f);
+  return e;
+}
+
+// Opções de um <select>: [[valor, rótulo], ...], com uma escolhida
+export function opcoes(select, pares, escolhido) {
+  select.replaceChildren(...pares.map(([v, t]) => new Option(t, v, v === escolhido, v === escolhido)));
+}
+
+// Rola até um elemento, sem animação para quem pediu menos movimento
+export function rolarAte(no, opc = {}) {
+  no.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', ...opc });
+}
+
+// Leitores de tela ouvem o valor que o teclado escolheu num gráfico
+let anuncioPendente;
+export function anunciar(t) {
+  clearTimeout(anuncioPendente);
+  anuncioPendente = setTimeout(() => { $('#anuncio').textContent = t; }, 150);
+}
+
+// Dica que segue o ponteiro: título e linhas, cada uma com uma cor opcional
+export function mostrarDica(ev, titulo, itens) {
+  const dica = $('#dica');
+  dica.replaceChildren(el('strong', { text: titulo }));
+  for (const it of itens) {
+    const linha = el('div', { class: 'item' });
+    if (it.cor) { const c = el('span', { class: 'cor' }); c.style.background = it.cor; linha.append(c); }
+    linha.append(texto(it.texto));
+    dica.append(linha);
+  }
+  dica.hidden = false;
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > window.innerHeight - 8) y = ev.clientY - h - 14;
+  dica.style.left = Math.max(8, x) + 'px';
+  dica.style.top = Math.max(8, y) + 'px';
+}
+export const esconderDica = () => { $('#dica').hidden = true; };
+// Liga a dica a um ou mais elementos
+export function comDica(nos, fn) {
+  for (const n of nos) { n.addEventListener('pointermove', fn); n.addEventListener('pointerleave', esconderDica); }
+}
+
+// Eixo vertical como grade: sem a linha do eixo, com linhas finas e contínuas (a cor vem do CSS)
+export const gradeY = (g) => g.select('.domain').remove();
+
+export function larguraTextos(svg, textos, classe = 'rotulo') {
+  const t = svg.append('text').attr('class', classe);
+  let w = 0;
+  for (const s of textos) { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); }
+  t.remove();
+  return w;
+}
+
+// Redesenha quando a largura do contêiner muda
+export function aoRedimensionar(no, fn) {
+  let largura = 0;
+  new ResizeObserver(() => {
+    if (Math.abs(no.clientWidth - largura) > 4) { largura = no.clientWidth; fn(); }
+  }).observe(no);
+}
+
+// ---------- CSV ----------
+export function baixarCSV(nome, cabecalho, linhas) {
+  const esc = (v) => {
+    const s = v == null ? '' : String(v);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const conteudo = '\ufeff' + [cabecalho, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8' }));
+  const a = el('a', { href: url, download: nome });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// Números no CSV com vírgula decimal, como o Excel em português espera
+export const csvNum = (v, casas) => (v == null || Number.isNaN(v) ? '' : v.toFixed(casas).replace('.', ','));
+
+// ---------- links compartilháveis ----------
+// Parâmetros de um link como #estados?uf=SP&ind=mvi (null se o endereço não for dessa seção)
+export function lerLink(secao) {
+  const prefixo = `#${secao}?`;
+  return location.hash.startsWith(prefixo) ? new URLSearchParams(location.hash.slice(prefixo.length)) : null;
+}
+export const montarLink = (secao, params) => `${location.origin}${location.pathname}#${secao}?${new URLSearchParams(params).toString()}`;
+// Troca o endereço da página sem criar um item no histórico
+export const guardarLink = (url) => history.replaceState(null, '', url.replace(location.origin, ''));
+// Botão "Copiar link": copia, ou mostra o link para copiar à mão se o navegador não deixar
+export function ligarCopiar(botao, saida, link) {
+  botao.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link()); saida.textContent = 'Link copiado.'; }
+    catch { saida.textContent = link(); }
+    setTimeout(() => { saida.textContent = ''; }, 4000);
+  });
+}
+
+/* Gráfico de linhas.
+   series: [{nome, cor, pontos: [{x, y, rotulo}], rotuloFinal?}], x: Date (tempo) ou número (ano).
+   Com rotuloFinal, o nome da série vai escrito na ponta da linha (quando há espaço), para a
+   identidade não depender só da cor. O gráfico recebe foco pelo teclado: as setas percorrem
+   os valores, e um leitor de tela ouve cada um. */
+export function graficoLinhas(no, series, opc) {
+  const W = Math.max(280, no.clientWidth);
+  const H = opc.altura || 360;
+  const mt = 14, mb = 30;
+  no.replaceChildren();
+  const todos = series.flatMap((s) => s.pontos.filter((p) => p.y != null));
+  if (!todos.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }
+  const svg = d3.select(no).append('svg').attr('width', W).attr('height', H)
+    .attr('role', 'img').attr('tabindex', 0)
+    .attr('aria-label', `${opc.descricao}. Use as setas para percorrer os valores.`);
+  const curto = (t) => (t.length > 24 ? `${t.slice(0, 23)}…` : t);
+  const nomeadas = W >= 520 ? series.filter((s) => s.rotuloFinal) : [];
+  const mr = nomeadas.length
+    ? Math.min(W * 0.32, larguraTextos(svg, nomeadas.map((s) => curto(s.rotuloFinal)), 'rotulo-serie') + 28)
+    : 14;
+  const y = d3.scaleLinear().domain([0, d3.max(todos, (p) => p.y) || 1]).nice().range([H - mb, mt]);
+  const ty = y.ticks(5);
+  // Se o formato pedido repete rótulos (taxas pequenas com f0: 0, 1, 1, 2), usa as casas decimais do passo
+  let fmtY = opc.fmtY;
+  if (new Set(ty.map(fmtY)).size < ty.length) {
+    const casas = d3.precisionFixed(ty[1] - ty[0]);
+    fmtY = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  }
+  const ml = Math.ceil(larguraTextos(svg, ty.map(fmtY))) + 12;
+  const tempo = opc.tipoX === 'tempo';
+  const x = (tempo ? d3.scaleUtc() : d3.scaleLinear())
+    .domain(d3.extent(todos, (p) => p.x)).range([ml, W - mr]);
+
+  svg.append('g').attr('transform', `translate(${ml},0)`)
+    .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(fmtY))
+    .call(gradeY);
+  let eixoX;
+  if (tempo) {
+    const anos = (x.domain()[1] - x.domain()[0]) / (365.25 * 864e5);
+    const passo = Math.max(1, Math.ceil(anos / Math.max(2, Math.floor((W - ml - mr) / 60))));
+    eixoX = d3.axisBottom(x).ticks(d3.utcYear.every(passo)).tickFormat(d3.utcFormat('%Y'));
+    if (anos < 2) eixoX = d3.axisBottom(x).ticks(Math.min(8, Math.floor((W - ml - mr) / 70))).tickFormat((d) => nomeMes(d3.utcFormat('%Y-%m')(d)));
+  } else {
+    const [a0, a1] = x.domain();
+    const passo = Math.max(1, Math.ceil((a1 - a0 + 1) / Math.max(2, Math.floor((W - ml - mr) / 48))));
+    // Com x fracionário (semestres), as marcas ficam nos anos inteiros dentro do domínio
+    eixoX = d3.axisBottom(x).tickValues(d3.range(Math.ceil(a0), Math.floor(a1) + 1, passo)).tickFormat(String);
+  }
+  svg.append('g').attr('transform', `translate(0,${H - mb})`).call(eixoX.tickSizeOuter(0));
+
+  const linha = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
+  for (const s of series) {
+    svg.append('path').datum(s.pontos).attr('fill', 'none').style('stroke', s.cor)
+      .attr('stroke-width', s.espessura || 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', linha);
+    if (s.marcadores) {
+      svg.append('g').selectAll('circle').data(s.pontos.filter((p) => p.y != null)).join('circle')
+        .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3.5).style('fill', s.cor)
+        .style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
+    }
+  }
+
+  // Nomes na ponta das linhas, afastados para não se sobreporem
+  const fins = nomeadas.map((s) => {
+    const p = [...s.pontos].reverse().find((q) => q.y != null);
+    return p && { s, x: x(p.x), y0: y(p.y), y: y(p.y) };
+  }).filter(Boolean).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < fins.length; i++) fins[i].y = Math.max(fins[i].y, fins[i - 1].y + 14);
+  for (let i = fins.length - 1; i >= 0; i--) {
+    const teto = i === fins.length - 1 ? H - mb - 4 : fins[i + 1].y - 14;
+    fins[i].y = Math.min(fins[i].y, teto);
+  }
+  for (const f of fins) {
+    svg.append('circle').attr('cx', f.x).attr('cy', f.y0).attr('r', 4).style('fill', f.s.cor)
+      .style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
+    // Uma marca da cor da série junto ao nome, que fica na cor do texto
+    svg.append('rect').attr('x', f.x + 8).attr('y', f.y - 1.5).attr('width', 10).attr('height', 3).attr('rx', 1.5).style('fill', f.s.cor);
+    svg.append('text').attr('class', 'rotulo-serie').attr('x', f.x + 22).attr('y', f.y).attr('dy', '0.35em')
+      .text(curto(f.s.rotuloFinal));
+  }
+
+  // Interação: ponteiro ou setas escolhem o x mais próximo
+  const xs = Array.from(new Set(todos.map((p) => +p.x))).sort((a, b) => a - b);
+  const foco = svg.append('g').style('display', 'none');
+  foco.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--eixo)');
+  const pontosFoco = foco.selectAll('circle').data(series).join('circle').attr('r', 4.5)
+    .style('fill', (s) => s.cor).style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
+  const mostrar = (xv, cx, cy) => {
+    foco.style('display', null);
+    foco.select('line').attr('x1', x(xv)).attr('x2', x(xv));
+    const itens = [];
+    let titulo = '';
+    pontosFoco.each(function (s) {
+      const p = s.pontos.find((q) => +q.x === xv);
+      if (!p || p.y == null) { d3.select(this).attr('display', 'none'); return; }
+      d3.select(this).attr('display', null).attr('cx', x(xv)).attr('cy', y(p.y));
+      titulo = p.rotulo;
+      if (!s.semDica) itens.push({ cor: s.cor, texto: `${s.nome}: ${opc.fmtDica(p)}` });
+    });
+    mostrarDica({ clientX: cx, clientY: cy }, titulo, itens);
+    anunciar(`${titulo}. ${itens.map((i) => i.texto).join('. ')}`);
+  };
+  const esconder = () => { foco.style('display', 'none'); esconderDica(); };
+  svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mt - mb)
+    .attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const alvo = +x.invert(px);
+      mostrar(xs[d3.minIndex(xs, (v) => Math.abs(v - alvo))], ev.clientX, ev.clientY);
+    })
+    .on('pointerleave', esconder);
+  let indice = null;
+  svg.on('keydown', (ev) => {
+    const passos = { ArrowRight: 1, ArrowLeft: -1, PageUp: 12, PageDown: -12 };
+    if (ev.key in passos) indice = indice == null ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, indice + passos[ev.key]));
+    else if (ev.key === 'Home') indice = 0;
+    else if (ev.key === 'End') indice = xs.length - 1;
+    else if (ev.key === 'Escape') { esconder(); return; }
+    else return;
+    ev.preventDefault();
+    const r = svg.node().getBoundingClientRect();
+    mostrar(xs[indice], r.left + x(xs[indice]), r.top + mt + 10);
+  }).on('blur', () => { indice = null; esconder(); });
+}
+
+// Série mensal: o valor de cada mês, fino, e a média dos últimos 12 meses, grossa
+export function graficoMensal(no, meses, serie, { descricao, unidade = '' }) {
+  const pts = meses.map((m, i) => ({ x: parseMes(m), y: serie[i], rotulo: nomeMes(m) }));
+  const mov = soma12(serie);
+  const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
+  graficoLinhas(no, [
+    { nome: 'No mês', cor: 'var(--apagado)', espessura: 1, pontos: pts },
+    { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.5, pontos: media },
+  ], {
+    tipoX: 'tempo', fmtY: f0, fmtDica: (p) => `${Number.isInteger(p.y) ? f0(p.y) : f1(p.y)}${unidade ? ` ${unidade}` : ''}`, descricao,
+  });
+}
+
+// Legenda das linhas de um gráfico (em telas estreitas os nomes não cabem na ponta)
+export function legendaLinhas(ul, series) {
+  ul.replaceChildren(...series.map((s) => {
+    const a = el('span', { class: 'amostra-linha' });
+    a.style.background = s.cor;
+    return el('li', null, a, s.nome);
+  }));
+}
+
+// Minigráfico de um cartão (só a forma da linha, sem eixos)
+export function minigrafico(valores) {
+  const W = 200, H = 34;
+  const v = valores.filter((d) => d != null);
+  const x = d3.scaleLinear().domain([0, v.length - 1]).range([2, W - 4]);
+  const y = d3.scaleLinear().domain([0, d3.max(v)]).range([H - 2, 2]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+  svg.append('path').datum(v).attr('fill', 'none').style('stroke', 'var(--destaque)').attr('stroke-width', 2)
+    .attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((_, i) => x(i)).y((d) => y(d)));
+  return svg.node();
+}
+
+/* Cartão com a soma dos últimos 12 meses, a variação sobre os 12 anteriores e um minigráfico
+   da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim. */
+export function cartao12(titulo, s, meses, opc = {}) {
+  const { atual: a, antes: b, v } = variacao12(s);
+  const cai = v != null && v < 0, sobe = v != null && v > 0;
+  const i0 = Math.max(0, meses.length - 7 * 12);
+  const mov = soma12(s).slice(i0);
+  const iMov = mov.findIndex((x) => x != null);
+  const classe = opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
+  return el('div', { class: 'cartao' },
+    el('h3', { text: titulo }),
+    el('p', { class: 'numero' }, a == null ? '—' : f0(a), opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
+    el('p', { class: 'variacao' },
+      el('span', { class: classe },
+        el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
+        v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
+      b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`),
+    minigrafico(mov.slice(Math.max(0, iMov))),
+    el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} agora` }));
+}
+
+// Tabela simples: cabeçalho e linhas de textos
+export function tabela(t, cabecalho, linhas, legenda) {
+  t.replaceChildren(...(legenda ? [legenda] : []),
+    el('thead', null, el('tr', null, ...cabecalho.map((c) => el('th', { text: c })))),
+    el('tbody', null, ...linhas.map((l) => el('tr', l.classe ? { class: l.classe } : null, ...(l.celulas || l).map((c) => el('td', { text: c }))))));
+}
+
+// Tabela dos anos completos de uma série mensal, do mais recente ao mais antigo
+export function tabelaAnual(t, meses, serie, titulo) {
+  const anos = totaisAnuais(meses, serie);
+  tabela(t, ['Ano', titulo, 'Variação sobre o ano anterior'], anos.map(([ano, soma], i) => {
+    const ant = i ? anos[i - 1][1] : null;
+    return [String(ano), f0(soma), fVar(ant ? (soma / ant - 1) * 100 : null)];
+  }).reverse());
+}
+
+// Tabelas com rolagem horizontal: quem usa o teclado precisa poder focá-las para rolar
+export function prepararRolagens() {
+  for (const caixa of document.querySelectorAll('.rolagem')) {
+    caixa.tabIndex = 0;
+    caixa.setAttribute('role', 'region');
+    // O nome junta a seção e o resumo da tabela, para cada região ter um nome só seu
+    const secao = caixa.closest('section')?.querySelector('h2')?.textContent.trim();
+    const titulo = (caixa.closest('details')?.querySelector('summary') || caixa.closest('.painel')?.querySelector('h3'))?.textContent.trim();
+    caixa.setAttribute('aria-label', [secao, titulo || 'tabela'].filter(Boolean).join(': '));
+  }
+}
+
+// ---------- carregar e montar ----------
+export const pegar = (u) => fetch(u).then((r) => {
+  if (!r.ok) throw new Error(`${u}: ${r.status}`);
+  return r.json();
+});
+// Cada parte roda separada: um erro numa delas não apaga as outras
+export function rodar(partes, ...args) {
+  for (const [nome, parte] of partes) {
+    try { parte(...args); } catch (erro) { console.error(`Erro ao montar ${nome}:`, erro); }
+  }
+}
