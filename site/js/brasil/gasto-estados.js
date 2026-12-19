@@ -87,7 +87,7 @@ export function gastoEstados(E) {
       .call(d3.axisBottom(x).ticks(estreito ? 4 : 6).tickFormat((v) => 'R$ ' + f0(v)).tickSizeOuter(0));
     svg.append('text').attr('class', 'titulo-eixo').attr('x', W - mr).attr('y', H - 8).attr('text-anchor', 'end')
       .text(`Gasto por habitante (R$ de ${base})`);
-    svg.append('text').attr('class', 'titulo-eixo').attr('x', ml + 4).attr('y', mt + 4).attr('dy', '0.7em')
+    const tituloY = svg.append('text').attr('class', 'titulo-eixo').attr('x', ml + 4).attr('y', mt + 4).attr('dy', '0.7em')
       .text('Mortes violentas por 100 mil hab.');
     const eh = (p) => p.u.sigla === foco;
     const ordem = [...pts].sort((a, b) => eh(a) - eh(b));
@@ -96,25 +96,29 @@ export function gastoEstados(E) {
     g.append('circle').attr('r', (p) => (eh(p) ? 7 : 5))
       .style('fill', (p) => (eh(p) ? 'var(--destaque)' : 'var(--apagado)'))
       .style('opacity', (p) => (eh(p) ? 1 : 0.7));
-    // Rótulos: à direita do ponto, ou à esquerda se bater em outro; se não couber, só na dica.
-    // O estado em destaque é posto primeiro e sempre aparece.
+    // Rótulos: à direita do ponto; se bater em outro rótulo ou ponto, à esquerda, acima ou abaixo;
+    // se não couber em nenhum lado, só na dica. O estado em destaque é posto primeiro e sempre aparece.
     const caixas = [], larg = 22, alt = 12;
+    // O título do eixo também ocupa lugar
+    caixas.push({ x: ml + 4, y: mt + 2, w: tituloY.node().getComputedTextLength() + 4 });
     const bate = (bx, by) => caixas.some((c) => bx < c.x + c.w && bx + larg > c.x && by < c.y + alt && by + alt > c.y)
       || pts.some((q) => { const qx = x(q.g), qy = y(q.t); return qx > bx - 4 && qx < bx + larg + 4 && qy > by - 4 && qy < by + alt + 4; });
     const lado = new Map();
     for (const p of [...ordem].reverse()) {
       const px = x(p.g), py = y(p.t) - alt / 2;
-      for (const [dx, ancora] of [[8, 'start'], [-8, 'end']]) {
-        const bx = ancora === 'start' ? px + dx : px + dx - larg;
-        if (eh(p) || (!bate(bx, py) && bx > ml && bx + larg < W - mr + 4)) {
-          caixas.push({ x: bx, y: py, w: larg });
-          lado.set(p, [dx, ancora]);
+      // [x do texto, y do texto, âncora, canto esquerdo da caixa, topo da caixa]
+      const lados = [[8, 0, 'start', px + 8, py], [-8, 0, 'end', px - 8 - larg, py],
+        [0, -(alt + 2), 'middle', px - larg / 2, py - alt - 2], [0, alt + 2, 'middle', px - larg / 2, py + alt + 2]];
+      for (const [dx, dy, ancora, bx, by] of lados) {
+        if (eh(p) || (!bate(bx, by) && bx > ml && bx + larg < W - mr + 4 && by > mt && by + alt < H - mb)) {
+          caixas.push({ x: bx, y: by, w: larg });
+          lado.set(p, [dx, dy, ancora]);
           break;
         }
       }
     }
     g.filter((p) => lado.has(p)).append('text').attr('class', 'rotulo').attr('dy', '0.35em')
-      .attr('x', (p) => lado.get(p)[0]).attr('text-anchor', (p) => lado.get(p)[1])
+      .attr('x', (p) => lado.get(p)[0]).attr('y', (p) => lado.get(p)[1]).attr('text-anchor', (p) => lado.get(p)[2])
       .style('font-weight', (p) => (eh(p) ? 700 : null))
       .style('fill', (p) => (eh(p) ? 'var(--destaque)' : null))
       .text((p) => p.u.sigla);

@@ -227,10 +227,15 @@ function ranking(D, abrirNaConsulta) {
     // Cinco classes com o mesmo número de áreas em cada uma (quintis das áreas no filtro)
     const classes = filtradas.length >= 5 ? 5 : 1;
     const escala = d3.scaleQuantile().domain(filtradas.map((r) => r.taxa)).range(d3.range(1, classes + 1));
-    const corDe = (r) => (r && dentro.has(r.nome) ? `var(--seq-${classes === 5 ? escala(r.taxa) : 4})` : 'var(--sem-dado)');
+    // Fora dos filtros: listras, para não confundir com a cor da faixa mais baixa (no tema escuro, as duas são escuras)
+    const corDe = (r) => (r && dentro.has(r.nome) ? `var(--seq-${classes === 5 ? escala(r.taxa) : 4})` : 'url(#fora-filtros)');
     noMapa.replaceChildren();
     const svg = d3.select(noMapa).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
       .attr('role', 'img').attr('aria-label', `Mapa das áreas do estado pela taxa de ${IND[k]} por 100 mil habitantes, ${periodo}. Os mesmos números estão no ranking e na tabela.`);
+    const listras = svg.append('defs').append('pattern').attr('id', 'fora-filtros').attr('patternUnits', 'userSpaceOnUse')
+      .attr('width', 5).attr('height', 5).attr('patternTransform', 'rotate(45)');
+    listras.append('rect').attr('width', 5).attr('height', 5).style('fill', 'var(--sem-dado)');
+    listras.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 5).style('stroke', 'var(--painel)').attr('stroke-width', 2);
     const caminhos = svg.append('g').selectAll('path').data(MAPA.features).join('path')
       .attr('d', caminho)
       .style('fill', (f) => corDe(porCodigo.get(f.properties.codigo)))
@@ -256,7 +261,7 @@ function ranking(D, abrirNaConsulta) {
     } else if (filtradas.length) {
       itens.push(el('li', null, amostra('var(--seq-4)'), 'Áreas nos filtros'));
     }
-    if (filtradas.length < todas.length) itens.push(el('li', null, amostra('var(--sem-dado)'), 'Fora dos filtros'));
+    if (filtradas.length < todas.length) itens.push(el('li', null, amostra('repeating-linear-gradient(45deg, var(--sem-dado) 0 2.5px, var(--painel) 2.5px 3.9px)'), 'Fora dos filtros'));
     $('#rk-legenda').replaceChildren(el('li', { text: 'Por 100 mil hab.:' }), ...itens);
   };
 

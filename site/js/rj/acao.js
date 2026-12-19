@@ -1,6 +1,6 @@
 /* Ação policial no RJ: prisões, apreensões e a taxa de elucidação das mortes (ISP). */
 import { f0, f1, cor, nomeMes, variacao12, somaUltimos } from '../util.js';
-import { $, el, aoRedimensionar, baixarCSV, cartao12, graficoLinhas, graficoMensal, legendaLinhas, tabela, tabelaAnual } from '../componentes.js';
+import { $, el, opcao, aoRedimensionar, baixarCSV, cartao12, graficoLinhas, graficoMensal, legendaLinhas, tabela, tabelaAnual } from '../componentes.js';
 import { DESCRICOES_ACOES } from '../textos.js';
 
 const CARTOES = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recuperacao_veiculos'];
@@ -11,7 +11,7 @@ export function acaoPolicial(D, AC) {
   $('#ap-cartoes').replaceChildren(...CARTOES.map((k) => cartao12(INDA[k].nome, AC.estado[k], AC.meses_estado, { neutro: true, unidade: INDA[k].unidade })));
 
   const sel = $('#ap-indicador'), selArea = $('#ap-area');
-  sel.replaceChildren(...Object.entries(INDA).map(([k, v]) => new Option(v.nome, k, k === 'apf', k === 'apf')));
+  sel.replaceChildren(...Object.entries(INDA).map(([k, v]) => opcao(v.nome, k, k === 'apf')));
   selArea.replaceChildren(...D.areas.areas.map((a, i) => new Option(a.nome, a.nome, i === 0, i === 0)));
   const no = $('#ap-grafico');
 

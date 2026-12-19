@@ -17,9 +17,24 @@ export function el(tag, attrs, ...filhos) {
   return e;
 }
 
+// Nomes longos encurtados só dentro das listas de escolha, para caberem no celular
+// (o nome completo continua nos títulos, nas leituras e nas descrições)
+const NOMES_CURTOS = {
+  'Morte por intervenção de agente do Estado': 'Mortes por agentes do Estado',
+  'Estupro (inclui estupro de vulnerável)': 'Estupro e estupro de vulnerável',
+  'Mortes violentas (sem as causadas por agentes do Estado)': 'Mortes violentas (exceto pelo Estado)',
+  'Mandados de busca e apreensão de adolescentes cumpridos': 'Busca e apreensão de adolescentes',
+  'Policiais mortos em serviço (militares e civis)': 'Policiais mortos (militares e civis)',
+  'Todo o Brasil (100 mil habitantes ou mais)': 'Brasil (100 mil hab. ou mais)',
+};
 // Opções de um <select>: [[valor, rótulo], ...], com uma escolhida
+export function opcao(t, v, escolhido = false) {
+  const o = new Option(NOMES_CURTOS[t] ?? t, v, escolhido, escolhido);
+  if (NOMES_CURTOS[t]) o.title = t;
+  return o;
+}
 export function opcoes(select, pares, escolhido) {
-  select.replaceChildren(...pares.map(([v, t]) => new Option(t, v, v === escolhido, v === escolhido)));
+  select.replaceChildren(...pares.map(([v, t]) => opcao(t, v, v === escolhido)));
 }
 
 // Rola até um elemento, sem animação para quem pediu menos movimento
