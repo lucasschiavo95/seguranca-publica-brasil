@@ -35,7 +35,7 @@
     </div>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" tabindex="-1">
     <section class="intro">
       <p class="trilha"><a href="index.html">Brasil</a> › Rio de Janeiro</p>
       <h1>Crimes registrados no estado do Rio de Janeiro</h1>
@@ -111,6 +111,7 @@
           </label>
         </div>
         <p class="dica-campo dica-controles" id="cs-medida-dica">A taxa diz quantos registros houve para cada 100 mil moradores. Ela permite comparar lugares de tamanhos diferentes.</p>
+        <p class="erro-campo" id="cs-erro" role="status"></p>
         <p class="ind-desc" id="cs-desc"></p>
         <ul class="fichas" id="cs-fichas" aria-label="Áreas escolhidas (a cor de cada uma é a da sua linha no gráfico)"></ul>
         <p class="aviso" id="cs-aviso" hidden></p>

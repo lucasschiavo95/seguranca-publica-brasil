@@ -119,7 +119,7 @@ def gerar() -> None:
       </nav>
     </div>
   </header>
-  <main id="conteudo" class="doc">
+  <main id="conteudo" class="doc" tabindex="-1">
 {corpo}
   </main>
   <footer class="rodape">

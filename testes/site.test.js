@@ -105,6 +105,19 @@ async function textoSemFalhas(p, nome) {
         await p.keyboard.press('Escape');
         ok(!(await p.isVisible('.topo nav')), `${modo}: Esc fecha o menu`);
       }
+      if (modoBase === 'celular' && pagina === '/') {
+        // No toque, a dica aparece ao tocar na barra e some ao tocar fora
+        const barra = p.locator('#es-barras .trilho').nth(2);
+        await barra.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await barra.tap();
+        ok(!(await p.$eval('#dica', (d) => d.hidden)), `${modo}: tocar numa barra mostra a dica`);
+        await p.locator('#es-leitura').tap();
+        ok(await p.$eval('#dica', (d) => d.hidden), `${modo}: tocar fora esconde a dica`);
+      }
+      if (modoBase === 'claro') {
+        // "Pular para o conteúdo" leva o foco ao conteúdo principal
+        await p.evaluate(() => window.scrollTo(0, 0)); await p.focus('.pular'); await p.keyboard.press('Enter');
+        ok(await p.evaluate(() => document.activeElement.id) === 'conteudo', `${modo}: "Pular para o conteúdo" leva o foco ao conteúdo`);
+      }
 
       if (pagina === '/rj.html' && modoBase === 'claro') {
         // Visão geral do RJ: todos os indicadores
@@ -113,6 +126,13 @@ async function textoSemFalhas(p, nome) {
           ok(await p.locator('#vg-grafico svg path').count() > 0, `RJ: indicador da visão geral "${k}"`);
         }
         await textoSemFalhas(p, 'RJ, depois de trocar os indicadores');
+        // Consulta: área sem acento, área que não existe e o limite de cinco áreas
+        await p.fill('#cs-busca', 'niteroi'); await p.press('#cs-busca', 'Enter');
+        ok((await p.textContent('#cs-fichas')).includes('Niterói'), 'RJ: a consulta acha a área sem acento');
+        await p.fill('#cs-busca', 'Lugar Nenhum'); await p.press('#cs-busca', 'Enter');
+        ok((await p.textContent('#cs-erro')).includes('Nenhuma área') && await p.isVisible('#cs-erro'), 'RJ: a consulta avisa quando não acha a área');
+        for (const t of ['macae', 'japeri', 'saquarema']) { await p.fill('#cs-busca', t); await p.press('#cs-busca', 'Enter'); }
+        ok((await p.textContent('#cs-erro')).includes('saiu para entrar'), 'RJ: a consulta avisa qual área saiu ao passar de cinco');
       }
 
       if (pagina === '/' && modoBase === 'claro') {

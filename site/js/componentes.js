@@ -35,6 +35,7 @@ export function anunciar(t) {
 }
 
 // Dica que segue o ponteiro: título e linhas, cada uma com uma cor opcional
+let rolagemDaDica = 0;
 export function mostrarDica(ev, titulo, itens) {
   const dica = $('#dica');
   dica.replaceChildren(el('strong', { text: titulo }));
@@ -45,6 +46,7 @@ export function mostrarDica(ev, titulo, itens) {
     dica.append(linha);
   }
   dica.hidden = false;
+  rolagemDaDica = window.scrollY;
   const w = dica.offsetWidth, h = dica.offsetHeight;
   let x = ev.clientX + 14, y = ev.clientY + 14;
   if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
@@ -52,10 +54,21 @@ export function mostrarDica(ev, titulo, itens) {
   dica.style.left = Math.max(8, x) + 'px';
   dica.style.top = Math.max(8, y) + 'px';
 }
-export const esconderDica = () => { $('#dica').hidden = true; };
-// Liga a dica a um ou mais elementos
+// No toque, o navegador manda "pointerleave" logo depois de soltar o dedo: a dica só some
+// num toque fora do gráfico ou ao rolar a página
+export const esconderDica = (ev) => { if (ev?.pointerType !== 'touch') $('#dica').hidden = true; };
+const fecharDica = () => { $('#dica').hidden = true; };
+document.addEventListener('pointerdown', (ev) => {
+  if (ev.pointerType === 'touch' && !ev.target.closest('svg, .barras, .com-dica')) fecharDica();
+});
+// Rolar a página tira a dica do lugar: ela some quando a rolagem passa de 40 px
+window.addEventListener('scroll', () => { if (Math.abs(window.scrollY - rolagemDaDica) > 40) fecharDica(); }, { passive: true });
+// Liga a dica a um ou mais elementos (no mouse, ao passar por cima; no toque, ao tocar)
 export function comDica(nos, fn) {
-  for (const n of nos) { n.addEventListener('pointermove', fn); n.addEventListener('pointerleave', esconderDica); }
+  for (const n of nos) {
+    n.addEventListener('pointermove', fn); n.addEventListener('pointerdown', fn);
+    n.addEventListener('pointerleave', esconderDica);
+  }
 }
 
 // Eixo vertical como grade: sem a linha do eixo, com linhas finas e contínuas (a cor vem do CSS)
@@ -213,10 +226,10 @@ export function graficoLinhas(no, series, opc) {
     mostrarDica({ clientX: cx, clientY: cy }, titulo, itens);
     anunciar(`${titulo}. ${itens.map((i) => i.texto).join('. ')}`);
   };
-  const esconder = () => { foco.style('display', 'none'); esconderDica(); };
+  const esconder = (ev) => { if (ev?.pointerType === 'touch') return; foco.style('display', 'none'); fecharDica(); };
   svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mt - mb)
     .attr('fill', 'transparent')
-    .on('pointermove', (ev) => {
+    .on('pointermove pointerdown', (ev) => {
       const [px] = d3.pointer(ev);
       const alvo = +x.invert(px);
       mostrar(xs[d3.minIndex(xs, (v) => Math.abs(v - alvo))], ev.clientX, ev.clientY);

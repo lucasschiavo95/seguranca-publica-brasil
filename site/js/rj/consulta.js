@@ -1,5 +1,5 @@
 /* Consulta (até cinco áreas do RJ lado a lado) e o mapa com o ranking das áreas. */
-import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, porCemMil, fVar } from '../util.js';
+import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, porCemMil, fVar, semAcento } from '../util.js';
 import {
   $, el, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte,
   lerLink, montarLink, guardarLink, ligarCopiar,
@@ -144,24 +144,29 @@ function montarConsulta(D) {
 
   // Acrescentar uma área pelo nome dela ou de um município que faz parte dela
   const busca = $('#cs-busca');
+  const erro = $('#cs-erro');
+  const avisar = (texto) => { erro.textContent = texto; busca.setAttribute('aria-invalid', String(Boolean(texto))); };
   const adicionar = () => {
-    const alvo = busca.value.trim().toLowerCase();
+    // Sem diferença de acento ou maiúscula: "niteroi" acha Niterói
+    const alvo = semAcento(busca.value.trim());
     if (!alvo) return;
-    const area = A.areas.find((a) => a.nome.toLowerCase() === alvo)
-      || A.areas.find((a) => a.municipios.some((m) => m.toLowerCase() === alvo))
-      || A.areas.find((a) => a.nome.toLowerCase().includes(alvo));
-    if (!area) { busca.setCustomValidity('Área não encontrada'); busca.reportValidity(); return; }
-    busca.setCustomValidity('');
-    if (!estado.areas.includes(area.nome)) {
-      if (estado.areas.length >= MAX_AREAS) estado.areas.shift();
-      estado.areas.push(area.nome);
-    }
+    const igual = (t) => semAcento(t) === alvo;
+    const area = A.areas.find((a) => igual(a.nome))
+      || A.areas.find((a) => a.municipios.some(igual))
+      || A.areas.find((a) => semAcento(a.nome).includes(alvo) || a.municipios.some((m) => semAcento(m).includes(alvo)));
+    if (!area) { avisar(`Nenhuma área do RJ com o nome "${busca.value.trim()}". Escolha um município da lista.`); return; }
+    if (estado.areas.includes(area.nome)) { avisar(`${area.nome} já está na consulta.`); busca.value = ''; return; }
+    let saiu = '';
+    if (estado.areas.length >= MAX_AREAS) saiu = estado.areas.shift();
+    estado.areas.push(area.nome);
+    avisar('');
+    if (saiu) erro.textContent = `Até ${MAX_AREAS} áreas por vez: ${saiu} saiu para entrar ${area.nome}.`;
     busca.value = '';
     atualizar();
   };
   $('#cs-adicionar').addEventListener('click', adicionar);
   busca.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); adicionar(); } });
-  busca.addEventListener('input', () => busca.setCustomValidity(''));
+  busca.addEventListener('input', () => avisar(''));
 
   $('#cs-baixar').addEventListener('click', () => {
     baixarCSV(`consulta_${estado.ind}.csv`,
@@ -240,7 +245,7 @@ function ranking(D, abrirNaConsulta) {
           { texto: 'Clique para ver na consulta' },
         ]);
       })
-      .on('pointerleave', () => { caminhos.classed('ativo', false); esconderDica(); })
+      .on('pointerleave', (ev) => { if (ev.pointerType === 'touch') return; caminhos.classed('ativo', false); esconderDica(); })
       .on('click', (ev, f) => { esconderDica(); abrirNaConsulta(porCodigo.get(f.properties.codigo).nome, k); });
 
     const amostra = (c) => { const s = el('span', { class: 'amostra' }); s.style.background = c; return s; };

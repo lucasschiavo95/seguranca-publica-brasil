@@ -104,7 +104,7 @@ a { color: var(--destaque); }
 
 .pular { position: absolute; left: -9999px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.link-area { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--eixo); text-underline-offset: 3px; }
+.link-area { all: unset; cursor: pointer; display: inline-block; min-height: 24px; line-height: 24px; text-decoration: underline; text-decoration-color: var(--eixo); text-underline-offset: 3px; }
 .link-area:hover { text-decoration-color: var(--texto); }
 .link-area:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 2px; }
 .pular:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--painel); padding: 0.5rem 1rem; }
@@ -230,7 +230,7 @@ button:hover { border-color: var(--texto-2); }
 #es-tabela tr.destaque td { font-weight: 650; }
 
 .tabela-detalhe { margin-top: 1rem; }
-.tabela-detalhe summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.tabela-detalhe summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; padding: 0.3rem 0; }
 .rolagem { overflow-x: auto; margin-top: 0.75rem; }
 table { border-collapse: collapse; width: 100%; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
@@ -321,6 +321,9 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .barras-uf { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.2rem 0.5rem; font-size: 0.8rem; }
   .barras-uf .trilho { margin-bottom: 0; }
   .barras-uf .pos { width: 1.3rem; }
+  /* Nomes longos ("Rio Grande do Norte") quebram a linha em vez de serem cortados */
+  .barras-uf:not(.barras-mu) .nome { white-space: normal; overflow: visible; line-height: 1.2; padding-left: 1.3rem; text-indent: -1.3rem; }
+  .barras-uf:not(.barras-mu) .pos { text-indent: 0; }
 }
 
 @media print {
@@ -356,6 +359,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .sugestoes li small { color: var(--texto-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sugestoes li[aria-selected="true"], .sugestoes li:hover { background: color-mix(in srgb, var(--destaque) 14%, transparent); }
 .sugestoes li.vazio { cursor: default; color: var(--texto-2); }
-#mu-ficha:focus { outline: none; }
+#mu-ficha:focus, main:focus { outline: none; }
+.erro-campo { color: var(--ruim); font-size: 0.85rem; margin: 0.4rem 0 0; }
+.erro-campo:empty { display: none; }
 /* O atributo hidden vale mesmo em elementos com display próprio */
 [hidden] { display: none !important; }

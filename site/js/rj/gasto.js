@@ -63,7 +63,7 @@ export function gasto(D) {
     svg.append('g').selectAll('rect').data(anos).join('rect')
       .attr('x', (r) => x(r.ano) - (x.step() - x.bandwidth()) / 2).attr('width', x.step())
       .attr('y', mt).attr('height', h1 + gap + h2).attr('fill', 'transparent')
-      .on('pointermove', (ev, r) => mostrarDica(ev, String(r.ano), [
+      .on('pointermove pointerdown', (ev, r) => mostrarDica(ev, String(r.ano), [
         { cor: 'var(--destaque)', texto: `Gasto por habitante: R$ ${f2(r.gasto_real_por_habitante)}` },
         { cor: 'var(--destaque)', texto: `Gasto total: R$ ${f2(r.gasto_real / 1e9)} bi` },
         { cor: 'var(--destaque-2)', texto: `${IND[k]}: ${f2(r[k + '_taxa'])} por 100 mil (${f0(r[k])})` },

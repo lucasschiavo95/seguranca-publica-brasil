@@ -119,7 +119,7 @@ export function gastoEstados(E) {
       .style('fill', (p) => (eh(p) ? 'var(--destaque)' : null))
       .text((p) => p.u.sigla);
     g.append('circle').attr('r', 14).attr('fill', 'transparent')
-      .on('pointermove', (ev, p) => {
+      .on('pointermove pointerdown', (ev, p) => {
         const gt = p.u.gasto;
         const itens = [
           { texto: `Gasto por habitante: R$ ${f0(p.g)}` },
