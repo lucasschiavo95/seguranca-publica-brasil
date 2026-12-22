@@ -426,6 +426,17 @@ async function textoSemFalhas(p, nome) {
       ok(topo >= 0 && (topo < 120 || (noFim && topo < 600)) && depois > topo + 300, `${link}: abre na seção (${topo} px do topo) e deixa rolar`);
       await l.close();
     }
+    // Rolar pela barra ou pela busca do navegador (sem roda, toque nem tecla) também solta a página
+    const barra = await navegador.newPage({ viewport: { width: 1200, height: 800 } });
+    await barra.goto(`${base}/#gasto`, { waitUntil: 'networkidle' });
+    await barra.waitForTimeout(400);
+    await barra.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+    await barra.waitForTimeout(200);
+    await barra.setViewportSize({ width: 1000, height: 800 });
+    await barra.waitForTimeout(500);
+    const ficou = await barra.evaluate(() => Math.round(scrollY));
+    ok(ficou < 600, `rolar pela barra e mudar a janela não puxa de volta para a seção do link (${ficou})`);
+    await barra.close();
     // Quem recarrega ou volta de outra página fica onde estava, mesmo com os dados chegando depois
     for (const pagina of ['/', '/#gasto', '/rj.html', '/rj.html#gasto']) {
       const r = await navegador.newPage({ viewport: { width: 390, height: 844 } });

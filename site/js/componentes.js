@@ -48,11 +48,17 @@ export function rolarAte(no, opc = {}) {
 export function segurarPosicao() {
   const chave = () => `posicao:${location.pathname}${location.hash}`;
   const lembrar = (fn) => { try { return fn(sessionStorage); } catch { return null; } }; // o navegador pode bloquear
-  let ir = null;
+  let ir = null, posto = null; // posto: onde a página foi deixada, e a altura dela então
   const mirarSecao = () => {
     const [id, params] = location.hash.slice(1).split('?');
     const alvo = new URLSearchParams(params).get('ver') === 'ficha' ? $('#mu-ficha-painel') : document.getElementById(id);
     ir = alvo && (() => alvo.scrollIntoView({ behavior: 'instant' }));
+    posto = null;
+  };
+  const segurar = () => {
+    if (!ir) return;
+    ir();
+    posto = { y: scrollY, altura: document.body.scrollHeight };
   };
   const soltar = () => { ir = null; history.scrollRestoration = 'auto'; };
   const volta = ['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
@@ -62,11 +68,17 @@ export function segurarPosicao() {
     history.scrollRestoration = 'manual';
     ir = () => scrollTo({ top: +antes, behavior: 'instant' });
   }
-  ir?.();
+  segurar();
   for (const t of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'click', 'change']) addEventListener(t, soltar, { capture: true, passive: true });
-  addEventListener('hashchange', mirarSecao); // menu usado antes de tudo carregar
+  // Barra de rolagem, busca do navegador e leitor de tela rolam sem os eventos acima. Se a altura da página
+  // não mudou, quem rolou foi o visitante, e não os dados chegando
+  addEventListener('scroll', () => {
+    if (ir && posto && Math.abs(scrollY - posto.y) > 2 && document.body.scrollHeight === posto.altura) soltar();
+  }, { passive: true });
+  // Menu usado antes de tudo carregar
+  addEventListener('hashchange', () => { if (performance.now() < 30000) mirarSecao(); });
   addEventListener('pagehide', () => { lembrar((s) => s.setItem(chave(), Math.round(scrollY))); soltar(); });
-  new ResizeObserver(() => ir?.()).observe(document.body);
+  new ResizeObserver(segurar).observe(document.body);
 }
 
 // Leitores de tela ouvem o valor que o teclado escolheu num gráfico
