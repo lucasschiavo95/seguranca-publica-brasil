@@ -173,6 +173,12 @@ export function graficoLinhas(no, series, opc) {
   const x = (tempo ? d3.scaleUtc() : d3.scaleLinear())
     .domain(d3.extent(todos, (p) => p.x)).range([ml, W - mr]);
 
+  // Trecho a ler com cuidado (opc.faixa: {de, ate, texto}), sombreado atrás das linhas
+  if (opc.faixa) {
+    const x1 = x(opc.faixa.de), x2 = x(opc.faixa.ate);
+    svg.append('rect').attr('class', 'faixa').attr('x', x1).attr('y', mt).attr('width', Math.max(3, x2 - x1)).attr('height', H - mt - mb);
+    svg.append('text').attr('class', 'rotulo').attr('x', x2).attr('y', H - mb - 8).attr('text-anchor', 'end').text(opc.faixa.texto);
+  }
   svg.append('g').attr('transform', `translate(${ml},0)`)
     .call(d3.axisLeft(y).tickValues(ty).tickSize(-(W - ml - mr)).tickFormat(fmtY))
     .call(gradeY);
@@ -215,8 +221,8 @@ export function graficoLinhas(no, series, opc) {
     svg.append('circle').attr('cx', f.x).attr('cy', f.y0).attr('r', 4).style('fill', f.s.cor)
       .style('stroke', 'var(--painel)').attr('stroke-width', 1.5);
     // Uma marca da cor da série junto ao nome, que fica na cor do texto
-    svg.append('rect').attr('x', f.x + 8).attr('y', f.y - 1.5).attr('width', 10).attr('height', 3).attr('rx', 1.5).style('fill', f.s.cor);
-    svg.append('text').attr('class', 'rotulo-serie').attr('x', f.x + 22).attr('y', f.y).attr('dy', '0.35em')
+    svg.append('rect').attr('x', W - mr + 8).attr('y', f.y - 1.5).attr('width', 10).attr('height', 3).attr('rx', 1.5).style('fill', f.s.cor);
+    svg.append('text').attr('class', 'rotulo-serie').attr('x', W - mr + 22).attr('y', f.y).attr('dy', '0.35em')
       .text(curto(f.s.rotuloFinal));
   }
 
@@ -265,7 +271,8 @@ export function graficoLinhas(no, series, opc) {
 }
 
 // Série mensal: o valor de cada mês, fino, e a média dos últimos 12 meses, grossa
-export function graficoMensal(no, meses, serie, { descricao, unidade = '' }) {
+// incompletos: meses seguidos em que a fonte só tem parte dos registros (ficam sombreados)
+export function graficoMensal(no, meses, serie, { descricao, unidade = '', incompletos = [] }) {
   const pts = meses.map((m, i) => ({ x: parseMes(m), y: serie[i], rotulo: nomeMes(m) }));
   const mov = soma12(serie);
   const media = pts.map((p, i) => ({ ...p, y: mov[i] == null ? null : mov[i] / 12 }));
@@ -273,6 +280,7 @@ export function graficoMensal(no, meses, serie, { descricao, unidade = '' }) {
     { nome: 'No mês', cor: 'var(--apagado)', espessura: 1, pontos: pts },
     { nome: 'Média de 12 meses', cor: 'var(--destaque)', espessura: 2.5, pontos: media },
   ], {
+    faixa: incompletos.length ? { de: parseMes(incompletos[0]), ate: parseMes(incompletos[incompletos.length - 1]), texto: 'registros incompletos' } : null,
     tipoX: 'tempo', fmtY: f0, fmtDica: (p) => `${Number.isInteger(p.y) ? f0(p.y) : f1(p.y)}${unidade ? ` ${unidade}` : ''}`, descricao,
   });
 }
@@ -300,9 +308,11 @@ export function minigrafico(valores) {
 
 /* Cartão com a soma dos últimos 12 meses, a variação sobre os 12 anteriores e um minigráfico
    da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim.
-   ate: último mês com dado, quando a série para antes das outras. */
+   ate: último mês com dado, quando a série para antes das outras.
+   incompleto: há meses com registros incompletos nos 24 meses, e a variação seria falsa. */
 export function cartao12(titulo, s, meses, opc = {}) {
-  const { atual: a, antes: b, v } = variacao12(s);
+  const r = variacao12(s), a = r.atual;
+  const [b, v] = opc.incompleto ? [null, null] : [r.antes, r.v];
   const igual = semVariacao(v);
   const cai = v != null && !igual && v < 0, sobe = v != null && !igual && v > 0;
   const i0 = Math.max(0, meses.length - 7 * 12);
@@ -315,7 +325,7 @@ export function cartao12(titulo, s, meses, opc = {}) {
     el('p', { class: 'variacao' },
       el('span', { class: classe },
         el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
-        v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
+        opc.incompleto ? 'sem comparação: registros incompletos' : v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
       b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`),
     minigrafico(mov.slice(Math.max(0, iMov))),
     el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} ${opc.ate ? `até ${nomeMes(opc.ate)}` : 'agora'}` }));

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
-from montar_estados import INDICADORES as INDICADORES_UF, ZERO_E_FALTA
+from montar_estados import INDICADORES as INDICADORES_UF, ZERO_E_FALTA, lacunas, meses_da_serie
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
@@ -309,6 +309,7 @@ incompletos = [(u, a) for u in sinesp for a in anos_uf
                if not all(v and v > 0 for v in sinesp[u]["Homicídio doloso"].get(str(a), [None]))]
 teste("todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos mostrados", not incompletos,
       f"incompletos: {incompletos or 'nenhum'}")
+zerados, incompletos_uf = lacunas(sinesp, meses_da_serie(sinesp, anos_uf[0]))
 difs = []
 for u in est["ufs"]:
     for k, ind in est["indicadores"].items():
@@ -317,6 +318,8 @@ for u in est["ufs"]:
             esperado = None if any(m is None or None in m for m in partes_ano) else sum(sum(m) for m in partes_ano)
             if k in ZERO_E_FALTA and esperado == 0:
                 esperado = None  # zero no ano inteiro: o estado não informou
+            if any(m.startswith(str(a)) for m in [*zerados.get(u["sigla"], {}).get(k, {}), *incompletos_uf.get(u["sigla"], {})]):
+                esperado = None  # meses não informados ou incompletos
             if u["valores"][k][i] != esperado:
                 difs.append((u["sigla"], k, a))
 teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
@@ -331,8 +334,8 @@ for uf, d in mensal["ufs"].items():
             vs = [(sinesp[uf].get(ev, {}).get(m[:4]) or [None] * 12)[int(m[5:]) - 1] for ev in evs]
             bruto.append(None if None in vs else sum(vs))
         for m, b, v in zip(mm, bruto, d[k]):
-            if v is None and b:  # número escondido: só vale nas mortes violentas, junto com as por intervenção
-                if not (k == "mvi" and d["morte_intervencao"][mm.index(m)] is None):
+            if v is None and b:  # número escondido: só vale num mês não informado
+                if not (k == "mvi" and d["morte_intervencao"][mm.index(m)] is None) and m not in zerados.get(uf, {}).get(k, {}):
                     difs.append(f"{uf} {k} {m}")
             elif v is not None and v != b:
                 difs.append(f"{uf} {k} {m}")
@@ -346,18 +349,34 @@ paradas = [f"{uf} {k}" for uf, d in mensal["ufs"].items() for k in ZERO_E_FALTA
            if d[k][-1] == 0 and sum(v or 0 for v in d[k][-13:-1]) >= 120]
 teste("nenhum mês atrasado aparece como zero", not paradas,
       f"zerados: {paradas}" if paradas else f"meses ainda não informados, em branco: {', '.join(atrasos) or 'nenhum'}")
-difs = [f"{k} {m}" for k in INDICADORES_UF for i, m in enumerate(mm) if mensal["brasil"][k][i] is not None
-        and k != "mvi" and mensal["brasil"][k][i] != sum(d[k][i] or 0 for d in mensal["ufs"].values())]
-teste("série mensal do Brasil = soma dos estados", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+no_mes = lambda evs, m: sum((sinesp[u].get(ev, {}).get(m[:4]) or [None] * 12)[int(m[5:]) - 1] or 0 for u in sinesp for ev in evs)
+difs = [f"{k} {m}" for k, (_, _, evs) in INDICADORES_UF.items() for i, m in enumerate(mm)
+        if mensal["brasil"][k][i] not in (None, no_mes(evs, m))]
+teste("série mensal do Brasil = soma dos 27 estados no Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
 sem_int = {u["sigla"]: [a for a, v in zip(anos_uf, u["valores"]["morte_intervencao"]) if v is None] for u in est["ufs"]}
+sem_int = {s: [x for x in a if str(x) not in est["incompletos"].get(s, {})] for s, a in sem_int.items()}
 sem_int = {s: a for s, a in sem_int.items() if a}
 teste("estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas",
       sem_int == est.get("sem_intervencao"), f"{sem_int or 'nenhum'}")
 br = est["brasil"]
-ok = all(br["valores"][k][i] == (None if any(u["valores"][k][i] is None for u in est["ufs"])
-                                 else sum(u["valores"][k][i] for u in est["ufs"]))
-         for k in est["indicadores"] for i in range(len(anos_uf)))
-teste("Brasil = soma dos 27 estados", ok, f"mortes violentas intencionais em {anos_uf[-1]}: {br['valores']['mvi'][-1]:,}")
+# O Brasil soma tudo o que está no Sinesp, mesmo dos estados com meses incompletos (falta até 2% do total)
+bruto_br = lambda k, a: sum(sum(v or 0 for v in evs.get(ev, {}).get(str(a), [])) for evs in sinesp.values() for ev in INDICADORES_UF[k][2])
+ok = all(br["valores"][k][i] in (None, bruto_br(k, a)) for k in est["indicadores"] for i, a in enumerate(anos_uf))
+em_branco = [f"{k} {a}" for k in ("mvi", "homicidio", "latrocinio", "estupro") for i, a in enumerate(anos_uf) if br["valores"][k][i] is None]
+teste("Brasil = soma dos 27 estados no Sinesp", ok and not em_branco, f"mortes violentas intencionais em {anos_uf[-1]}: {br['valores']['mvi'][-1]:,}")
+mostrar("INFO    ficam em branco por registro incompleto no Sinesp: "
+        + (", ".join(f"{uf} {a} ({len(ms)} meses)" for uf, d in est["incompletos"].items() for a, ms in d.items()) or "nenhum estado"))
+# Conta à parte da do montar_estados: um ano mostrado não pode ter mês zerado num indicador de volume
+suspeitos = []
+for u in est["ufs"]:
+    for k in ZERO_E_FALTA:
+        for i, a in enumerate(anos_uf):
+            anos_ev = sinesp[u["sigla"]].get(INDICADORES_UF[k][2][0], {})
+            ms = anos_ev.get(str(a), [])
+            perto = [v for b in (a - 1, a, a + 1) for v in anos_ev.get(str(b), []) if v is not None]
+            if u["valores"][k][i] and ms and statistics.median(perto) * ms.count(0) >= 12:
+                suspeitos.append(f"{u['sigla']} {k} {a}: {sum(v == 0 for v in ms)} meses zerados")
+teste("nenhum ano mostrado tem meses zerados que deveriam ter casos", not suspeitos, f"suspeitos: {suspeitos or 'nenhum'}")
 # O RJ no Sinesp contra o ISP, nos indicadores com a mesma definição
 rj = next(u for u in est["ufs"] if u["sigla"] == "RJ")
 isp_ano: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
@@ -491,6 +510,37 @@ teste("índice da busca = todos os municípios, cada um uma vez",
 rio = next(m for m in arquivos_mun["RJ"]["municipios"] if m["cod"] == "3304557")
 mostrar(f"INFO    capital do RJ, homicídio doloso no Sinesp: "
         f"{dict(zip(arquivos_mun['RJ']['anos'], rio['valores']['homicidio']))}")
+
+mostrar("\n13. Comparação com fontes independentes\n")
+comp = json.loads((RAIZ / "dados" / "comparacao.json").read_text())
+val = {u["sigla"]: u["valores"] for u in [*est["ufs"], est["brasil"]]}
+
+
+def comparar(fonte: dict, k: str, k_fonte: str | None = None):
+    """[(uf, ano, site, fonte, diferença)] onde os dois têm número."""
+    for uf, d in fonte.items():
+        for a, f in (d[k_fonte] if k_fonte else d).items():
+            v = val[uf][k][anos_uf.index(int(a))] if int(a) in anos_uf else None
+            if v is not None and f:
+                yield uf, int(a), v, f, v / f - 1
+
+
+pct = lambda x: f"{x:+.1%}".replace(".", ",")
+for nome, fonte, kf, limite in (("Anuário do Fórum", comp["anuario"], "mvi", 0.05), ("registros de óbito do Ministério da Saúde", comp["saude"], None, 0.10)):
+    linhas = list(comparar(fonte, "mvi", kf))
+    br_ = [l for l in linhas if l[0] == "BR"]
+    teste(f"mortes violentas no Brasil: site perto do {nome}" if kf else f"mortes violentas no Brasil: site perto dos {nome}",
+          len(br_) >= 7 and all(abs(l[4]) <= limite for l in br_), "; ".join(f"{a}: {pct(d)}" for _, a, _, _, d in br_))
+ufs_ = [l for l in comparar(comp["anuario"], "homicidio", "homicidio") if l[0] not in ("BR", "RJ")]
+longe = [f"{u} {a}: {v} x {f}" for u, a, v, f, d in ufs_ if abs(d) > 0.15 and abs(v - f) > 10]
+teste("homicídio doloso de cada estado em 2024 e 2025: até 15% do Anuário (menos o RJ, que conta diferente)", not longe,
+      f"longe: {longe}" if longe else f"{len(ufs_)} comparações; {sum(abs(d) <= 0.02 for *_, d in ufs_)} com diferença de até 2%")
+for k in ("latrocinio", "morte_intervencao", "roubo_veiculo", "furto_veiculo", "roubo_carga", "estupro", "desaparecidos", "armas"):
+    ls = list(comparar(comp["anuario"], k, k))
+    br_ = [l for l in ls if l[0] == "BR"]
+    longe = [f"{u} {a} ({pct(d)})" for u, a, v, f, d in ls if u != "BR" and abs(d) > 0.15 and abs(v - f) > 10]
+    teste(f"{est['indicadores'][k]['nome']}: Brasil até 10% do Anuário", all(abs(l[4]) <= 0.10 for l in br_),
+          "; ".join(f"{a}: {pct(d)}" for _, a, _, _, d in br_) + f". Estados a mais de 15%: {', '.join(longe) or 'nenhum'}")
 
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))

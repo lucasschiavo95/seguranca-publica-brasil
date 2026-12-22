@@ -223,7 +223,29 @@ async function textoSemFalhas(p, nome) {
         if (atrasada) {
           await p.selectOption('#pn-lugar', atrasada[0]);
           await p.selectOption('#pn-indicador', atrasada[1]);
-          ok((await p.textContent('#pn-leitura')).includes('ainda não foram informados'), `Brasil: aviso de meses não informados (${atrasada.join(' ')})`);
+          ok(/ainda não foram informados|não informou todos os meses recentes/.test(await p.textContent('#pn-leitura')), `Brasil: aviso de meses não informados (${atrasada.join(' ')})`);
+        }
+        // Estado com registros incompletos no Sinesp: fora das posições no ano, e sem "queda" falsa no panorama
+        const falho = await p.evaluate(async () => {
+          const [E, M] = await Promise.all(['estados', 'estados_mensal'].map(async (n) => (await fetch(`dados/${n}.json`)).json()));
+          const [uf, anos] = Object.entries(E.incompletos)[0] || [];
+          return uf ? { uf, ano: Object.keys(anos).at(-1), recente: (M.incompletos[uf] || []).some((m) => M.meses.slice(-24).includes(m)) } : null;
+        });
+        if (falho) {
+          await p.goto('about:blank');
+          await p.goto(base + `/#estados?uf=${falho.uf}&ind=mvi&ano=${falho.ano}`);
+          await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('só parte dos registros'));
+          ok((await p.textContent('#es-leitura')).includes('só parte dos registros') && (await p.textContent('#es-barras')).includes('registros incompletos'),
+            `Brasil: ${falho.uf} ${falho.ano} fica fora das posições, com o motivo`);
+          const cartoes = await p.$$eval('#pn-cartoes .variacao', (xs) => xs.map((x) => x.textContent));
+          if (falho.recente) {
+            ok(cartoes.length === 8 && cartoes.every((t) => t.includes('registros incompletos') && !/queda|alta/.test(t))
+              && (await p.textContent('#pn-leitura')).includes('Não dá para comparar') && await p.$('#pn-grafico .faixa'),
+            `Brasil: panorama de ${falho.uf} sem queda nem alta, com o trecho incompleto marcado`);
+          }
+          await p.selectOption('#pn-lugar', 'BR');
+          await p.selectOption('#pn-indicador', 'mvi');
+          ok((await p.textContent('#mu-leitura')).includes('A taxa do Brasil foi'), 'Brasil: a taxa do país continua mesmo com um estado em branco');
         }
         await p.goto(base + '/');
         await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });

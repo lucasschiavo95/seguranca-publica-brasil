@@ -274,13 +274,26 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   2018 e 2019, Minas Gerais e Santa Catarina não usam "mortes a esclarecer", e o Ceará não tem
   mandados de 2018 a 2020. Latrocínio, roubo de carga e fuzis ficam com o zero, porque um
   estado pequeno pode passar um ano sem nenhum.
-- **Meses recentes ainda não informados:** o Sinesp também mostra zero quando um estado atrasa o
-  envio de um evento. Nesses mesmos indicadores, os zeros do fim da série mensal ficam em branco
-  quando, pela média dos 12 meses anteriores, eram esperados pelo menos 10 casos nesses meses. O
-  panorama então soma os 12 meses até o último mês informado e avisa. O total do Brasil daquele
-  indicador para no mesmo mês. As mortes violentas de um estado param junto com as mortes por
-  intervenção dele; as do Brasil continuam, porque falta só uma parte de um estado. `scripts/montar_estados.py`
-  lista esses casos, e a conferência também.
+- **Meses que o estado não informou:** às vezes o Sinesp traz zero, ou quase, só em alguns meses.
+  Nos mesmos indicadores do item anterior, `scripts/montar_estados.py` procura três casos, e nenhum
+  deles é tratado como queda do crime:
+  - **meses zerados** em que, pela média dos meses vizinhos, eram esperados pelo menos 10 casos.
+    Exemplo: a Paraíba só informou janeiro e fevereiro das armas apreendidas em 2018;
+  - **registro parcial de um indicador:** de 3 a 24 meses seguidos com menos de 20% do normal, em
+    média, que depois volta a subir. Exemplo: as mortes no trânsito do Amazonas de outubro de 2019 a
+    abril de 2021;
+  - **registro incompleto do estado inteiro:** 3 meses seguidos ou mais em que crimes diferentes
+    ficam juntos abaixo de 65% do normal. O único caso é o de Mato Grosso do Sul, de agosto de 2025
+    a fevereiro de 2026, com cerca de metade dos registros. Para 2025, o Sinesp soma 341 homicídios
+    no estado, e o Anuário do Fórum, com dados da secretaria, 486.
+- **O que o site faz nesses casos:** o ano fica em branco no estado e nos municípios dele, fora das
+  posições. No panorama, os meses zerados ou parciais ficam em branco. Os meses de registro
+  incompleto do estado inteiro aparecem sombreados, sem a comparação com os 12 meses anteriores.
+  Se o estado corrigir os dados no Sinesp, os números voltam sozinhos na atualização seguinte.
+- **E no total do Brasil:** ele soma tudo o que está no Sinesp, porque o que falta desses estados é
+  pouco (se passar de 2% do total, o ano do Brasil também fica em branco). Se o atraso é nos meses
+  mais recentes, o total daquele indicador para no último mês que todos informaram. As mortes
+  violentas de um estado param junto com as mortes por intervenção dele; as do Brasil continuam.
 - **Mortes violentas sem as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
   (2018) e em Rondônia (2018, 2019 e 2021), as mortes violentas intencionais somam zero mortes
   por intervenção de agentes do Estado, porque elas não foram informadas. O site mostra esses
@@ -471,7 +484,7 @@ inconsistências do próprio ISP.
    - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
      aviso e as aposentadorias não são separadas.
    - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
-11. **Municípios de todo o país:**
+10. **Municípios de todo o país:**
    - Há um arquivo por estado, e cada município do IBGE aparece uma vez.
    - Em cada estado, ano e indicador com dado por município, a soma dos municípios fica entre
      95% e 100% do total do estado no Sinesp, ou no máximo 5 casos abaixo dele (o resto são os
@@ -480,7 +493,9 @@ inconsistências do próprio ISP.
    - A lista dos municípios de 100 mil habitantes ou mais tem todos e só esses.
    - O índice da busca de municípios tem cada município do IBGE uma vez, com o mesmo nome e o
      mesmo estado dos arquivos por estado.
-10. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
+11. **Fontes independentes:** os totais do site são comparados com o Anuário do Fórum e com os
+   registros de óbito do Ministério da Saúde (veja a seção seguinte).
+12. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
    próprio ISP (item 1). Como checagem extra, os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP; elas são fonte secundária e servem só para mostrar que o
    site chega aos mesmos totais que a imprensa. As diferenças de 1 a 3 registros vêm das
@@ -493,6 +508,51 @@ inconsistências do próprio ISP.
 | Mortes por intervenção do Estado em 2025 | 800 | 797 | [LexLegal](https://lexlegal.com.br/?p=53397), divulgado em janeiro de 2026 |
 | Letalidade violenta de janeiro a outubro de 2026 | 2.920 (−10,8%) | 2.922 (−10,8%) | [Correio da Manhã](https://www.correiodamanha.com.br/estado-do-rio/2026/11/336049-letalidade-violenta-cai-108-no-estado-do-rio-no-ano.html) |
 | Letalidade violenta em outubro de 2026 | 274 (−36,4%) | 274 (−36,4%) | [Correio da Manhã](https://www.correiodamanha.com.br/estado-do-rio/2026/11/336049-letalidade-violenta-cai-108-no-estado-do-rio-no-ano.html) |
+
+## Comparação com outras fontes
+
+O Sinesp é a fonte do site, mas não a única contagem que existe. Duas outras servem de prova:
+
+- **Anuário Brasileiro de Segurança Pública 2026**, do Fórum Brasileiro de Segurança Pública. O
+  Fórum pede os dados direto às secretarias estaduais
+  ([planilha](https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.xlsx)).
+- **Sistema de Informações sobre Mortalidade (SIM)**, do Ministério da Saúde. Vem dos atestados de
+  óbito, e não da polícia. Os números são os da tabela 2.2 do
+  [Atlas da Violência 2026](https://forumseguranca.org.br/wp-content/uploads/2026/05/atlas-violencia-2026-relatorio-completo.pdf),
+  do Ipea e do Fórum.
+
+Mortes violentas no Brasil:
+
+| Ano | Site (Sinesp) | Anuário do Fórum | Diferença | Saúde (SIM) | Diferença |
+|---|---|---|---|---|---|
+| 2018 | 57.753 | 57.592 | +0,3% | 57.956 | −0,4% |
+| 2019 | 48.541 | 47.765 | +1,6% | 45.503 | +6,7% |
+| 2020 | 51.604 | 50.448 | +2,3% | 49.868 | +3,5% |
+| 2021 | 49.199 | 48.286 | +1,9% | 47.847 | +2,8% |
+| 2022 | 48.354 | 47.963 | +0,8% | 46.409 | +4,2% |
+| 2023 | 46.835 | 46.441 | +0,8% | 45.747 | +2,4% |
+| 2024 | 44.610 | 44.220 | +0,9% | 42.590 | +4,7% |
+| 2025 | 41.223 | 40.775 | +1,1% | ainda não publicado | — |
+
+**O que a comparação mostra:**
+
+- **No país, as contagens concordam.** O site fica até 2,3% acima do Anuário e, nos dados da
+  saúde, a até 6,7%. A saúde conta por estado onde a vítima morava e classifica parte das mortes
+  como "causa indeterminada", por isso não dá para esperar números iguais.
+- **Outros indicadores em 2024 e 2025:** latrocínio, mortes por intervenção, roubo e furto de veículo,
+  estupro, desaparecidos e armas ficam a até 2% do Anuário no total do país. Roubo de carga
+  fica 5% e 8% acima.
+- **Nos estados, o homicídio doloso** fica a até 2% do Anuário em 46 de 51 comparações, sem
+  contar o RJ (que no Sinesp inclui encontros de cadáver e de ossada) nem os anos em branco.
+- **Tentativa de homicídio não entra na conta:** a tabela do Anuário não soma as tentativas que o
+  Sinesp publica à parte.
+- **Há diferenças grandes entre as fontes em alguns estados**, e o site mantém o número do Sinesp:
+  estupro no Acre, em Alagoas, em Roraima, em Santa Catarina, em Rondônia e no Piauí; furto de veículo
+  no Piauí, no Rio Grande do Norte e em Tocantins; desaparecidos em Mato Grosso do Sul em 2024 (391
+  no Sinesp e 1.270 no Anuário). Nesses casos, vale consultar também a secretaria do estado.
+
+Os números das duas fontes estão em `dados/comparacao.json`, e a comparação é refeita a cada
+atualização.
 
 ## Para rodar
 

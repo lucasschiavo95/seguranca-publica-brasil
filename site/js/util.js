@@ -16,6 +16,12 @@ export const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 
 export const parseMes = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1));
 export const nomeMes = (m) => `${MESES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
 export const nomeMesLongo = (m) => `${MESES_LONGOS[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`;
+// Meses seguidos: "agosto a dezembro de 2025" ou "agosto de 2025 a fevereiro de 2026"
+export const intervaloMeses = (ms) => {
+  const a = ms[0], b = ms[ms.length - 1];
+  if (a === b) return nomeMesLongo(a);
+  return `${a.slice(0, 4) === b.slice(0, 4) ? MESES_LONGOS[+a.slice(5, 7) - 1] : nomeMesLongo(a)} a ${nomeMesLongo(b)}`;
+};
 // Nome no meio da frase: só a primeira letra fica minúscula ("agente do Estado" continua igual)
 export const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // Variação que, arredondada, dá 0,0%

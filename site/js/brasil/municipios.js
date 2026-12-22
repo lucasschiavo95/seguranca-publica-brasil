@@ -6,7 +6,7 @@ import {
 } from '../componentes.js';
 import { buscaMunicipio } from '../busca.js';
 import { DESCRICOES_MUN } from '../textos.js';
-import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+import { avisoIncompletos, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 const N_BARRAS = 20;
@@ -46,11 +46,7 @@ export function municipios(E) {
   const brasilTaxa = (k, ano) => {
     const i = E.anos.indexOf(ano);
     if (i < 0) return null;
-    // Mortes violentas sem as por intervenção: soma dos estados. Onde a morte por intervenção não foi
-    // informada, as mortes violentas do estado já vêm sem ela, e entram inteiras.
-    const n = k === 'mortes_violentas'
-      ? (E.ufs.some((u) => u.valores.mvi[i] == null) ? null : d3.sum(E.ufs, (u) => u.valores.mvi[i] - (u.valores.morte_intervencao[i] ?? 0)))
-      : (E.brasil.valores[k] ? E.brasil.valores[k][i] : null);
+    const n = k === 'mortes_violentas' ? E.brasil_sem_agentes[i] : (E.brasil.valores[k] ? E.brasil.valores[k][i] : null);
     return porCemMil(n, E.brasil.populacao[i]);
   };
 
@@ -74,7 +70,7 @@ export function municipios(E) {
     // Leitura
     const leitura = $('#mu-leitura');
     if (com.length && !com[0].t) leitura.textContent = `${ind.nome} em ${estado.ano}, ${nomeLugar}: nenhum dos ${f0(com.length)} municípios${filtro} registrou caso.`;
-    else if (!com.length) leitura.textContent = `${nomeLugar} não tem ${minuscula(ind.nome)} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
+    else if (!com.length) leitura.textContent = avisoIncompletos(E, estado.ano, estado.uf) || `${nomeLugar} não tem ${minuscula(ind.nome)} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
     else {
       const zero = com.filter((l) => l.n === 0).length;
       leitura.replaceChildren(`${ind.nome} em ${estado.ano}, ${nomeLugar}: entre os ${f0(com.length)} municípios${filtro}, a maior taxa foi a de `,
@@ -83,6 +79,8 @@ export function municipios(E) {
         ref == null ? '' : ` A taxa ${deQuem} foi ${fTaxa(ref)}.`,
         zero ? ` ${f0(zero)} ${zero > 1 ? 'municípios não registraram nenhum caso' : 'município não registrou nenhum caso'}.` : '');
     }
+
+    if (noBrasil) leitura.append(` ${avisoIncompletos(E, estado.ano)}`);
 
     // Barras: as maiores taxas (sem os municípios com zero, que a leitura já conta)
     const top = com.filter((l) => l.t > 0).slice(0, N_BARRAS);
@@ -151,7 +149,7 @@ export function municipios(E) {
       legendaLinhas($('#mu-legenda'), series);
       const j = anos.indexOf(estado.ano), t = taxa(m, k, j);
       textoFicha.replaceChildren(`${m.nome} (${ufM}), ${f0(m.populacao[j])} habitantes em ${estado.ano}: `,
-        ...(t == null ? [`sem dado de ${minuscula(ind.nome)} neste ano.`]
+        ...(t == null ? [`sem dado de ${minuscula(ind.nome)} neste ano. ${avisoIncompletos(E, estado.ano, ufM)}`]
           : [el('b', { text: `${f0(m.valores[k][j])} ${ind.unidade}` }), ', ', el('b', { text: `${fTaxa(t)} por 100 mil habitantes` }), '.']));
     };
     // No Brasil, a linha do estado vem do arquivo do estado do município

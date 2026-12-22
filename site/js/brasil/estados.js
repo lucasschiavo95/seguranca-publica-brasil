@@ -5,7 +5,7 @@ import {
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
-import { estadoEscolhido, opcoesUf } from './escolha.js';
+import { avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 export function estados(E) {
@@ -62,9 +62,9 @@ export function estados(E) {
       const classe = l.u.sigla === foco ? 'destaque' : '';
       const nome = el('div', { class: `nome ${classe}`, title: l.u.nome }, el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), l.u.nome);
       const tr = l.t == null
-        ? el('div', { class: `trilho ${classe}` }, el('span', { class: 'valor', text: 'não informado' }))
+        ? el('div', { class: `trilho ${classe}` }, el('span', { class: 'valor', text: E.incompletos?.[l.u.sigla]?.[ano] ? 'registros incompletos' : 'não informado' }))
         : trilho(l.t / max, fmt(l.t), posBr, classe);
-      comDica([nome, tr], (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: 'O estado não informou ao Sinesp os 12 meses' }] : [
+      comDica([nome, tr], (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: avisoIncompletos(E, ano, l.u.sigla) || 'O estado não informou ao Sinesp os 12 meses' }] : [
         { texto: porCem(l.t) },
         { texto: `${f0(l.n)} ${ind.unidade} em ${ano}` },
         { texto: `${f0(l.u.populacao[i])} habitantes` },
@@ -89,7 +89,7 @@ export function estados(E) {
       }
       const b0 = taxa(E.brasil, k, 0);
       if (i > 0 && b0 != null && br.t != null) leitura.append(` Em ${anos[0]}, a taxa do Brasil era ${fmt(b0)}.`);
-    } else if (!d) leitura.textContent = `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${minuscula(ind.nome)} em ${ano}.`;
+    } else if (!d) leitura.textContent = E.incompletos?.[foco]?.[ano] ? '' : `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${minuscula(ind.nome)} em ${ano}.`;
     else {
       const empate = com.filter((l) => l.t === d.t).length - 1;
       leitura.replaceChildren(`${ind.nome} em ${ano}, ${d.u.nome}: `, el('b', { text: porCem(d.t) }),
@@ -108,6 +108,8 @@ export function estados(E) {
       const varios = semInt.length > 1;
       leitura.append(` ${listaE(semInt)} não ${varios ? 'informaram' : 'informou'} ao Sinesp as mortes por intervenção de agentes do Estado em ${ano}: ${varios ? 'as taxas deles ficam' : 'a taxa fica'} abaixo da real, e a do Brasil também.`);
     }
+
+    leitura.append(` ${avisoIncompletos(E, ano)}`);
 
     // Tabela, com o Brasil no fim
     tabela($('#es-tabela'),

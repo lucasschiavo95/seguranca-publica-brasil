@@ -1,5 +1,5 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
-import { f0, f1, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
+import { f0, f1, intervaloMeses, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
 import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
@@ -19,6 +19,9 @@ export function panorama(E, M) {
   opcoes(selLugar, opcoesUf(E, ['BR', 'Brasil']), 'BR');
   opcoes(sel, ORDEM.filter((k) => IUF[k]).map((k) => [k, IUF[k].nome]), 'mvi');
   const descrever = () => { $('#pn-desc').textContent = DESCRICOES_UF[sel.value] || ''; };
+  // Meses em que o Sinesp tem só parte dos registros do estado; pesam na comparação se estão nos últimos 24
+  const incompletos = (lugar) => M.incompletos?.[lugar] || [];
+  const semComparar = (lugar, meses) => incompletos(lugar).some((m) => meses.slice(-24).includes(m));
   const serie = (lugar, k) => (lugar === 'BR' ? M.brasil[k] : M.ufs[lugar][k]);
 
   // Abertura: Brasil, últimos 12 meses completos
@@ -43,7 +46,7 @@ export function panorama(E, M) {
     const cartao = ([c, t, unidade]) => {
       const r = ateUltimo(M.meses, serie(lugar, c));
       const ate = r.meses.length && r.meses.length < M.meses.length ? r.meses[r.meses.length - 1] : null;
-      return cartao12(t, r.s, r.meses, { ate, ...(unidade ? { neutro: true, unidade } : {}) });
+      return cartao12(t, r.s, r.meses, { ate, incompleto: semComparar(lugar, r.meses), ...(unidade ? { neutro: true, unidade } : {}) });
     };
     $('#pn-cartoes').replaceChildren(...[...CARTOES, ...NEUTROS].filter(([c]) => IUF[c]).map(cartao));
 
@@ -59,19 +62,21 @@ export function panorama(E, M) {
       $('#pn-baixar').onclick = null;
       return;
     }
-    graficoMensal(no, meses, s, { descricao: `${ind} por mês, ${nome}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}` });
+    graficoMensal(no, meses, s, { incompletos: incompletos(lugar), descricao: `${ind} por mês, ${nome}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}` });
     const { atual, antes, v: d } = variacao12(s);
-    if (atual == null) leitura.textContent = `${nome} não informou todos os meses recentes de ${minuscula(ind)}.`;
+    if (atual == null) leitura.textContent = `${nome} não informou todos os meses recentes de ${minuscula(ind)}. O último mês com dado é ${nomeMesLongo(meses[meses.length - 1])}.`;
     else {
       leitura.replaceChildren(`${nome}, ${minuscula(ind)}: `, el('b', { text: f0(atual) }),
         ` ${IUF[k].unidade} nos 12 meses até ${nomeMes(meses[meses.length - 1])}`,
-        !antes ? '.' : semVariacao(d) ? ', o mesmo que nos 12 meses anteriores.'
+        semComparar(lugar, meses) ? `. Não dá para comparar com os 12 meses anteriores: de ${intervaloMeses(incompletos(lugar))}, o Sinesp tem só parte dos registros do estado${incompletos(lugar).some((m) => meses.slice(-12).includes(m)) ? ', e o total acima fica abaixo do real' : ''}.`
+          : antes == null ? '. Não dá para comparar com os 12 meses anteriores, porque faltam meses.' : !antes ? '.' : semVariacao(d) ? ', o mesmo que nos 12 meses anteriores.'
           : `, ${f1(Math.abs(d))}% ${d < 0 ? 'a menos' : 'a mais'} que nos 12 meses anteriores.`,
         meses.length === M.meses.length ? ''
           : lugar === 'BR' ? ' Os meses seguintes ficam de fora porque nem todos os estados já informaram.'
             : ' Os meses seguintes ainda não foram informados pelo estado.');
     }
-    $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', ind], meses.map((m, i) => [m, s[i] ?? '']));
+    $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', ind, 'registro_incompleto'],
+      meses.map((m, i) => [m, s[i] ?? '', incompletos(lugar).includes(m) ? 'sim' : 'não']));
   };
   const aplicar = (uf) => { selLugar.value = uf || 'BR'; desenhar(); };
   estadoEscolhido.ouvir(aplicar);

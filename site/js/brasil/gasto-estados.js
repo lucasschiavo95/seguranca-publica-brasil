@@ -19,7 +19,8 @@ export function gastoEstados(E) {
     const pts = E.ufs.filter((u) => u.sigla !== FORA)
       .map((u) => ({ u, g: gastoPorHabitante(u, i, med), t: taxaMvi(u, i) }))
       .filter((p) => p.g != null && p.t != null);
-    const semDado = E.ufs.filter((u) => u.sigla !== FORA && !pts.some((p) => p.u === u)).map((u) => u.nome);
+    const semDado = E.ufs.filter((u) => u.sigla !== FORA && gastoPorHabitante(u, i, med) == null).map((u) => u.nome);
+    const semMortes = E.ufs.filter((u) => u.sigla !== FORA && taxaMvi(u, i) == null).map((u) => u.nome);
     const posG = (p) => pts.filter((q) => q.g > p.g).length + 1;
     const posT = (p) => pts.filter((q) => q.t > p.t).length + 1;
 
@@ -38,14 +39,17 @@ export function gastoEstados(E) {
     } else if (foco === FORA) {
       leitura.textContent = 'O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, e esse gasto não aparece nas contas do DF.';
     } else if (!d) {
-      leitura.textContent = `${nomeUf(E, foco)}: sem o gasto ${med === 'sem' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`;
+      const g = gastoPorHabitante(E.ufs.find((u) => u.sigla === foco), i, med);
+      leitura.textContent = g == null ? `${nomeUf(E, foco)}: sem o gasto ${med === 'sem' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`
+        : `Em ${ano}, ${nomeUf(E, foco)}: R$ ${f0(g)} por habitante com segurança, ${oQue}. Fica fora do gráfico porque os registros de mortes do ano estão incompletos. ${extremos}`;
     } else {
       leitura.replaceChildren(`Em ${ano}, ${d.u.nome}: `, el('b', { text: `R$ ${f0(d.g)} por habitante` }),
         ` com segurança, ${oQue}, o ${maiorM(posG(d))} gasto entre os ${pts.length} estados do gráfico. Taxa de mortes violentas: `,
         el('b', { text: `${f1(d.t)} por 100 mil` }), `, a ${maiorF(posT(d))} entre eles. ${extremos}`);
     }
     $('#ge-fora').textContent = 'Fora do gráfico: Distrito Federal (pago em grande parte pela União)' +
-      (semDado.length ? `; ${listaE(semDado)} (${med === 'sem' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'}).` : '.');
+      (semDado.length ? `; ${listaE(semDado)} (${med === 'sem' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'})` : '') +
+      (semMortes.length ? `; ${listaE(semMortes)} (registros de mortes incompletos no ano).` : '.');
 
     dispersao(pts, i, ano);
 

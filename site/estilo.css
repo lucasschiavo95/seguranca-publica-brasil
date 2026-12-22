@@ -197,6 +197,7 @@ button:hover { border-color: var(--texto-2); }
 .grafico { position: relative; min-height: 340px; margin-top: 0.75rem; }
 .grafico svg { display: block; overflow: visible; }
 .grafico .tick text, .grafico .rotulo { fill: var(--texto-2); font-size: 12px; }
+.grafico .faixa { fill: var(--texto-2); opacity: 0.13; }
 .grafico .tick line { stroke: var(--grade); }
 .grafico .domain { stroke: var(--eixo); }
 .grafico .titulo-eixo { fill: var(--texto); font-size: 12.5px; font-weight: 600; }

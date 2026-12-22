@@ -7,10 +7,14 @@ Um ano só entra se os 27 estados tiverem os 12 meses de homicídio, nenhum dele
 mês sem homicídio num estado inteiro é sinal de que o estado não enviou os dados (aconteceu com
 Goiás e Roraima até 2017; o Espírito Santo não tem 2015). Se faltar algum mês de outro evento,
 só aquele indicador fica em branco naquele estado e ano (e no total do Brasil).
+
+O Sinesp também mostra como zero o mês que um estado deixou de informar, e às vezes traz só parte
+dos registros de um estado. lacunas() acha os dois casos: ver a explicação lá.
 """
 
 import json
 from pathlib import Path
+from statistics import mean, median
 
 from gasto_estados import PARTES as PARTES_MSC
 from montar_base import SIGLAS, fatores_ipca, sem_acento
@@ -48,10 +52,24 @@ INDICADORES = {
 ZERO_E_FALTA = {"morte_intervencao", "tentativa_homicidio", "roubo_veiculo", "furto_veiculo",
                 "mortes_esclarecer", "transito", "desaparecidos", "armas", "mandados"}
 
-# Nos meses mais recentes, zero nesses indicadores também pode ser atraso do estado. O fim da série
-# só com zeros vira "não informado" quando, pela média dos 12 meses anteriores, eram esperados pelo
-# menos estes casos (com 10 esperados, a chance de dar zero de verdade é de 1 em 20 mil).
-ESPERADOS_NO_ATRASO = 10
+# Zeros seguidos nesses indicadores também podem ser meses que o estado não informou. Viram "não
+# informado" quando, pela média dos meses vizinhos, eram esperados neles pelo menos estes casos (com
+# 10 esperados, a chance de dar zero de verdade é de 1 em 20 mil).
+ESPERADOS_NA_FALTA = 10
+
+# Registro parcial de um indicador: por 3 meses seguidos ou mais ele fica, em média, abaixo de 20% do
+# normal (o menor nível entre antes e depois), volta a subir, e faltam pelo menos 30 casos. Uma queda
+# de mais de 2 anos é outro jeito de classificar, e não falha de envio.
+LIMITE_PARCIAL, FALTA_PARCIAL, MESES_PARCIAL = 0.20, 30, 24
+
+# Registro incompleto do estado inteiro: por 3 meses seguidos ou mais, a mediana destes indicadores
+# fica abaixo de 65% do normal (a mediana dos 37 meses em volta). Crimes diferentes não caem quase
+# pela metade juntos por meses; na pandemia, nenhum estado passou de 2 meses assim.
+INDICADORES_VOLUME = ["homicidio", "tentativa_homicidio", "estupro", "roubo_veiculo", "furto_veiculo",
+                      "transito", "armas", "mandados", "desaparecidos"]
+LIMITE_INCOMPLETO, MESES_INCOMPLETO = 0.65, 3
+# O total do Brasil continua valendo se o que falta de um estado é uma parte pequena dele
+FALTA_ACEITA_NO_BRASIL = 0.02
 
 REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
 
@@ -100,6 +118,91 @@ def soma_ano(eventos: dict, nomes: list[str], ano: int) -> int | None:
     return sum(sum(m) for m in meses)
 
 
+def seguidos(marcas: list[bool]) -> list[tuple[int, int]]:
+    """Trechos (início, fim exclusivo) de True seguidos."""
+    trechos, i = [], 0
+    while i < len(marcas):
+        j = i
+        while j < len(marcas) and marcas[j]:
+            j += 1
+        if j > i:
+            trechos.append((i, j))
+        i = j + 1
+    return trechos
+
+
+def valores_mensais(eventos: dict, nomes: list[str], meses: list[str]) -> list:
+    """Soma dos eventos em cada mês; None no mês em que falta algum."""
+    saida = []
+    for m in meses:
+        vs = [(eventos.get(ev, {}).get(m[:4]) or [None] * 12)[int(m[5:]) - 1] for ev in nomes]
+        saida.append(None if None in vs else sum(vs))
+    return saida
+
+
+def trechos_parciais(s: list) -> list[tuple[int, int, float]]:
+    """Trechos em que a série cai para uma pequena parte do normal e depois volta: (início, fim, normal)."""
+    achados, i = [], 0
+    while i < len(s):
+        fim = None
+        for j in range(min(len(s) - 1, i + MESES_PARCIAL), i + 2, -1):
+            lados = [[v for v in s[max(0, i - 12):i] if v is not None], [v for v in s[j:j + 12] if v is not None]]
+            if None in s[i:j] or min(map(len, lados)) < 3:
+                continue
+            normal = min(map(mean, lados))
+            if (all(v < 0.5 * normal for v in s[i:j]) and mean(s[i:j]) < LIMITE_PARCIAL * normal
+                    and sum(normal - v for v in s[i:j]) >= FALTA_PARCIAL):
+                fim = j
+                achados.append((i, j, normal))
+                break
+        i = fim or i + 1
+    return achados
+
+
+def lacunas(serie: dict, meses: list[str]) -> tuple[dict, dict]:
+    """O que o Sinesp traz incompleto. Devolve:
+    - zerados[uf][indicador] = {mês: casos que faltam}: meses que o estado não informou, ou de que
+      informou só uma pequena parte;
+    - incompletos[uf] = {mês: parte do normal}: meses em que o estado inteiro tem registros a menos."""
+    zerados: dict[str, dict] = {}
+    incompletos: dict[str, dict] = {}
+    for uf, eventos in serie.items():
+        for k in sorted(ZERO_E_FALTA):
+            # O evento principal: a tentativa de homicídio tem uma coluna à parte que segue sendo informada
+            s = valores_mensais(eventos, INDICADORES[k][2][:1], meses)
+            for i, j in seguidos([v == 0 for v in s]):
+                lados = [[v for v in s[max(0, i - 12):i] if v is not None], [v for v in s[j:j + 12] if v is not None]]
+                medias = [mean(l) for l in lados if len(l) >= 6]
+                if medias and min(medias) * (j - i) >= ESPERADOS_NA_FALTA:
+                    zerados.setdefault(uf, {}).setdefault(k, {}).update({m: min(medias) for m in meses[i:j]})
+            for i, j, normal in trechos_parciais(s):
+                for m, v in zip(meses[i:j], s[i:j]):
+                    zerados.setdefault(uf, {}).setdefault(k, {}).setdefault(m, normal - v)
+        razoes = []
+        volumes = [valores_mensais(eventos, INDICADORES[k][2], meses) for k in INDICADORES_VOLUME]
+        for i in range(len(meses)):
+            r = []
+            for s in volumes:
+                perto = [v for v in s[max(0, i - 18):i + 19] if v is not None]
+                if s[i] is not None and len(perto) >= 18 and median(perto) >= 8:
+                    r.append(s[i] / median(perto))
+            razoes.append(median(r) if len(r) >= 5 else None)
+        for i, j in seguidos([r is not None and r < LIMITE_INCOMPLETO for r in razoes]):
+            if j - i >= MESES_INCOMPLETO:
+                incompletos.setdefault(uf, {}).update({m: round(r, 2) for m, r in zip(meses[i:j], razoes[i:j])})
+    return zerados, incompletos
+
+
+def meses_da_serie(serie: dict, primeiro: int) -> list[str]:
+    """Os meses desde janeiro do primeiro ano até o último em que algum estado informou homicídio."""
+    ultimo = max(int(a) for evs in serie.values() for anos in evs.values() for a in anos)
+    meses = [f"{a}-{m:02d}" for a in range(primeiro, ultimo + 1) for m in range(1, 13)]
+    while meses and all((evs["Homicídio doloso"].get(meses[-1][:4]) or [None] * 12)[int(meses[-1][5:]) - 1] is None
+                        for evs in serie.values()):
+        meses.pop()
+    return meses
+
+
 MSC_TOLERANCIA = 0.10
 
 
@@ -123,18 +226,42 @@ def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
     return saida, mes_base
 
 
+def total_brasil(valores: list, faltam: float) -> int | None:
+    """Soma dos estados; None se um estado não informou o ano, ou se faltam casos demais."""
+    if None in valores:
+        return None
+    total = sum(valores)
+    return total if faltam <= FALTA_ACEITA_NO_BRASIL * total else None
+
+
 def main() -> None:
     base = json.loads((RAIZ / "dados" / "sinesp_uf.json").read_text())
     serie = base["serie"]
     anos = anos_completos(serie)
     pop, nomes = populacao_uf(anos)
     gasto, mes_base = gasto_uf(anos)
+    meses = meses_da_serie(serie, anos[0])
+    zerados, incompletos = lacunas(serie, meses)
+    faltam = {k: [0.0] * len(anos) for k in INDICADORES}  # casos que faltam no país, estimados
     ufs = []
+    brutos: list[dict] = []
     avisos: dict[str, list[int]] = {}
     for uf in sorted(serie, key=lambda u: sem_acento(nomes[u])):
         valores = {k: [soma_ano(serie[uf], evs, a) for a in anos] for k, (_, _, evs) in INDICADORES.items()}
         for k in ZERO_E_FALTA:
             valores[k] = [None if v == 0 else v for v in valores[k]]
+        brutos.append({k: list(v) for k, v in valores.items()})
+        # Ano com meses não informados ou incompletos: fica em branco no estado
+        for j, a in enumerate(anos):
+            for k in INDICADORES:
+                if valores[k][j] is None:
+                    continue
+                buracos = {m: e for m, e in zerados.get(uf, {}).get(k, {}).items() if m.startswith(str(a))}
+                parciais = {m: r for m, r in incompletos.get(uf, {}).items() if m.startswith(str(a))}
+                if buracos or parciais:
+                    normal = valores[k][j] / (12 - sum(1 - r for r in parciais.values()))
+                    faltam[k][j] += sum(buracos.values()) + normal * sum(1 - r for r in parciais.values())
+                    valores[k][j] = None
         sem_intervencao = [a for a, v, h in zip(anos, valores["morte_intervencao"], valores["homicidio"])
                            if v is None and h is not None]
         # As mortes violentas desses anos somam zero mortes por intervenção: ficam abaixo do real
@@ -146,43 +273,41 @@ def main() -> None:
                     "valores": valores, "gasto": gasto[uf]})
     brasil = {"sigla": "BR", "nome": "Brasil", "regiao": "Brasil",
               "populacao": [sum(u["populacao"][i] for u in ufs) for i in range(len(anos))],
-              "valores": {k: [None if any(u["valores"][k][i] is None for u in ufs) else sum(u["valores"][k][i] for u in ufs)
-                              for i in range(len(anos))] for k in INDICADORES}}
+              # Soma tudo o que os estados informaram, se o que falta é pouco
+              "valores": {k: [total_brasil([b[k][i] for b in brutos], faltam[k][i]) for i in range(len(anos))]
+                          for k in INDICADORES}}
+    # Mortes violentas do país sem as causadas por agentes do Estado: referência dos municípios
+    sem_agentes = [None if t is None else t - sum(b["morte_intervencao"][i] or 0 for b in brutos)
+                   for i, t in enumerate(brasil["valores"]["mvi"])]
+    por_ano = {uf: {str(a): [m for m in ms if m.startswith(str(a))] for a in anos if any(m.startswith(str(a)) for m in ms)}
+               for uf, ms in incompletos.items()}
     SAIDA.write_text(json.dumps({
         "anos": anos,
         "indicadores": {k: {"nome": v[0], "unidade": v[1]} for k, v in INDICADORES.items()},
         "ufs": ufs, "brasil": brasil, "mes_base_ipca": mes_base,
         # Estados e anos sem as mortes por intervenção informadas (as mortes violentas ficam abaixo do real)
         "sem_intervencao": avisos,
+        # Estados e anos em branco porque o Sinesp tem só parte dos registros, com os meses
+        "incompletos": {uf: v for uf, v in por_ano.items() if v},
+        "brasil_sem_agentes": sem_agentes,
         "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",
                    "gasto": json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["fonte"],
                    "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês"},
     }, ensure_ascii=False, separators=(",", ":")))
     print(f"estados.json: {len(ufs)} estados, {anos[0]} a {anos[-1]}, {SAIDA.stat().st_size // 1024} KB")
-    mensal(serie, anos[0])
+    for uf, ks in zerados.items():
+        for k, ms in ks.items():
+            trechos = seguidos([m in ms for m in meses])
+            print(f"{uf} não informou, ou só em parte, {INDICADORES[k][0]}: {', '.join(meses[i] if j - i == 1 else f'{meses[i]} a {meses[j - 1]}' for i, j in trechos)}")
+    for uf, ms in incompletos.items():
+        print(f"{uf} com registros incompletos: {', '.join(f'{m} ({r:.0%} do normal)' for m, r in ms.items())}")
+    mensal(serie, meses, zerados, incompletos)
 
 
-def meses_em_atraso(serie: list) -> int:
-    """Quantos meses do fim da série estão zerados porque o estado ainda não os informou."""
-    n = 0
-    while n < len(serie) and serie[-1 - n] == 0:
-        n += 1
-    antes = [v for v in serie[:len(serie) - n] if v is not None][-12:]
-    return n if n and len(antes) == 12 and sum(antes) / 12 * n >= ESPERADOS_NO_ATRASO else 0
-
-
-def mensal(serie: dict, primeiro: int) -> None:
-    """Série mensal de cada indicador, por estado e no Brasil, desde janeiro do primeiro ano da
-    comparação. Mês sem dado de algum evento fica null; o Brasil só tem o mês em que os 27
-    estados informaram."""
-    ultimo = max(int(a) for evs in serie.values() for anos in evs.values() for a in anos)
-    meses = [f"{a}-{m:02d}" for a in range(primeiro, ultimo + 1) for m in range(1, 13)]
-
-    def valor(uf: str, evs: list[str], mes: str):
-        vs = [(serie[uf].get(ev, {}).get(mes[:4]) or [None] * 12)[int(mes[5:]) - 1] for ev in evs]
-        return None if None in vs else sum(vs)
-
-    ufs = {uf: {k: [valor(uf, evs, m) for m in meses] for k, (_, _, evs) in INDICADORES.items()} for uf in serie}
+def mensal(serie: dict, meses: list[str], zerados: dict, incompletos: dict) -> None:
+    """Série mensal de cada indicador, por estado e no Brasil. Mês que o estado não informou fica null. O Brasil soma o que os estados informaram,
+    menos no fim da série: ali o mês só entra quando nenhum estado está atrasado."""
+    ufs = {uf: {k: valores_mensais(serie[uf], evs, meses) for k, (_, _, evs) in INDICADORES.items()} for uf in serie}
     # Ano em que o estado só tem zeros num indicador de ZERO_E_FALTA: os meses ficam nulos
     for d in ufs.values():
         for k in ZERO_E_FALTA:
@@ -193,26 +318,24 @@ def mensal(serie: dict, primeiro: int) -> None:
                         d[k][i] = None
     brasil = {k: [None if any(ufs[uf][k][i] is None for uf in ufs) else sum(ufs[uf][k][i] for uf in ufs)
                   for i in range(len(meses))] for k in INDICADORES}
-    # Corta os meses do fim em que nenhum estado informou nada
-    while meses and all(ufs[uf]["homicidio"][-1] is None for uf in ufs):
-        meses.pop()
-        for d in [brasil, *ufs.values()]:
-            for k in d:
-                d[k].pop()
-    # Meses recentes que o estado ainda não informou: ficam nulos nele e no total do Brasil. As mortes
-    # violentas do estado param junto com as mortes por intervenção; as do Brasil não, porque falta
-    # só uma parte de um estado
-    for uf, d in ufs.items():
-        for k in ZERO_E_FALTA:
-            n = meses_em_atraso(d[k])
-            for i in range(len(meses) - n, len(meses)):
-                d[k][i] = brasil[k][i] = None
-                if k == "morte_intervencao":
-                    d["mvi"][i] = None
-            if n:
-                print(f"{uf} ainda não informou {INDICADORES[k][0]}: {', '.join(meses[len(meses) - n:])}")
+    # Meses não informados: nulos no estado. No fim da série, as mortes violentas do estado param junto
+    # com as mortes por intervenção; as do Brasil não, porque falta só uma parte de um estado
+    for uf, ks in zerados.items():
+        for k, ms in ks.items():
+            for i, m in enumerate(meses):
+                if m not in ms:
+                    continue
+                ufs[uf][k][i] = None
+                if all(x in ms for x in meses[i:]):  # atraso no fim da série
+                    brasil[k][i] = None
+                    if k == "morte_intervencao":
+                        ufs[uf]["mvi"][i] = None
     destino = SAIDA.with_name("estados_mensal.json")
-    destino.write_text(json.dumps({"meses": meses, "brasil": brasil, "ufs": ufs}, ensure_ascii=False, separators=(",", ":")))
+    destino.write_text(json.dumps({
+        "meses": meses, "brasil": brasil, "ufs": ufs,
+        # Meses em que o Sinesp tem só parte dos registros do estado: o site não compara com eles
+        "incompletos": {uf: list(ms) for uf, ms in incompletos.items()},
+    }, ensure_ascii=False, separators=(",", ":")))
     completos = [m for i, m in enumerate(meses) if brasil["mvi"][i] is not None]
     print(f"{destino.name}: {meses[0]} a {meses[-1]}, Brasil completo até {completos[-1]}, {destino.stat().st_size // 1024} KB")
 

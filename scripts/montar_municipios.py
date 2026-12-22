@@ -31,7 +31,7 @@ import re
 from pathlib import Path
 
 from montar_base import BRUTOS, estimativas_municipais, sem_acento
-from montar_estados import anos_completos
+from montar_estados import anos_completos, lacunas, meses_da_serie
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "dados" / "municipios"
@@ -85,11 +85,18 @@ def main() -> None:
 
     # Anos completos: o estado informou os 12 meses de todos os eventos do indicador
     def completo(uf: str, k: str, ano: int) -> bool:
-        return all(all(v is not None for v in est[uf].get(ev, {}).get(str(ano), [None])) for ev in INDICADORES[k][2])
+        return not com_falta(uf, k, ano) and all(
+            all(v is not None for v in est[uf].get(ev, {}).get(str(ano), [None])) for ev in INDICADORES[k][2])
 
     # Os mesmos anos da comparação entre estados: os 27 informaram todos os meses de homicídio
     anos = [a for a in anos_completos(est) if a in mun["anos"]]
     pop = estimativas_municipais(anos, "pop_municipios_br.json")
+    # Anos em que o estado tem meses não informados ou incompletos: os municípios também ficam em branco
+    meses = meses_da_serie(est, anos[0])
+    zerados, incompletos = lacunas(est, meses)
+
+    def com_falta(uf: str, k: str, ano: int) -> bool:
+        return any(m.startswith(str(ano)) for m in [*zerados.get(uf, {}).get(k, {}), *incompletos.get(uf, {})])
     soma = lambda evs, d, i: sum((d.get(ev) or [None] * len(mun["anos"]))[i] or 0 for ev in evs)
 
     SAIDA.mkdir(parents=True, exist_ok=True)

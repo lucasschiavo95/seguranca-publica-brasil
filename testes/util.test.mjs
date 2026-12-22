@@ -107,3 +107,9 @@ test('nome no meio da frase e variação que arredonda para zero', () => {
   assert.ok(u.semVariacao(0) && u.semVariacao(-0.04));
   assert.ok(!u.semVariacao(0.1) && !u.semVariacao(null));
 });
+
+test('intervalo de meses seguidos', () => {
+  assert.equal(u.intervaloMeses(['2025-08', '2025-09', '2025-12']), 'agosto a dezembro de 2025');
+  assert.equal(u.intervaloMeses(['2025-08', '2026-02']), 'agosto de 2025 a fevereiro de 2026');
+  assert.equal(u.intervaloMeses(['2024-07']), 'julho de 2024');
+});
