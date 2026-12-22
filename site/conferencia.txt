@@ -362,6 +362,12 @@ OK      Pessoas desaparecidas: Brasil até 10% do Anuário
         2024: +0,7%; 2025: +0,9%. Estados a mais de 15%: MS 2024 (-69,2%)
 OK      Armas de fogo apreendidas: Brasil até 10% do Anuário
         2024: +0,3%; 2025: -0,8%. Estados a mais de 15%: TO 2025 (-21,0%)
+OK      gasto dos estados com segurança: despesa empenhada na declaração ao Tesouro = Anuário (até 0,1%, menos MG)
+        130 estados e anos iguais, de 2021 a 2025
+OK      gasto de MG: o que o Anuário tira como previdência = aposentadorias separadas pelo site (até 10%)
+        2021: 6,86 x 6,86 bi; 2022: 8,04 x 8,04 bi; 2023: 8,20 x 8,14 bi; 2024: 8,69 x 8,69 bi; 2025: 8,87 x 8,16 bi
+OK      despesa liquidada (a do site) até 20% abaixo da empenhada, e nunca acima
+        no país: 2021: -5,2%; 2022: -4,3%; 2023: -4,3%; 2024: -3,9%; 2025: -4,2%
 
 0 teste(s) falharam.
 4 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia; matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)

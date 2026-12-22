@@ -374,6 +374,12 @@ violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o ú
   (Ceará de 2019 a 2021, Maranhão e Distrito Federal em 2019, Roraima em 2022, Amapá em 2022 e
   2025). Ali as aposentadorias não são separadas, e o estado sai do gráfico no modo padrão; no
   modo "total" ele aparece.
+- **Prisões:** os estados também não lançam os presídios no mesmo lugar, e o site não corrige isso.
+  Pela MSC de 2025 (subfunção 421, Custódia e Reintegração Social), Acre, Paraná, Minas Gerais,
+  Ceará, Rio Grande do Sul, Rio de Janeiro, Sergipe e Piauí põem essa despesa na segurança pública.
+  São Paulo (R$ 4,4 bilhões) e a maioria dos outros a põem na função 14, Direitos da Cidadania. No
+  Paraná ela é cerca de 20% do gasto com segurança. Parte dos estados ainda registra os presídios em
+  outras subfunções, e por isso não dá para separar a conta inteira.
 - **Distrito Federal fora do gráfico:** a União paga a maior parte das polícias Civil e
   Militar e dos bombeiros do DF pelo Fundo Constitucional do Distrito Federal, que é despesa
   federal e não aparece na DCA do DF. O DF fica na tabela, com o aviso.
@@ -544,6 +550,18 @@ Mortes violentas no Brasil:
   fica 5% e 8% acima.
 - **Nos estados, o homicídio doloso** fica a até 2% do Anuário em 46 de 51 comparações, sem
   contar o RJ (que no Sinesp inclui encontros de cadáver e de ossada) nem os anos em branco.
+- **Gasto dos estados (2021 a 2025):** o Anuário (tabela 56) também parte da declaração que os
+  estados fazem ao Tesouro. A comparação mostra, então, que o site leu e somou certo, mas não prova
+  que cada estado declarou certo.
+  - Em 26 estados, a despesa **empenhada** da declaração é igual à do Anuário, nos cinco anos.
+  - Em Minas Gerais, o Anuário tira as aposentadorias e pensões do total. O valor que ele tira é
+    igual ao que o site separa, com até 1% de diferença de 2021 a 2024. Em 2025 são R$ 8,87 bilhões
+    empenhados no Anuário e R$ 8,16 bilhões liquidados no site.
+  - O site mostra a despesa **liquidada** (serviço já prestado), que no total do país fica de 4% a 5%
+    abaixo da empenhada (dinheiro reservado). A maior distância é a do Rio Grande do Sul em 2024, 17%.
+  - A correção pela inflação também difere: o Anuário parte de dezembro de cada ano, e o site, da
+    média do ano, porque o gasto acontece ao longo dos 12 meses. Por isso os valores corrigidos e o
+    crescimento entre os anos não são iguais nas duas publicações.
 - **Tentativa de homicídio não entra na conta:** a tabela do Anuário não soma as tentativas que o
   Sinesp publica à parte.
 - **Há diferenças grandes entre as fontes em alguns estados**, e o site mantém o número do Sinesp:

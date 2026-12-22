@@ -542,6 +542,25 @@ for k in ("latrocinio", "morte_intervencao", "roubo_veiculo", "furto_veiculo", "
     teste(f"{est['indicadores'][k]['nome']}: Brasil até 10% do Anuário", all(abs(l[4]) <= 0.10 for l in br_),
           "; ".join(f"{a}: {pct(d)}" for _, a, _, _, d in br_) + f". Estados a mais de 15%: {', '.join(longe) or 'nenhum'}")
 
+# Gasto: o Anuário usa a despesa empenhada, em reais de dezembro de 2025; aqui ela volta ao valor da época.
+# O site usa a liquidada, da mesma declaração (DCA), por isso é menor.
+from montar_base import SIGLAS, ipca_numero_indice  # noqa: E402
+indice = ipca_numero_indice()[0]
+gastos = [(SIGLAS[c], a, g, comp["anuario_gasto"][SIGLAS[c]][a] * indice[f"{a}12"] / indice["202512"])
+          for c, v in guf.items() for a, g in v.items() if a in comp["anuario_gasto"][SIGLAS[c]]]
+longe = [f"{u} {a} ({pct(g['empenhada'] / x - 1)})" for u, a, g, x in gastos if u != "MG" and abs(g["empenhada"] / x - 1) > 0.001]
+teste("gasto dos estados com segurança: despesa empenhada na declaração ao Tesouro = Anuário (até 0,1%, menos MG)", not longe,
+      f"diferentes: {', '.join(longe)}" if longe else f"{sum(u != 'MG' for u, *_ in gastos)} estados e anos iguais, de 2021 a 2025", aviso=True)
+mg = [(a, g["empenhada"] - x, g["inativos"]) for u, a, g, x in gastos if u == "MG"]
+teste("gasto de MG: o que o Anuário tira como previdência = aposentadorias separadas pelo site (até 10%)",
+      len(mg) == 5 and all(0.98 <= p / i <= 1.10 for _, p, i in mg),
+      "; ".join(f"{a}: {p / 1e9:.2f} x {i / 1e9:.2f} bi".replace(".", ",") for a, p, i in mg))
+fora = [f"{u} {a} ({pct(g['dca'] / g['empenhada'] - 1)})" for u, a, g, _ in gastos if not -0.20 <= g["dca"] / g["empenhada"] - 1 <= 0.0001]
+teste("despesa liquidada (a do site) até 20% abaixo da empenhada, e nunca acima", not fora,
+      f"fora: {fora}" if fora else "no país: " + "; ".join(
+          f"{a}: {pct(sum(g['dca'] for _, b, g, _ in gastos if b == a) / sum(g['empenhada'] for _, b, g, _ in gastos if b == a) - 1)}"
+          for a in sorted({a for _, a, *_ in gastos})))
+
 mostrar(f"\n{len(falhas)} teste(s) falharam" + (": " + "; ".join(falhas) if falhas else "."))
 mostrar(f"{len(avisos)} aviso(s) sobre a fonte" + (": " + "; ".join(avisos) if avisos else "."))
 cabecalho = [

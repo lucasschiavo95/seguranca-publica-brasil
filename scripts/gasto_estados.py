@@ -15,7 +15,7 @@ traz a despesa por natureza, e com ela o script separa:
 Despesa liquidada = saldo final de dezembro das contas 6.2.2.1.3.03 (liquidada a pagar) e
 6.2.2.1.3.04 (paga). A despesa intraorçamentária (modalidade 91, pagamentos entre órgãos do
 próprio estado) fica de fora, como na DCA. O total oficial da DCA (Anexo I-E) é guardado ao
-lado. Em alguns estados e anos a MSC está incompleta (a soma dela fica longe da DCA); ali as
+lado, e também a despesa empenhada, que só serve para a comparação com o Anuário do Fórum. Em alguns estados e anos a MSC está incompleta (a soma dela fica longe da DCA); ali as
 aposentadorias não são separadas (veja montar_estados.py).
 
 A MSC tem cerca de 30 mil linhas por estado e ano e a API não filtra por conta: o script
@@ -66,8 +66,8 @@ def somar(uf: str, ano: int) -> dict | None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         dca = baixar(f"{API}/dca?an_exercicio={ano}&no_anexo=DCA-Anexo%20I-E&id_ente={uf}", tmp / "dca.json")
-        total = [i["valor"] for i in dca["items"]
-                 if i["conta"] == "06 - Segurança Pública" and i["coluna"] == "Despesas Liquidadas"]
+        total, empenhada = ([i["valor"] for i in dca["items"] if i["conta"] == "06 - Segurança Pública" and i["coluna"] == c]
+                            for c in ("Despesas Liquidadas", "Despesas Empenhadas"))
         assert len(total) <= 1, f"{uf} {ano}: mais de uma linha de segurança pública na DCA"
         if not total:
             return None
@@ -89,7 +89,7 @@ def somar(uf: str, ano: int) -> dict | None:
             offset += 5000
         if not linhas:
             return None
-    return {"dca": round(total[0], 2)} | {k: round(v, 2) for k, v in soma.items()}
+    return {"dca": round(total[0], 2), "empenhada": round(sum(empenhada), 2)} | {k: round(v, 2) for k, v in soma.items()}
 
 
 def main() -> None:
