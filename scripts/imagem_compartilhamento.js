@@ -72,10 +72,10 @@ const svg = `
   const pagina = await navegador.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   const imagens = [
     ['compartilhar.png', serieBrasil(), 'Segurança pública no Brasil',
-      'Crimes em cada estado e município e o gasto dos estados<br>com segurança. Dados abertos, atualizados toda semana.',
+      'Crimes em cada estado e município e o gasto dos estados<br>com segurança. Dados oficiais, projeto independente.',
       'Mortes violentas intencionais<br>por ano no Brasil (Sinesp)'],
     ['compartilhar-rj.png', serieRJ(), 'Segurança pública no RJ',
-      'Crimes por município, ação policial e gasto com segurança.<br>Dados abertos do ISP-RJ, atualizados toda semana.',
+      'Crimes por município, ação policial e gasto com segurança.<br>Dados oficiais do ISP-RJ, projeto independente.',
       'Mortes violentas por ano no estado<br>(letalidade violenta, ISP-RJ)'],
   ];
   for (const [arq, serie, ...textos] of imagens) {
