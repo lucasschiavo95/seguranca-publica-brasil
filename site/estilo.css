@@ -191,7 +191,8 @@ button:hover { border-color: var(--texto-2); }
   border: 1px solid var(--linha); border-radius: 999px; font-size: 0.88rem;
 }
 .fichas .cor { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
-.fichas button { border: 0; background: none; padding: 0 0.35rem; font-size: 1.05rem; line-height: 1; color: var(--texto-2); }
+/* O × tem uma área de clique maior que o desenho, sem aumentar a ficha */
+.fichas button { border: 0; background: none; padding: 0; min-width: 1.75rem; min-height: 1.75rem; margin: -0.3rem -0.35rem -0.3rem -0.2rem; font-size: 1.05rem; line-height: 1; color: var(--texto-2); }
 
 /* Sem JavaScript, o aviso em <noscript> toma o lugar de "Carregando os dados…" */
 /* Enquanto os dados não chegam, a página guarda o espaço da frase de abertura, dos destaques e dos
@@ -283,7 +284,7 @@ table { border-collapse: collapse; width: 100%; font-size: 0.87rem; font-variant
 th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
 th { color: var(--texto-2); font-weight: 600; vertical-align: bottom; white-space: normal; }
 th:first-child, td:first-child { text-align: left; }
-th button { all: unset; cursor: pointer; }
+th button { all: unset; cursor: pointer; padding: 0.15rem 0; }
 th button:focus-visible { outline: 2px solid var(--destaque); }
 th[aria-sort="descending"] button::after { content: " ↓"; }
 th[aria-sort="ascending"] button::after { content: " ↑"; }
@@ -314,7 +315,15 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }
 .grafico .rotulo-serie { font-size: 12px; font-weight: 600; fill: var(--texto); }
 /* Instruções de teclado não servem para quem está no celular */
-@media (pointer: coarse) { .so-teclado { display: none; } }
+@media (pointer: coarse) {
+  .so-teclado { display: none; }
+  /* No toque, alvos com altura para o dedo */
+  .fichas { gap: 0.7rem 0.5rem; }
+  .fichas button { min-width: 2.25rem; min-height: 2.25rem; margin: -0.5rem -0.5rem -0.5rem -0.2rem; }
+  th button { padding: 0.6rem 0; margin: -0.4rem 0; }
+  .destaque-item a { padding: 0.35rem 0; }
+  fieldset.campo label { padding: 0.35rem 0; }
+}
 .instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
 
 /* Mapa e barras lado a lado em telas largas */
@@ -350,6 +359,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .doc td, .doc th { white-space: normal; text-align: left; vertical-align: top; }
 .doc .rolagem { margin: 0.75rem 0; }
 .indice-doc { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.9rem; padding: 0; list-style: none; margin: 1rem 0 0; }
+.indice-doc a { display: inline-block; padding: 0.15rem 0; }
+@media (pointer: coarse) { .indice-doc { gap: 0 1rem; } .doc .indice-doc li { margin: 0; } .indice-doc a { padding: 0.35rem 0; } }
 
 @media (max-width: 560px) {
   .topo-dentro { gap: 0.3rem 1rem; padding: 0.5rem 1rem; }

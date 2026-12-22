@@ -383,6 +383,18 @@ async function textoSemFalhas(p, nome) {
       ok(pulo < 0.2, `${pagina} em ${largura} px: a página não pula ao carregar (${pulo.toFixed(3)})`);
       await c.close();
     }
+    // No celular, tudo o que se toca tem pelo menos 24 px (o mínimo da WCAG 2.2), menos os links no meio de um texto
+    for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
+      const d = await navegador.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      await d.goto(base + pagina);
+      if (pagina !== '/metodologia.html') await d.waitForSelector(pagina === '/' ? '#ge-grafico svg circle' : '#ap-grafico svg path', { state: 'attached' });
+      const baixos = await d.evaluate(() => [...document.querySelectorAll('button, select, input, summary, .indice-doc a, .destaque-item a')].filter((e) => e.offsetParent).map((e) => {
+        const c = (e.type === 'radio' && e.closest('label') || e).getBoundingClientRect();
+        return c.width < 24 || c.height < 24 ? `${e.id || e.textContent.trim().slice(0, 30)} ${Math.round(c.width)}x${Math.round(c.height)}` : '';
+      }).filter(Boolean));
+      ok(!baixos.length, `${pagina} no celular: botões e campos com tamanho para o dedo${baixos.length ? ': ' + baixos.slice(0, 5).join(', ') : ''}`);
+      await d.close();
+    }
     // RJ: a visão geral não espera o arquivo das áreas, e uma parte que falha não derruba as outras
     const r = await navegador.newPage();
     let soltar;
