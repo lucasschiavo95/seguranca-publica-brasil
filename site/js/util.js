@@ -86,6 +86,8 @@ export function gastoPorHabitante(u, i, med) {
   const partes = [g.cidadania?.[i], g.inativos_cidadania?.[i], g.custodia_outras?.[i]];
   return partes.some((v) => v == null) ? null : (sem + partes[0] - partes[1] + partes[2]) / u.populacao[i];
 }
+// Parte das mortes violentas intencionais causada por agentes do Estado, em % (null se faltar um dos dois)
+export const parteAgentes = (agentes, mvi) => (agentes == null || !mvi ? null : agentes / mvi * 100);
 export const taxaMvi = (u, i) => porCemMil(u.valores.mvi[i], u.populacao[i]);
 // A União paga a maior parte das polícias do DF (Fundo Constitucional): fica fora da comparação de gasto
 export const UF_FORA_GASTO = 'DF';

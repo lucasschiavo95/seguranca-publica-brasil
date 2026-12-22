@@ -1,10 +1,10 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
-import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
+import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, parteAgentes } from '../util.js';
 import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
-const ORDEM = ['mvi', 'homicidio', 'morte_intervencao', 'latrocinio', 'tentativa_homicidio', 'estupro',
+const ORDEM = ['mvi', 'mvi_sem_intervencao', 'morte_intervencao', 'homicidio', 'latrocinio', 'tentativa_homicidio', 'estupro',
   'roubo_veiculo', 'furto_veiculo', 'roubo_carga', 'mortes_esclarecer', 'transito', 'desaparecidos', 'armas', 'fuzis', 'mandados'];
 const CARTOES = [
   ['mvi', 'Mortes violentas intencionais'], ['morte_intervencao', 'Mortes causadas por policiais e outros agentes do Estado'],
@@ -77,6 +77,11 @@ export function panorama(E, M) {
         meses.length === M.meses.length ? ''
           : lugar === 'BR' ? ' Os meses seguintes ficam de fora porque nem todos os estados já informaram.'
             : ' Os meses seguintes ainda não foram informados pelo estado.');
+    }
+    // Parte no total das mortes violentas, nos mesmos 12 meses
+    if (k === 'morte_intervencao' && atual != null) {
+      const parte = parteAgentes(atual, variacao12(serie(lugar, 'mvi').slice(0, meses.length)).atual);
+      if (parte != null) leitura.append(' As mortes por agentes do Estado são ', el('b', { text: `${f0(parte)}% das mortes violentas intencionais` }), ' do período.');
     }
     const semInt = (k === 'mvi' && E.sem_intervencao?.[lugar]) || [];
     if (semInt.length) leitura.append(` O gráfico fica em branco em ${listaE(semInt.map(String))}, porque o estado não informou as mortes causadas por policiais.`);

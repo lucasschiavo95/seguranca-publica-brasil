@@ -211,6 +211,14 @@ async function textoSemFalhas(p, nome) {
         // Sem estado em destaque, a leitura fala do Brasil
         await p.selectOption('#es-uf', '');
         ok((await p.textContent('#es-leitura')).includes('Brasil:'), 'Brasil: sem estado em destaque, a leitura dos estados fala do Brasil');
+        // Os três indicadores de mortes violentas: o total, sem as causadas por agentes do Estado, e só elas
+        ok((await p.$$eval('#es-indicador option', (os) => os.slice(0, 3).map((o) => o.value))).join() === 'mvi,mvi_sem_intervencao,morte_intervencao', 'Brasil: os três indicadores de mortes violentas abrem a lista');
+        await p.selectOption('#es-indicador', 'morte_intervencao');
+        ok(/\d+% das mortes violentas intencionais/.test(await p.textContent('#es-leitura')) && (await p.textContent('#es-tabela')).includes('Parte das mortes violentas'),
+          'Brasil: as mortes por agentes do Estado mostram a parte no total');
+        await p.selectOption('#es-indicador', 'mvi_sem_intervencao');
+        await p.selectOption('#es-ano', '2018');
+        ok(!(await p.textContent('#es-barras')).includes('sem as mortes por policiais'), 'Brasil: sem as mortes por policiais na conta, os estados que não as informaram entram no ranking');
         // Ano sem as mortes por intervenção: o estado fica sem posição; números frágeis levam asterisco e nota
         await p.selectOption('#es-indicador', 'mvi');
         await p.selectOption('#es-ano', '2018');

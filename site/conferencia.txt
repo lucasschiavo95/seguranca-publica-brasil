@@ -279,6 +279,8 @@ OK      todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos
         incompletos: nenhum
 OK      cada indicador de cada estado = soma dos meses dos eventos do Sinesp
         diferentes: nenhum
+OK      mortes violentas = as causadas por agentes do Estado + as outras, em cada estado e ano
+        diferentes: nenhum
 OK      série mensal de cada estado = Sinesp, mês a mês
         diferentes: nenhum
 OK      nenhum mês atrasado aparece como zero

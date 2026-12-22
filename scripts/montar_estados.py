@@ -23,14 +23,18 @@ RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos"
 SAIDA = RAIZ / "site" / "dados" / "estados.json"
 
+INTERVENCAO = "Morte por intervenção de Agente do Estado"
 MVI = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)",
-       "Lesão corporal seguida de morte", "Morte por intervenção de Agente do Estado"]
+       "Lesão corporal seguida de morte", INTERVENCAO]
 # Indicador do site: (nome, unidade, eventos do Sinesp somados)
 INDICADORES = {
     "mvi": ("Mortes violentas intencionais", "vítimas", MVI),
+    # Soma os outros eventos, em vez de subtrair do total: vale também para o estado que não
+    # informou as mortes por intervenção
+    "mvi_sem_intervencao": ("Mortes violentas (sem as causadas por agentes do Estado)", "vítimas",
+                            [ev for ev in MVI if ev != INTERVENCAO]),
+    "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas", [INTERVENCAO]),
     "homicidio": ("Homicídio doloso", "vítimas", ["Homicídio doloso", "Feminicídio"]),
-    "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas",
-                          ["Morte por intervenção de Agente do Estado"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
     "tentativa_homicidio": ("Tentativa de homicídio", "vítimas",
                             ["Tentativa de homicídio", "Tentativa de feminicídio"]),
@@ -301,9 +305,6 @@ def main() -> None:
               # Soma tudo o que os estados informaram, se o que falta é pouco
               "valores": {k: [total_brasil([b[k][i] for b in brutos], faltam[k][i]) for i in range(len(anos))]
                           for k in INDICADORES}}
-    # Mortes violentas do país sem as causadas por agentes do Estado: referência dos municípios
-    sem_agentes = [None if t is None else t - sum(b["morte_intervencao"][i] or 0 for b in brutos)
-                   for i, t in enumerate(brasil["valores"]["mvi"])]
     por_ano = {uf: {str(a): [m for m in ms if m.startswith(str(a))] for a in anos if any(m.startswith(str(a)) for m in ms)}
                for uf, ms in incompletos.items()}
     SAIDA.write_text(json.dumps({
@@ -314,7 +315,6 @@ def main() -> None:
         "sem_intervencao": avisos,
         # Estados e anos em branco porque o Sinesp tem só parte dos registros, com os meses
         "incompletos": {uf: v for uf, v in por_ano.items() if v},
-        "brasil_sem_agentes": sem_agentes,
         # Números longe dos do Anuário do Fórum, para ler com cuidado
         "cautela": cautelas(ufs, anos),
         "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",

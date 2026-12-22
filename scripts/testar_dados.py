@@ -325,6 +325,9 @@ for u in est["ufs"]:
             if u["valores"][k][i] != esperado:
                 difs.append((u["sigla"], k, a))
 teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+difs = [(u["sigla"], a) for u in [*est["ufs"], est["brasil"]] for a, t, p, s in zip(
+    anos_uf, *(u["valores"][k] for k in ("mvi", "morte_intervencao", "mvi_sem_intervencao"))) if None not in (t, p, s) and t != p + s]
+teste("mortes violentas = as causadas por agentes do Estado + as outras, em cada estado e ano", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
 # Série mensal: igual ao Sinesp, e o que está em branco é só o que o estado não informou
 mensal = json.loads((SITE / "estados_mensal.json").read_text())
 mm = mensal["meses"]

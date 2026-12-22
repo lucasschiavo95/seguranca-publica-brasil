@@ -48,7 +48,7 @@ export function municipios(E) {
   const brasilTaxa = (k, ano) => {
     const i = E.anos.indexOf(ano);
     if (i < 0) return null;
-    const n = k === 'mortes_violentas' ? E.brasil_sem_agentes[i] : (E.brasil.valores[k] ? E.brasil.valores[k][i] : null);
+    const n = E.brasil.valores[k === 'mortes_violentas' ? 'mvi_sem_intervencao' : k]?.[i] ?? null;
     return porCemMil(n, E.brasil.populacao[i]);
   };
 

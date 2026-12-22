@@ -120,3 +120,11 @@ test('intervalo de meses seguidos', () => {
   assert.equal(u.intervaloMeses(['2025-08', '2026-02']), 'agosto de 2025 a fevereiro de 2026');
   assert.equal(u.intervaloMeses(['2024-07']), 'julho de 2024');
 });
+
+test('parte das mortes violentas causada por agentes do Estado', () => {
+  assert.equal(u.parteAgentes(25, 100), 25);
+  assert.equal(u.parteAgentes(0, 100), 0);
+  assert.equal(u.parteAgentes(null, 100), null);
+  assert.equal(u.parteAgentes(5, null), null);
+  assert.equal(u.parteAgentes(5, 0), null);
+});

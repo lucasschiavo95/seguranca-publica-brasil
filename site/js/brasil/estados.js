@@ -1,5 +1,5 @@
 /* Comparação entre os estados: ranking das taxas num ano e a evolução de alguns estados. */
-import { f0, f2, f1, cor, listaE, maiorF, posicao, porCemMil, fVar, minuscula } from '../util.js';
+import { f0, f2, f1, cor, listaE, maiorF, posicao, porCemMil, fVar, minuscula, parteAgentes } from '../util.js';
 import {
   $, el, opcoes, anunciar, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela,
   lerLink, montarLink, guardarLink, ligarCopiar, verMais,
@@ -56,11 +56,13 @@ export function estados(E) {
       const dif = E.cautela?.[k]?.[u.sigla]?.[ano];
       if (dif != null) m.push(['anuario', `O Anuário do Fórum traz outro número: o do site é ${f0(Math.abs(dif) * 100)}% ${dif > 0 ? 'maior' : 'menor'}`]);
       const esc = u.valores.mortes_esclarecer[i], mvi = u.valores.mvi[i];
-      if (['mvi', 'homicidio'].includes(k) && esc != null && mvi && esc / mvi >= 0.5) {
+      if (['mvi', 'mvi_sem_intervencao', 'homicidio'].includes(k) && esc != null && mvi && esc / mvi >= 0.5) {
         m.push(['esclarecer', `${f0(esc)} mortes a esclarecer no ano, ${f0(esc / mvi * 100)} para cada 100 mortes violentas: parte pode ser homicídio`]);
       }
       return m;
     };
+    // Mortes por agentes do Estado: a parte delas no total das mortes violentas do ano
+    const parte = (u) => (k === 'morte_intervencao' ? parteAgentes(u.valores[k][i], u.valores.mvi[i]) : null);
     const semMvi = (u) => k === 'mvi' && (E.sem_intervencao?.[u.sigla] || []).includes(ano);
 
     // Barras. O Brasil não entra na lista: é uma linha tracejada de referência que corta as barras
@@ -82,6 +84,7 @@ export function estados(E) {
       comDica([nome, tr], (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: avisoIncompletos(E, ano, l.u.sigla) || (semMvi(l.u) ? 'O estado não informou ao Sinesp as mortes por intervenção de agentes do Estado' : 'O estado não informou ao Sinesp os 12 meses') }] : [
         { texto: porCem(l.t) },
         { texto: `${f0(l.n)} ${ind.unidade} em ${ano}` },
+        ...(parte(l.u) == null ? [] : [{ texto: `${f0(parte(l.u))}% das mortes violentas intencionais` }]),
         { texto: `${f0(l.u.populacao[i])} habitantes` },
         { texto: `${maiorF(l.pos)} taxa entre os ${com.length} estados` },
         ...motivos(l.u).map(([, texto]) => ({ texto: `* ${texto}` })),
@@ -121,6 +124,9 @@ export function estados(E) {
         leitura.append(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${maiorF(pos0)}.`);
       }
     }
+    const pUf = foco && d ? parte(d.u) : null, pBr = br.n == null ? null : parte(E.brasil);
+    if (pUf != null) leitura.append(' As mortes por agentes do Estado são ', el('b', { text: `${f0(pUf)}% das mortes violentas intencionais` }), ` do estado${pBr == null ? '' : `; no Brasil, ${f0(pBr)}%`}.`);
+    else if (!foco && pBr != null) leitura.append(' As mortes por agentes do Estado são ', el('b', { text: `${f0(pBr)}% das mortes violentas intencionais` }), ' do país.');
     // Estados que não informaram as mortes por intervenção no ano: sem elas, o total não se compara
     const cuidar = [...com].map((l) => [l.u, motivos(l.u)]).filter(([, m]) => m.length);
     const semInt = Object.entries(E.sem_intervencao || {}).filter(([, as]) => as.includes(ano)).map(([s]) => uf(s).nome);
@@ -142,14 +148,14 @@ export function estados(E) {
 
     // Tabela, com o Brasil no fim
     tabela($('#es-tabela'),
-      ['Posição', 'Estado', 'Região', 'População', `Registros em ${ano}`, 'Por 100 mil habitantes', i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'],
+      ['Posição', 'Estado', 'Região', 'População', `Registros em ${ano}`, 'Por 100 mil habitantes', ...(k === 'morte_intervencao' ? ['Parte das mortes violentas'] : []), i > 0 ? `Variação da taxa sobre ${anos[i - 1]}` : 'Variação'],
       [...com, ...sem, ...(br.t == null ? [] : [br])].map((l) => {
         const ant = i > 0 ? taxa(l.u, k, i - 1) : null;
         const ehBr = l.u === E.brasil;
         return {
           classe: l.u.sigla === foco ? 'destaque' : ehBr ? 'referencia' : '',
           celulas: [l.pos ? String(l.pos) : '—', ehBr ? 'Brasil (referência)' : l.u.nome, ehBr ? '—' : l.u.regiao, f0(l.u.populacao[i]),
-            l.n == null ? '—' : f0(l.n), l.t == null ? '—' : fmt(l.t) + (!ehBr && motivos(l.u).length ? '*' : ''), fVar(ant && l.t != null ? (l.t / ant - 1) * 100 : null)],
+            l.n == null ? '—' : f0(l.n), l.t == null ? '—' : fmt(l.t) + (!ehBr && motivos(l.u).length ? '*' : ''), ...(k === 'morte_intervencao' ? [parte(l.u) == null ? '—' : `${f0(parte(l.u))}%`] : []), fVar(ant && l.t != null ? (l.t / ant - 1) * 100 : null)],
         };
       }));
     desenharEvolucao();

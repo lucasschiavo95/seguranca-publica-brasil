@@ -235,8 +235,9 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Indicador | Eventos do Sinesp somados |
 |---|---|
 | Mortes violentas intencionais | Homicídio doloso + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
-| Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
+| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
 | Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
+| Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
 | Latrocínio | Roubo seguido de morte |
 | Tentativa de homicídio | Tentativa de homicídio, com as que o Sinesp publica num evento à parte |
 | Estupro | Estupro + estupro de vulnerável |
@@ -247,6 +248,12 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Armas de fogo apreendidas | Arma de fogo apreendida |
 | Fuzis apreendidos | Arma de fogo apreendida, só as do tipo fuzil |
 
+- **Três medidas de mortes violentas:** a principal é a de mortes violentas intencionais, com a mesma
+  soma do Anuário do Fórum. A segunda deixa de fora as mortes causadas por agentes do Estado: é um
+  número complementar, e não o total de mortes violentas intencionais. A terceira conta só as mortes
+  causadas por agentes do Estado. A primeira é sempre a soma das outras duas.
+- **Parte das mortes violentas:** mortes por intervenção de agentes do Estado ÷ mortes violentas
+  intencionais × 100, no mesmo lugar e período. Fica em branco se faltar um dos dois números.
 - **Homicídio e tentativa de homicídio:** o Sinesp publica parte dos homicídios e das
   tentativas em eventos à parte, e o site soma todos. Quem somar na planilha só o evento
   "Homicídio doloso", ou só "Tentativa de homicídio", chega a um número menor que o do site. O
@@ -294,11 +301,11 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   pouco (se passar de 2% do total, o ano do Brasil também fica em branco). Se o atraso é nos meses
   mais recentes, o total daquele indicador para no último mês que todos informaram. As mortes
   violentas de um estado param junto com as mortes por intervenção dele; as do Brasil continuam.
-- **Mortes violentas sem as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
+- **Estados que não informaram as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
   (2018) e em Rondônia (2018, 2019 e 2021), as mortes violentas intencionais somam zero mortes
   por intervenção de agentes do Estado, porque elas não foram informadas. Nesses anos o estado
   fica sem o total de mortes violentas e sem posição, porque a taxa sairia mais baixa que a real. O
-  homicídio e o latrocínio dele continuam no site. O total do Brasil soma o que existe, com um aviso.
+  homicídio, o latrocínio e as mortes violentas sem as causadas por agentes continuam no site. O total do Brasil soma o que existe, com um aviso.
 - **Asterisco nos rankings:** marca o estado cujo número pede cuidado na comparação, por um de dois
   motivos. O primeiro, nas mortes violentas e no homicídio, é ter pelo menos 50 mortes a esclarecer
   para cada 100 mortes violentas, porque parte delas pode ser homicídio. O segundo é o número estar
