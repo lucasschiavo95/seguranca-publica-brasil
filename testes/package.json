@@ -7,7 +7,8 @@
     "calculos": "node --test util.test.mjs",
     "numeros": "node numeros.test.js",
     "uso": "node uso.test.js",
-    "site": "node site.test.js"
+    "site": "node site.test.js",
+    "navegadores": "node navegadores.test.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

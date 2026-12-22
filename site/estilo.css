@@ -182,6 +182,7 @@ select, input[type="text"], input:not([type]), button {
   font: inherit; font-size: 0.92rem; color: var(--texto);
   background: var(--painel); border: 1px solid var(--eixo); border-radius: 7px; padding: 0.4rem 0.6rem;
 }
+::placeholder { color: var(--texto-2); opacity: 1; }
 select { max-width: 100%; }
 input:not([type]) { min-width: min(12rem, 80vw); }
 button { cursor: pointer; background: var(--fundo); }
@@ -329,7 +330,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 }
 /* Fonte, cobertura e data da conferência, embaixo de cada gráfico */
 .fonte { font-size: 0.82rem; color: var(--texto-2); margin: 0.5rem 0 0; max-width: 46rem; }
-.fonte:has(> span:first-child:empty) { display: none; }
+/* Sem fonte escrita, a data também some. Sem :has(:empty): o Safari não o recalcula quando o texto chega, e a linha nunca aparecia */
+.fonte > :empty + .conferido { display: none; }
 .instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
 
 /* Mapa e barras lado a lado em telas largas */
