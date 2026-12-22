@@ -260,5 +260,5 @@ export function municipios(E) {
     }));
   }
   if (q && estado.uf !== 'BR') setTimeout(() => estadoEscolhido.mudar(estado.uf, aplicar), 0);
-  abrir().then(() => { if (q) setTimeout(() => $(q.get('ver') === 'ficha' ? '#mu-ficha-painel' : '#municipios').scrollIntoView(), 50); });
+  abrir();
 }

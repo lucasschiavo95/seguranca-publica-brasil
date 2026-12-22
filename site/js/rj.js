@@ -5,7 +5,7 @@ import {
   f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, chegou, mostrarConferencia, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
+import { $, el, chegou, mostrarConferencia, pegar, rodar, segurarPosicao, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -121,8 +121,7 @@ function destaques(E) {
 prepararRecolhidos();
 prepararRolagens();
 mostrarConferencia();
-// Um link de consulta (#consulta?…) já abre na seção, mesmo antes de os dados chegarem
-if (location.hash.startsWith('#consulta?')) $('#consulta').scrollIntoView();
+segurarPosicao();
 
 // A visão geral aparece assim que o arquivo do estado chega. O das áreas é bem maior: as seções que
 // dependem dele avisam que estão carregando.

@@ -178,7 +178,6 @@ function montarConsulta(D) {
 
   atualizar();
   aoRedimensionar($('#cs-grafico'), () => atualizar(false));
-  if (q) setTimeout(() => $('#consulta').scrollIntoView(), 50);
 
   return {
     // Leva uma área para a consulta (com o indicador do ranking) e rola até ela

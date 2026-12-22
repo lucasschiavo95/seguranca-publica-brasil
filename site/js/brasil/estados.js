@@ -242,9 +242,6 @@ export function estados(E) {
   });
   aoRedimensionar(noEv, desenharEvolucao);
   desenharRanking();
-  if (q) {
-    // O estado do link vale para as outras seções, que já estão montadas quando isto roda
-    if (foco) setTimeout(() => estadoEscolhido.mudar(foco, aplicar), 0);
-    setTimeout(() => $('#estados').scrollIntoView(), 50);
-  }
+  // O estado do link vale para as outras seções, que já estão montadas quando isto roda
+  if (q && foco) setTimeout(() => estadoEscolhido.mudar(foco, aplicar), 0);
 }

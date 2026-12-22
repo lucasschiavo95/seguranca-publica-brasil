@@ -406,6 +406,44 @@ async function textoSemFalhas(p, nome) {
       }
       await f.close();
     }
+    // Link direto para uma seção: abre no lugar certo mesmo se o navegador não segurar a posição da página
+    // enquanto os dados chegam, e solta a página assim que o visitante rola
+    for (const [link, alvo] of [['/#estados', '#estados'], ['/#gasto', '#gasto'], ['/#projeto', '#projeto'], ['/#estados?uf=SP&ind=mvi', '#estados'],
+      ['/#municipios?uf=SP&mun=3550308&ver=ficha', '#mu-ficha-painel'], ['/rj.html#ranking', '#ranking'], ['/rj.html#gasto', '#gasto'], ['/rj.html#consulta?indicador=estupro', '#consulta']]) {
+      const l = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+      await l.addInitScript(() => new MutationObserver((m, o) => {
+        if (!document.head) return;
+        document.head.append(Object.assign(document.createElement('style'), { textContent: '* { overflow-anchor: none !important; }' }));
+        o.disconnect();
+      }).observe(document, { childList: true, subtree: true }));
+      await l.goto(base + link, { waitUntil: 'networkidle' });
+      await l.waitForTimeout(400);
+      const topo = await l.$eval(alvo, (e) => Math.round(e.getBoundingClientRect().top));
+      const noFim = await l.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2); // no fim da página não há mais o que rolar
+      await l.mouse.wheel(0, -500);
+      await l.waitForTimeout(400);
+      const depois = await l.evaluate((s) => { document.querySelector('.intro').append(Object.assign(document.createElement('p'), { textContent: 'x' })); return document.querySelector(s).getBoundingClientRect().top; }, alvo);
+      ok(topo >= 0 && (topo < 120 || (noFim && topo < 600)) && depois > topo + 300, `${link}: abre na seção (${topo} px do topo) e deixa rolar`);
+      await l.close();
+    }
+    // Quem recarrega ou volta de outra página fica onde estava, mesmo com os dados chegando depois
+    for (const pagina of ['/', '/#gasto', '/rj.html', '/rj.html#gasto']) {
+      const r = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+      const y = () => r.evaluate(() => Math.round(scrollY));
+      await r.goto(base + pagina, { waitUntil: 'networkidle' });
+      await r.mouse.wheel(0, pagina.includes('#') ? -700 : 2500);
+      await r.waitForTimeout(500);
+      const antes = await y();
+      await r.reload({ waitUntil: 'networkidle' });
+      await r.waitForTimeout(400);
+      const recarregou = await y();
+      await r.goto(`${base}/metodologia.html`);
+      await r.goBack({ waitUntil: 'networkidle' });
+      await r.waitForTimeout(400);
+      const voltou = await y();
+      ok(antes > 500 && Math.abs(recarregou - antes) < 60 && Math.abs(voltou - antes) < 60, `${pagina}: recarregar e voltar mantêm o lugar (${antes}, ${recarregou}, ${voltou})`);
+      await r.close();
+    }
     // No celular, tudo o que se toca tem pelo menos 24 px (o mínimo da WCAG 2.2), menos os links no meio de um texto
     for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
       const d = await navegador.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

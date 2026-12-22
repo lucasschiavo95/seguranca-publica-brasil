@@ -42,6 +42,33 @@ export function rolarAte(no, opc = {}) {
   no.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', ...opc });
 }
 
+// Os dados que chegam empurram a página, e nem todo navegador segura a posição sozinho. Até o visitante
+// mexer na página, mantém no lugar a seção de um link direto (#gasto, #estados?uf=SP…) ou, para quem
+// recarrega ou volta de outra página, o ponto em que ele estava
+export function segurarPosicao() {
+  const chave = () => `posicao:${location.pathname}${location.hash}`;
+  const lembrar = (fn) => { try { return fn(sessionStorage); } catch { return null; } }; // o navegador pode bloquear
+  let ir = null;
+  const mirarSecao = () => {
+    const [id, params] = location.hash.slice(1).split('?');
+    const alvo = new URLSearchParams(params).get('ver') === 'ficha' ? $('#mu-ficha-painel') : document.getElementById(id);
+    ir = alvo && (() => alvo.scrollIntoView({ behavior: 'instant' }));
+  };
+  const soltar = () => { ir = null; history.scrollRestoration = 'auto'; };
+  const volta = ['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
+  const antes = volta ? lembrar((s) => s.getItem(chave())) : null;
+  if (antes == null) mirarSecao();
+  else {
+    history.scrollRestoration = 'manual';
+    ir = () => scrollTo({ top: +antes, behavior: 'instant' });
+  }
+  ir?.();
+  for (const t of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'click', 'change']) addEventListener(t, soltar, { capture: true, passive: true });
+  addEventListener('hashchange', mirarSecao); // menu usado antes de tudo carregar
+  addEventListener('pagehide', () => { lembrar((s) => s.setItem(chave(), Math.round(scrollY))); soltar(); });
+  new ResizeObserver(() => ir?.()).observe(document.body);
+}
+
 // Leitores de tela ouvem o valor que o teclado escolheu num gráfico
 let anuncioPendente;
 export function anunciar(t) {
