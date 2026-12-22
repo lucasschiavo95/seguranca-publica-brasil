@@ -97,6 +97,9 @@ test('busca de municípios: sem acento, com sigla e pelos mais populosos', () =>
   assert.deepEqual(nomes(u.procurarMun(lista, '  CAMPINAS  ')), ['Campinas/SP']);
   // "pr" no fim é o começo de "Preto", não o Paraná
   assert.deepEqual(nomes(u.procurarMun(lista, 'sao jose do rio pr')), ['São José do Rio Preto/SP']);
+  // O nome exato vem antes, mesmo com menos habitantes
+  const curtos = [['Boracéia', 4838], ['Borá', 900]].map(([nome, pop]) => ({ nome, uf: 'SP', pop, chave: u.semAcento(nome) }));
+  assert.deepEqual(nomes(u.procurarMun(curtos, 'bora')), ['Borá/SP', 'Boracéia/SP']);
   assert.deepEqual(u.procurarMun(lista, ''), []);
   assert.deepEqual(u.procurarMun(lista, 'xyzw'), []);
   assert.equal(u.procurarMun(lista, 'sao', 2).length, 2);

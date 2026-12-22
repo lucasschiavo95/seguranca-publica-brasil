@@ -88,8 +88,8 @@ export const UF_FORA_GASTO = 'DF';
 export const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 export const SIGLAS_UF = new Set('AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '));
 
-/* Procura municípios pelo nome, sem diferença de acento ou maiúscula: primeiro os que começam com
-   o texto, depois os que o contêm, os mais populosos antes. "campinas sp" ou "campinas (sp)"
+/* Procura municípios pelo nome, sem diferença de acento ou maiúscula: primeiro o nome exato ("bora"
+   acha Borá antes de Boracéia), os que começam com o texto, depois os que o contêm, os mais populosos antes. "campinas sp" ou "campinas (sp)"
    filtra pelo estado. lista: [{nome, uf, pop, chave: semAcento(nome)}] */
 export function procurarMun(lista, texto, n = 8, comUf = true) {
   let q = semAcento(texto).replace(/\s+/g, ' ');
@@ -98,7 +98,7 @@ export function procurarMun(lista, texto, n = 8, comUf = true) {
   const m = q.match(/^(.*?)[\s,(-]+([a-z]{2})\)?$/);
   if (comUf && m && SIGLAS_UF.has(m[2].toUpperCase())) { q = m[1].trim(); uf = m[2].toUpperCase(); }
   const ok = (x) => !uf || x.uf === uf;
-  const porPop = (a, b) => b.pop - a.pop;
+  const porPop = (a, b) => (b.chave === q) - (a.chave === q) || b.pop - a.pop;
   const comeca = lista.filter((x) => ok(x) && x.chave.startsWith(q)).sort(porPop);
   const contem = lista.filter((x) => ok(x) && !x.chave.startsWith(q) && x.chave.includes(q)).sort(porPop);
   const achados = [...comeca, ...contem].slice(0, n);

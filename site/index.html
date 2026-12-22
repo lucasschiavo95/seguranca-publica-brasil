@@ -18,6 +18,7 @@
   <meta property="og:image:alt" content="Mortes violentas intencionais por ano no Brasil: 57.753 em 2018 e 41.223 em 2025.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23245c86'/%3E%3Cpath d='M7 23V15M13 23V9M19 23V12M25 23V6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icone-180.png">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body data-pagina="brasil">
@@ -168,10 +169,17 @@
           <label class="campo">Município (de qualquer estado)
             <input id="mu-busca" type="text" placeholder="Digite o nome">
           </label>
+          <label class="campo">Indicador
+            <select id="mu-ficha-indicador"></select>
+          </label>
         </div>
         <p class="leitura" id="mu-ficha" tabindex="-1"></p>
         <div class="grafico" id="mu-grafico"></div>
         <ul class="legenda-linhas" id="mu-legenda" aria-label="Legenda do gráfico"></ul>
+        <div class="acoes">
+          <button type="button" id="mu-ficha-copiar">Copiar link deste município</button>
+          <span class="sub" id="mu-ficha-copiado" role="status"></span>
+        </div>
       </div>
       <p class="aviso">Em municípios pequenos, poucos casos mudam muito a taxa: por isso o padrão é mostrar só os de 20 mil habitantes ou mais. A morte causada por policiais não entra nas mortes violentas por município porque o Sinesp só a publica por estado. Quando um estado deixa mais de 5% dos casos de um ano sem município (e mais de 5 casos), os municípios dele ficam sem o dado daquele ano.</p>
     </section>

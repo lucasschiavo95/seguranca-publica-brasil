@@ -63,7 +63,8 @@ jobs:
         working-directory: testes
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          # O download às vezes trava: desiste em 3 minutos e tenta de novo
+          for i in 1 2 3; do timeout 180 npx playwright install --with-deps chromium && break; [ "$i" -lt 3 ]; done
           npm test
 
       - name: Conferir que a série não recuou

@@ -179,6 +179,13 @@ async function textoSemFalhas(p, nome) {
         ok(true, 'Brasil: a busca avisa quando não acha nada');
         await p.press('#busca-cidade', 'Escape');
         // Estados: trocar o estado em destaque muda a leitura e o link
+        // Cartão do município: diz qual é o indicador, situa a taxa e deixa trocar o indicador ali mesmo
+        const fichaMun = () => p.textContent('#mu-ficha');
+        ok(/Homicídio doloso em \d{4}: .*por 100 mil habitantes\. A taxa do estado foi [\d,]+, e a do Brasil, [\d,]+\./.test(await fichaMun()), 'Brasil: o cartão do município diz o indicador e compara com o Brasil');
+        await p.selectOption('#mu-ficha-indicador', 'transito');
+        ok((await fichaMun()).includes('trânsito em') && await p.$eval('#mu-indicador', (s) => s.value) === 'transito', 'Brasil: trocar o indicador no cartão do município vale para a seção');
+        await p.selectOption('#mu-indicador', 'mortes_violentas');
+        ok(await p.$eval('#mu-ficha-indicador', (s) => s.value) === 'mortes_violentas', 'Brasil: trocar o indicador no alto da seção vale para o cartão');
         // O gráfico de evolução abre sem estados marcados, e só entram os que a pessoa adiciona
         const fichas = () => p.$$eval('#es-fichas li', (xs) => xs.map((x) => x.querySelector('span:not(.cor)').textContent).join());
         const abertura = await p.evaluate(() => document.querySelector('#es-uf').value) || '';

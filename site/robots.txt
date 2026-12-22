@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://segurancapublicabr.vercel.app/sitemap.xml

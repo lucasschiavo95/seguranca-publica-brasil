@@ -121,7 +121,7 @@ a { color: var(--destaque); }
 }
 .marca { font-weight: 650; color: var(--texto); text-decoration: none; }
 .topo nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.92rem; }
-.topo nav a { color: var(--texto-2); text-decoration: none; }
+.topo nav a { padding: 0.2rem 0; color: var(--texto-2); text-decoration: none; }
 .topo nav a:hover, .topo nav a:focus-visible { color: var(--texto); text-decoration: underline; }
 .menu-botao { display: none; padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 
@@ -149,7 +149,7 @@ h3 + .controles { margin-top: 0.6rem; }
 
 .secao { padding-top: 2.5rem; scroll-margin-top: 4rem; }
 #mu-ficha-painel { scroll-margin-top: 4.5rem; }
-h2 { font-size: 1.55rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.55rem; line-height: 1.25; margin: 0; letter-spacing: -0.01em; }
 h3 { font-size: 1.05rem; margin: 0; }
 
 .painel {
@@ -310,7 +310,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 
 @media (max-width: 560px) {
   .topo-dentro { gap: 0.3rem 1rem; padding: 0.5rem 1rem; }
-  .marca { font-size: 0.95rem; }
+  .marca { flex: 1 1 0; font-size: 0.95rem; }
   .topo nav { gap: 0.3rem 1rem; }
   .menu-botao { display: inline-block; }
   .topo.com-menu nav { display: none; }
