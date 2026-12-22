@@ -168,7 +168,7 @@ com a atualização semanal; para refazê-las com o último ano completo, rode
   originais (licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br)).
 - **Dados de origem:** são dados públicos do ISP-RJ, do Ministério da Justiça (Sinesp), do
   Tesouro Nacional (SICONFI) e do IBGE, sujeitos às condições de cada fonte.
-- **d3.js** (`site/vendor/`): licença ISC, no arquivo `site/vendor/d3.LICENSE`.
+- **d3.js** (`site/vendor/`): licença ISC, no arquivo `site/vendor/d3.LICENSE`. O arquivo traz só as funções que o site usa, listadas em `scripts/d3/entrada.js`, e tem um terço do tamanho da biblioteca inteira. Para usar outra função: acrescente-a à lista e rode `npm ci && npm run montar` em `scripts/d3`.
 
 ## Cuidados na leitura
 

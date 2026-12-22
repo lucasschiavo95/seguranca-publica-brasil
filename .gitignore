@@ -6,3 +6,5 @@ __pycache__/
 /*.png
 # Dependências dos testes do site
 testes/node_modules/
+# Dependências da montagem da d3
+scripts/d3/node_modules/

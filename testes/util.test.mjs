@@ -2,6 +2,7 @@
    Para rodar: cd testes && node --test util.test.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 globalThis.d3 = createRequire(import.meta.url)('../site/vendor/d3.min.js');
@@ -127,4 +128,11 @@ test('parte das mortes violentas causada por agentes do Estado', () => {
   assert.equal(u.parteAgentes(null, 100), null);
   assert.equal(u.parteAgentes(5, null), null);
   assert.equal(u.parteAgentes(5, 0), null);
+});
+
+test('a d3 do site traz todas as funções que o site usa, e só elas', () => {
+  const pasta = new URL('../site/js/', import.meta.url);
+  const usadas = new Set(readdirSync(pasta, { recursive: true }).filter((f) => f.endsWith('.js'))
+    .flatMap((f) => [...readFileSync(new URL(f, pasta), 'utf8').matchAll(/\bd3\.([a-zA-Z]+)/g)].map((m) => m[1])));
+  assert.deepEqual(Object.keys(d3).sort(), [...usadas].sort(), 'ajuste scripts/d3/entrada.js e rode npm run montar em scripts/d3');
 });

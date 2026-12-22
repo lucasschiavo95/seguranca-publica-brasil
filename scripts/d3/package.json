@@ -1,0 +1,12 @@
+{
+  "name": "d3-do-site",
+  "private": true,
+  "description": "Monta site/vendor/d3.min.js só com as funções da d3 que o site usa.",
+  "scripts": {
+    "montar": "esbuild entrada.js --bundle --minify --format=iife --global-name=d3 --target=es2020 --legal-comments=none --banner:js=\"// d3 7.9.2, só as funções usadas no site (scripts/d3/entrada.js). https://d3js.org, licença ISC\" --footer:js=\"if(typeof module!=='undefined')module.exports=d3;\" --outfile=../../site/vendor/d3.min.js"
+  },
+  "devDependencies": {
+    "d3": "7.9.2",
+    "esbuild": "0.28.2"
+  }
+}

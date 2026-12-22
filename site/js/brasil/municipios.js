@@ -191,7 +191,8 @@ export function municipios(E) {
     opcoes(selAno, [...D.anos].reverse().map(String).map((a) => [a, a]), String(estado.ano));
     if (estado.mun && !D.municipios.some((m) => m.cod === estado.mun)) estado.mun = null;
     // Sem escolha, a ficha começa no município mais populoso (em geral, a capital)
-    if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => ((b.populacao.at(-1) || 0) > (a.populacao.at(-1) || 0) ? b : a)).cod;
+    const ultima = (m) => m.populacao[m.populacao.length - 1] || 0;
+    if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => (ultima(b) > ultima(a) ? b : a)).cod;
     desenhar();
   }).catch((erro) => {
     console.error(erro);
