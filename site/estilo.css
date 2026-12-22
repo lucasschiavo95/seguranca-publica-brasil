@@ -134,7 +134,8 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .lede b { font-variant-numeric: tabular-nums; }
 .trilha { margin: 0 0 0.25rem; font-size: 0.9rem; color: var(--texto-2); }
 #pn-lugar { min-width: min(14rem, 80vw); }
-#mu-busca { min-width: min(16rem, 80vw); font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--linha-forte, var(--eixo)); border-radius: 6px; background: var(--painel); color: var(--texto); }
+.campo:has(#mu-busca) { flex: 0 1 16rem; }
+#mu-busca { width: 100%; font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--linha-forte, var(--eixo)); border-radius: 6px; background: var(--painel); color: var(--texto); }
 .destaques { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.85rem; }
 .destaque-item { background: var(--painel); border: 1px solid var(--linha); border-left: 3px solid var(--destaque); border-radius: var(--raio); padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .destaque-item p { margin: 0; }
@@ -258,13 +259,13 @@ button:hover { border-color: var(--texto-2); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; }
 
-.barras { display: grid; grid-template-columns: minmax(min(7rem, 45%), 14rem) minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
+.barras { --reserva: 7.5rem; display: grid; grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
 .barras .nome small { display: block; color: var(--texto-2); font-size: 0.78rem; }
 .barras .trilho { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .barras .barra { height: 16px; border-radius: 3px; background: var(--destaque); flex: none; }
 .barras .valor { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--texto-2); }
 .barras .valor b { color: var(--texto); }
-.barras-uf { grid-template-columns: minmax(min(8rem, 45%), 13rem) minmax(0, 1fr); gap: 0.2rem 0.8rem; font-size: 0.86rem; }
+.barras-uf { --reserva: 5.5rem; grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); gap: 0.2rem 0.8rem; font-size: 0.86rem; }
 .barras-uf .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barras-uf .pos { display: inline-block; width: 1.6rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .barras-uf .barra { height: 13px; background: var(--apagado); opacity: 0.55; }
@@ -475,12 +476,27 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 /* O atributo hidden vale mesmo em elementos com display próprio */
 [hidden] { display: none !important; }
 
-/* Letra muito aumentada no celular: quando o quadro tem menos de 13 letras de largura, o nome fica
-   em cima e a barra embaixo, na linha inteira */
-.painel:has(> .barras-uf) { container-type: inline-size; }
-@container (max-width: 13rem) {
-  .barras-uf, .barras-mu { grid-template-columns: minmax(0, 1fr); }
-  .barras-uf .trilho { margin-bottom: 0.4rem; }
-  .barras-uf .ref-topo { margin-bottom: 0; }
+/* Rankings: quando o quadro é estreito para a letra (tela pequena ou letra aumentada), o nome fica em cima
+   e a barra embaixo, na linha inteira. Sem isso, o nome e o valor tomam a linha e a barra some.
+   As medidas são do quadro, em tamanhos de letra; no celular a coluna do nome já é mais estreita. */
+:has(> .barras) { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .barras:not(.barras-uf) { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .barras:not(.barras-uf) .trilho { margin-bottom: 0.5rem; }
+}
+@container (max-width: 17rem) {
+  .barras-uf { grid-template-columns: minmax(0, 1fr); }
+  .barras-uf .trilho:not(.ref-topo) { margin-bottom: 0.4rem; }
+}
+@media (min-width: 521px) {
+  @container (max-width: 24rem) {
+    .barras-uf { grid-template-columns: minmax(0, 1fr); }
+    .barras-uf .trilho:not(.ref-topo) { margin-bottom: 0.4rem; }
+  }
+}
+/* Mais estreito ainda: o valor desce para baixo da barra */
+@container (max-width: 11rem) {
+  .barras { --reserva: 0rem; }
+  .barras .trilho { flex-wrap: wrap; }
   .barras-uf .ref-rotulo { white-space: normal; }
 }

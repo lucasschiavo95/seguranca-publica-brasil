@@ -23,7 +23,7 @@ export function gasto(D) {
   const no = $('#gs-grafico');
   const desenhar = () => {
     const k = sel.value;
-    const W = Math.max(280, no.clientWidth);
+    const W = Math.max(200, no.clientWidth);
     const mt = 42, h1 = 150, gap = 50, h2 = 170, mb = 28, mr = 10;
     const H = mt + h1 + gap + h2 + mb;
     no.replaceChildren();

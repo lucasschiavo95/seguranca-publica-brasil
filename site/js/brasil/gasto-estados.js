@@ -90,7 +90,7 @@ export function gastoEstados(E) {
 
   // Gráfico de dispersão: gasto por habitante (x) e taxa de mortes violentas (y)
   const dispersao = (pts, i, ano) => {
-    const W = Math.max(280, no.clientWidth), estreito = W < 520;
+    const W = Math.max(200, no.clientWidth), estreito = W < 520;
     const H = estreito ? 360 : 420, mt = 14, mr = 16, mb = 46;
     no.replaceChildren();
     if (!pts.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }

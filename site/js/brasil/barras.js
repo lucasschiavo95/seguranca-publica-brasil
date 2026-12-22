@@ -2,8 +2,8 @@
    cortando todas elas, usadas nos rankings de estados e de municípios. */
 import { el, comDica, mostrarDica } from '../componentes.js';
 
-// A largura da barra deixa 5,5rem para o valor escrito na ponta
-export const largura = (fracao) => `calc((100% - 5.5rem) * ${fracao})`;
+// A largura da barra deixa espaço para o valor escrito na ponta (--reserva, no CSS)
+export const largura = (fracao) => `calc((100% - var(--reserva)) * ${fracao})`;
 
 // Linha de cima, só com o rótulo da referência; dica: itens da dica do rótulo (opcional)
 export function linhaReferencia(box, titulo, valor, max, dica) {

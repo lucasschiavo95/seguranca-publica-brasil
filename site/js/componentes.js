@@ -185,7 +185,7 @@ export function ligarCopiar(botao, saida, link) {
    identidade não depender só da cor. O gráfico recebe foco pelo teclado: as setas percorrem
    os valores, e um leitor de tela ouve cada um. */
 export function graficoLinhas(no, series, opc) {
-  const W = Math.max(280, no.clientWidth);
+  const W = Math.max(200, no.clientWidth);
   const H = alturaGrafico(opc.altura || 360);
   const mt = 14, mb = 30;
   no.replaceChildren();

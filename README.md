@@ -131,7 +131,7 @@ cd testes && npm ci && npx playwright install chromium && npm test
 |---|---|---|
 | `util.test.mjs` | Os cálculos: somas de 12 meses, taxas, variações, busca de municípios | `npm run calculos` |
 | `numeros.test.js` | Os números que a página mostra em cada combinação de lugar, indicador e ano, contra uma conta feita à parte, e os arquivos CSV | `npm run numeros` |
-| `uso.test.js` | Tarefas de um visitante no computador e no celular, uso aleatório, internet lenta, links alterados, telas estreitas e teclado | `npm run uso` |
+| `uso.test.js` | Tarefas de um visitante no computador e no celular, uso aleatório, internet lenta, links alterados, telas estreitas, letra aumentada e teclado | `npm run uso` |
 | `site.test.js` | Cada seção no tema claro, no escuro e no celular: monta, sem erro de JavaScript e sem problema de acessibilidade (axe-core); posição da página ao abrir links, recarregar e voltar | `npm run site` |
 
 O uso aleatório sorteia sempre a mesma sequência. Para outra: `SEMENTE=123 npm run uso`.

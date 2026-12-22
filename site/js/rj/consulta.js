@@ -216,7 +216,7 @@ function ranking(D, abrirNaConsulta) {
 
   const noMapa = $('#rk-mapa');
   const desenharMapa = (todas, filtradas, k) => {
-    const W = Math.max(280, noMapa.clientWidth);
+    const W = Math.max(200, noMapa.clientWidth);
     // Coordenadas já projetadas no plano por montar_site.py (y cresce para o norte)
     const proj = d3.geoIdentity().reflectY(true).fitWidth(W, MAPA);
     const caminho = d3.geoPath(proj);
@@ -279,7 +279,7 @@ function ranking(D, abrirNaConsulta) {
     if (!top.length) box.append(el('p', { class: 'sub', text: 'Nenhuma área com esses filtros.' }));
     for (const r of top) {
       const barra = el('div', { class: 'barra' });
-      barra.style.width = `calc((100% - 7.5rem) * ${r.taxa / max})`;
+      barra.style.width = `calc((100% - var(--reserva)) * ${r.taxa / max})`;
       const nome = el('button', { type: 'button', class: 'link-area', text: r.nome, title: 'Ver na consulta', onclick: () => abrirNaConsulta(r.nome, k) });
       box.append(
         el('div', { class: 'nome' }, nome, el('small', { text: `${r.regiao} · ${f0(r.populacao)} hab.` })),

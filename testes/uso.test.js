@@ -5,7 +5,7 @@
    - links alterados à mão, telas estreitas, texto a 200%, teclado, links internos e dados fora do ar.
 
    O sorteio usa sempre a mesma semente, para um erro se repetir. Outra: SEMENTE=123 npm run uso */
-const { devices } = require('playwright');
+const { chromium, devices } = require('playwright');
 const { ok, semErros, rodar, dados, f0, RUIM } = require('./comum.js');
 
 const SEMENTE = +(process.env.SEMENTE || 7);
@@ -210,6 +210,30 @@ rodar(async (navegador, base) => {
         ok(s <= 0, `${pagina} com o texto a 200%, ${fonte}, ${width} px: nada passa da largura da tela${s > 0 ? ` (sobram ${s} px)` : ''}`);
       }
     }
+  });
+
+  // Quem aumenta a letra na configuração do navegador, ou usa uma tela pequena, continua vendo as barras dos rankings
+  for (const letra of [16, 20, 24, 32]) teste(`letra a ${letra / 16 * 100}%`, async (nome) => {
+    const outro = await chromium.launch({ args: [`--blink-settings=defaultFontSize=${letra}`] });
+    const erros = [];
+    try {
+      for (const pagina of ['/', '/rj.html']) {
+        const p = await outro.newPage();
+        await p.goto(base + pagina, { waitUntil: 'networkidle' });
+        for (const width of [...(letra < 32 ? [320] : []), 390, 600, 1024, 1280]) {
+          await p.setViewportSize({ width, height: 900 });
+          await p.waitForTimeout(400);
+          const onde = `${pagina} em ${width} px`, s = await sobra(p);
+          if (s > 0) erros.push(`${onde}: a página passa ${s} px da largura da tela`);
+          erros.push(...(await p.$$eval('.barras', (quadros) => quadros.flatMap((q) => {
+            const barra = Math.max(...[...q.querySelectorAll('.barra')].map((b) => b.getBoundingClientRect().width));
+            const passa = Math.max(...[...q.querySelectorAll('.valor')].map((v) => v.getBoundingClientRect().right)) - q.getBoundingClientRect().right;
+            return [...(barra < 30 ? [`${q.id}: a maior barra tem ${Math.round(barra)} px`] : []), ...(passa > 1 ? [`${q.id}: o valor passa ${Math.round(passa)} px do quadro`] : [])];
+          }))).map((e) => `${onde}, ${e}`));
+        }
+      }
+    } finally { await outro.close(); }
+    semErros(erros, `${nome}: as barras aparecem e nada passa da tela`);
   });
 
   teste('teclado', async (nome) => {
