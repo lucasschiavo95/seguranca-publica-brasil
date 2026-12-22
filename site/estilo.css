@@ -221,6 +221,7 @@ button:hover { border-color: var(--texto-2); }
   #destaques.a-chegar { display: grid !important; min-height: var(--destaques); }
   .cartoes.a-chegar { min-height: var(--cartoes); }
   .nota.a-chegar { display: block !important; visibility: hidden; }
+  #ultimo-mes.a-chegar { display: inline-block; min-width: 8.5em; }
   #nota-brasil.a-chegar { min-height: 2.9rem; }
 }
 @media (scripting: none) { #lede, .intro .busca-topo { display: none; } }

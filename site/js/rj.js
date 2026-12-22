@@ -136,7 +136,7 @@ const base = pegar('dados/estado_mensal.json').then((estado) => {
   $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(estado.meses[estado.meses.length - 1])}.`;
   return D;
 });
-base.finally(() => chegou('#lede', '#cartoes')).catch((erro) => {
+base.finally(() => chegou('#ultimo-mes', '#lede', '#cartoes')).catch((erro) => {
   $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
   console.error(erro);
 });

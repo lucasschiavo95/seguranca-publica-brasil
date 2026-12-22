@@ -49,7 +49,7 @@ Promise.all([pegar('dados/estados.json'), pegar('dados/estados_mensal.json')]).t
     ['municípios', municipios], ['gasto dos estados', gastoEstados]], E);
   const ultimoGasto = E.anos.filter((a, i) => E.ufs.some((u) => u.gasto.total[i] != null)).pop();
   $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(M.meses[M.meses.length - 1])}. Gasto até ${ultimoGasto}.`;
-}).finally(() => chegou('#lede', '#destaques', '#nota-brasil', '#pn-cartoes')).catch((erro) => {
+}).finally(() => chegou('#ultimo-mes', '#lede', '#destaques', '#nota-brasil', '#pn-cartoes')).catch((erro) => {
   $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
   console.error(erro);
 });
