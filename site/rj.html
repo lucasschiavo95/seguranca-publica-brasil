@@ -45,9 +45,9 @@
       <p class="independente">Projeto independente, sem vínculo com o governo. Os dados são de fontes oficiais. <a href="index.html#projeto">Sobre o projeto</a></p>
       <p class="lede" id="lede">Carregando os dados…</p>
       <ul class="destaques" id="destaques" aria-label="O RJ entre os estados" hidden></ul>
-      <p class="nota" id="destaques-nota" hidden>Nestes três números, a fonte é o Sinesp, do Ministério da Justiça, que tem os mesmos dados para todos os estados, e o Tesouro Nacional (gasto). No RJ, o Sinesp conta como homicídio também os corpos e ossadas encontrados, por isso a taxa fica acima da do ISP. <a href="metodologia.html#comparacao-com-os-outros-estados">Detalhes</a>.</p>
-      <p class="nota">O Rio de Janeiro tem esta página própria porque o ISP-RJ publica dados mais detalhados que o Sinesp: mês a mês desde 2003, por delegacia e com dezenas de tipos de crime. <a href="index.html">Os outros estados e o Brasil estão na página principal</a>.</p>
-      <p class="nota">Os números são registros de ocorrência das delegacias, compilados pelo Instituto de Segurança Pública (ISP-RJ). Contam o que foi registrado, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>. <span id="revisao"></span> <a href="metodologia.html">Como cada número é calculado</a>.</p>
+      <p class="nota" id="destaques-nota" hidden>Estes três números vêm do Sinesp e do Tesouro Nacional. O Sinesp conta também os corpos e ossadas encontrados no RJ, por isso a taxa fica acima da do ISP. <a href="metodologia.html#comparacao-com-os-outros-estados">Detalhes</a>.</p>
+      <p class="nota">O RJ tem página própria porque o ISP-RJ publica dados mais detalhados que o Sinesp. <a href="index.html">Os outros estados estão na página principal</a>.</p>
+      <p class="nota">Contam o que foi registrado nas delegacias, não tudo o que aconteceu. Dados do Instituto de Segurança Pública (ISP-RJ) até <span id="ultimo-mes">…</span>. <span id="revisao"></span> <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
 
     <section id="visao-geral" class="secao">
@@ -59,7 +59,7 @@
         <div class="painel-topo">
           <div>
             <h3>Registros por mês desde 2003</h3>
-            <p class="sub">A linha fina é cada mês; a grossa é a média de 12 meses, que tira o efeito das estações do ano.</p>
+            <p class="sub">Linha fina: cada mês. Linha grossa: média de 12 meses.</p>
           </div>
           <label class="campo">Indicador
             <select id="vg-indicador"></select>
@@ -167,7 +167,7 @@
             <figcaption class="sub">Quando uma delegacia atende mais de um município, eles aparecem com a mesma cor. Limites: IBGE.</figcaption>
           </figure>
           <div>
-            <h3 id="rk-titulo-barras">As 15 maiores taxas</h3>
+            <h3 id="rk-titulo-barras">Maiores taxas</h3>
             <div class="barras" id="rk-barras"></div>
           </div>
         </div>
@@ -187,6 +187,7 @@
       <p class="sub">Prisões, apreensões e veículos recuperados que a polícia registrou. Estes números medem o trabalho da polícia, não a quantidade de crime. Mais apreensões de drogas pode refletir mais operações, e não mais tráfico; menos prisões pode refletir menos crime ou menos policiamento. Por isso as variações aqui não têm cor de bom ou ruim.</p>
       <div class="cartoes" id="ap-cartoes"><p class="sub">Carregando…</p></div>
 
+      <div class="dupla">
       <div class="painel">
         <h3>Registros por mês desde 2006</h3>
         <div class="controles">
@@ -223,6 +224,7 @@
           <div class="rolagem"><table id="el-tabela"></table></div>
         </details>
       </div>
+      </div>
     </section>
 
     <section id="gasto" class="secao">
@@ -245,15 +247,17 @@
         <p class="aviso">Gasto e crime aparecerem juntos no tempo não mostra que um causou o outro: economia, política de segurança, decisões judiciais e a forma de registrar ocorrências mudam ao mesmo tempo.</p>
       </div>
       <div class="painel">
-        <h3>O que explica o salto de 2022</h3>
-        <p id="gs-salto"></p>
-        <div class="rolagem"><table id="gs-decomposicao"></table></div>
+        <details class="recolhe">
+          <summary>O que explica o salto de 2022</summary>
+          <p id="gs-salto"></p>
+          <div class="rolagem"><table id="gs-decomposicao"></table></div>
+        </details>
       </div>
     </section>
 
     <section id="sobre" class="secao">
       <h2>Sobre os dados</h2>
-      <details class="recolhe" open><summary>De onde vêm os dados e como são calculados</summary>
+      <details class="recolhe"><summary>De onde vêm os dados e como são calculados</summary>
       <ul class="metodo">
         <li><b>Crimes:</b> registros de ocorrência compilados pelo <a href="https://www.ispdados.rj.gov.br/">ISP-RJ</a>, contados no mês do registro e na delegacia da área onde o fato aconteceu. Crimes contra a pessoa contam vítimas; roubos e furtos contam casos.</li>
         <li><b>Áreas:</b> quando uma delegacia atende mais de um município, eles viram uma área só, e a taxa usa a soma das populações. A série por área começa em 2014; a do estado, em 2003.</li>

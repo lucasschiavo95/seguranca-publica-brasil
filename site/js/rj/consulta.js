@@ -273,7 +273,7 @@ function ranking(D, abrirNaConsulta) {
     const filtradas = todas.filter((r) => r.populacao >= min && (!reg || r.regiao === reg));
     const top = [...filtradas].sort((a, b) => b.taxa - a.taxa).slice(0, 15);
     const max = d3.max(top, (r) => r.taxa) || 1;
-    $('#rk-titulo-barras').textContent = top.length > 1 ? `As ${top.length} maiores taxas` : 'Taxa';
+    $('#rk-titulo-barras').textContent = top.length > 1 ? 'Maiores taxas' : 'Taxa';
     const box = $('#rk-barras');
     box.replaceChildren();
     if (!top.length) box.append(el('p', { class: 'sub', text: 'Nenhuma área com esses filtros.' }));
@@ -285,7 +285,7 @@ function ranking(D, abrirNaConsulta) {
         el('div', { class: 'nome' }, nome, el('small', { text: `${r.regiao} · ${f0(r.populacao)} hab.` })),
         el('div', { class: 'trilho' }, barra, el('span', { class: 'valor' }, el('b', { text: f1(r.taxa) }), ` (${f0(r.registros)})`)));
     }
-    // No celular, só as 8 primeiras; o botão abre as outras
+    // Só as 8 primeiras; o botão abre as outras
     const extras = top.length > 10 ? [...box.children].slice(-2 * (top.length - 8)) : [];
     verMais(box, extras, `Ver as outras ${extras.length / 2} áreas`);
     box.setAttribute('aria-label', `${IND[k]}: áreas com as maiores taxas por 100 mil habitantes, ${periodo}`);

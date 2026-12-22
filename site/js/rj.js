@@ -28,7 +28,7 @@ function visaoGeral(D) {
   const ultimo = meses[meses.length - 1];
   $('#ultimo-mes').textContent = nomeMesLongo(ultimo);
   $('#cartoes').replaceChildren(...CARTOES.map(([k, titulo]) => cartao12(titulo, ESTADO.serie[k], meses)));
-  verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores');
+  verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
 
   const { atual: a, v } = variacao12(ESTADO.serie.letalidade_violenta);
   $('#lede').replaceChildren(

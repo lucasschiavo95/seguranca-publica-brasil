@@ -46,12 +46,12 @@
         <input id="busca-cidade" type="text" placeholder="Digite o nome do município">
       </div>
       <ul class="destaques" id="destaques" aria-label="Destaques" hidden></ul>
-      <p class="nota">Os números são os que as secretarias de segurança dos 27 estados enviam ao Sinesp, do Ministério da Justiça, com as mesmas definições para todos. Contam o que foi registrado pela polícia, não tudo o que aconteceu. Dados até <span id="ultimo-mes">…</span>; os meses mais recentes ainda podem ser revistos pelos estados. <a href="metodologia.html">Como cada número é calculado</a>.</p>
+      <p class="nota">Contam o que foi registrado pela polícia, não tudo o que aconteceu. Dados do Ministério da Justiça até <span id="ultimo-mes">…</span>; os meses mais recentes ainda podem mudar. <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
 
     <section id="panorama" class="secao">
       <h2>Panorama</h2>
-      <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores, no Brasil ou no estado escolhido. O estado escolhido aqui vale também para as outras seções da página, e o escolhido nelas vale aqui.</p>
+      <p class="sub">Últimos 12 meses comparados com os 12 anteriores. O estado escolhido vale para a página toda.</p>
       <div class="controles">
         <label class="campo">Lugar
           <select id="pn-lugar"></select>
@@ -62,7 +62,7 @@
         <div class="painel-topo">
           <div>
             <h3 id="pn-titulo">Registros por mês</h3>
-            <p class="sub">A linha fina é cada mês; a grossa é a média de 12 meses, que tira o efeito das estações do ano.</p>
+            <p class="sub">Linha fina: cada mês. Linha grossa: média de 12 meses.</p>
           </div>
           <label class="campo">Indicador
             <select id="pn-indicador"></select>
@@ -73,14 +73,15 @@
         <div class="grafico" id="pn-grafico"></div>
         <p class="instrucao so-teclado">No teclado, selecione o gráfico com Tab e use as setas para ver cada mês.</p>
         <div class="acoes">
-          <button type="button" id="pn-baixar">Baixar CSV deste gráfico</button>
+          <button type="button" id="pn-baixar">Baixar CSV</button>
         </div>
       </div>
     </section>
 
     <section id="estados" class="secao">
       <h2>Compare os estados</h2>
-      <p class="sub">Escolha um estado para ver a posição dele entre os 27 e a evolução ao lado do Brasil e de outros estados. As taxas por 100 mil habitantes usam os números que cada secretaria estadual envia ao Sinesp, do Ministério da Justiça, em definições comuns. No Rio de Janeiro, eles diferem dos números do ISP usados na <a href="rj.html">página do RJ</a> (veja o aviso no fim da seção).</p>
+      <p class="sub">Escolha um estado para ver a posição dele entre os 27 e a evolução ao lado do Brasil.</p>
+      <div class="dupla">
       <div class="painel">
         <div class="controles lado-a-lado">
           <label class="campo">Estado em destaque
@@ -99,14 +100,10 @@
         <div class="barras barras-uf" id="es-barras"></div>
         <p class="sub" id="es-cautela" hidden></p>
         <div class="acoes">
-          <button type="button" id="es-baixar">Baixar CSV de todos os anos</button>
-          <button type="button" id="es-copiar">Copiar link desta comparação</button>
+          <button type="button" id="es-baixar">Baixar CSV</button>
+          <button type="button" id="es-copiar">Copiar link</button>
           <span class="sub" id="es-copiado" role="status"></span>
         </div>
-        <details class="tabela-detalhe">
-          <summary>Ver os estados em tabela</summary>
-          <div class="rolagem"><table id="es-tabela"></table></div>
-        </details>
       </div>
 
       <div class="painel">
@@ -124,14 +121,20 @@
         <p class="sub" id="es-falhas" hidden></p>
         <p class="instrucao so-teclado">No teclado, selecione o gráfico com Tab e use as setas para ver cada ano.</p>
       </div>
-      <details class="recolhe" open><summary>Cuidados ao comparar os estados</summary>
-        <p class="aviso">Cada estado registra e classifica as mortes do seu jeito, e a qualidade dos dados varia. Onde há muitas "mortes a esclarecer", homicídios podem estar escondidos nessa categoria; o indicador está no menu para conferir. No Sinesp, o homicídio do RJ fica acima do que o ISP publica, numa diferença próxima dos encontros de cadáver e de ossada, que o ISP não conta como homicídio. A série começa em 2018 porque antes alguns estados deixaram meses sem informar.</p>
+      </div>
+      <details class="tabela-detalhe">
+        <summary>Ver os estados em tabela</summary>
+        <div class="rolagem"><table id="es-tabela"></table></div>
+      </details>
+      <details class="recolhe"><summary>Cuidados ao comparar os estados</summary>
+        <p class="aviso">Cada estado registra e classifica as mortes do seu jeito, e a qualidade dos dados varia. Onde há muitas "mortes a esclarecer", homicídios podem estar escondidos nessa categoria; o indicador está no menu para conferir. As taxas usam os números que cada secretaria estadual envia ao Sinesp, do Ministério da Justiça, com definições comuns. No Sinesp, o homicídio do RJ fica acima do que o ISP publica (e do que está na <a href="rj.html">página do RJ</a>), numa diferença próxima dos encontros de cadáver e de ossada, que o ISP não conta como homicídio. A série começa em 2018 porque antes alguns estados deixaram meses sem informar.</p>
       </details>
     </section>
 
     <section id="municipios" class="secao">
       <h2>Municípios</h2>
-      <p class="sub">Todos os municípios do país, com os crimes que o Sinesp traz por município: mortes violentas, homicídios, latrocínios, tentativas de homicídio, mortes no trânsito, mortes a esclarecer e mandados de prisão. Estupros, roubos e mortes causadas por policiais só existem por estado e estão nas seções acima.</p>
+      <p class="sub">Todos os municípios do país. Estupros, roubos e mortes causadas por policiais só existem por estado, nas seções acima.</p>
+      <div class="dupla">
       <div class="painel">
         <div class="controles lado-a-lado">
           <label class="campo">Estado
@@ -158,13 +161,9 @@
         <p class="aviso" id="mu-aviso" hidden></p>
         <div class="acoes">
           <button type="button" id="mu-baixar">Baixar CSV</button>
-          <button type="button" id="mu-copiar">Copiar link desta consulta</button>
+          <button type="button" id="mu-copiar">Copiar link</button>
           <span class="sub" id="mu-copiado" role="status"></span>
         </div>
-        <details class="tabela-detalhe">
-          <summary id="mu-resumo-tabela">Ver todos os municípios em tabela</summary>
-          <div class="rolagem"><table id="mu-tabela"></table></div>
-        </details>
       </div>
 
       <div class="painel" id="mu-ficha-painel">
@@ -185,17 +184,22 @@
           <span class="sub" id="mu-ficha-copiado" role="status"></span>
         </div>
       </div>
-      <details class="recolhe" open><summary>Cuidados ao comparar os municípios</summary>
+      </div>
+      <details class="tabela-detalhe">
+        <summary id="mu-resumo-tabela">Ver todos os municípios em tabela</summary>
+        <div class="rolagem"><table id="mu-tabela"></table></div>
+      </details>
+      <details class="recolhe"><summary>Cuidados ao comparar os municípios</summary>
         <p class="aviso">Em municípios pequenos, poucos casos mudam muito a taxa: por isso o padrão é mostrar só os de 20 mil habitantes ou mais. A morte causada por policiais não entra nas mortes violentas por município porque o Sinesp só a publica por estado. Quando um estado deixa mais de 5% dos casos de um ano sem município (e mais de 5 casos), os municípios dele ficam sem o dado daquele ano.</p>
       </details>
     </section>
 
     <section id="gasto" class="secao">
       <h2>Quanto os estados gastam com segurança</h2>
-      <p class="sub">Despesa de cada governo estadual com segurança pública (polícias, bombeiros e outros) e prisões, declarada ao Tesouro Nacional e corrigida pela inflação. A série completa do Rio de Janeiro, com a explicação do aumento de 2022, está na <a href="rj.html#gasto">página do RJ</a>.</p>
+      <p class="sub">Quanto cada governo estadual gastou por habitante, em reais de hoje, e a taxa de mortes violentas no mesmo ano. A série do Rio de Janeiro está na <a href="rj.html#gasto">página do RJ</a>.</p>
       <div class="painel" id="gasto-estados">
         <h3>Gasto por habitante e mortes violentas nos estados</h3>
-        <p class="sub">Cada ponto é um estado: quanto o governo estadual gastou com segurança por habitante (em reais de hoje) e a taxa de mortes violentas intencionais no mesmo ano, com dados do Sinesp.</p>
+        <p class="sub">Cada ponto é um estado.</p>
         <div class="controles lado-a-lado">
           <label class="campo">Estado em destaque
             <select id="ge-uf"></select>
@@ -215,22 +219,23 @@
         <div class="grafico" id="ge-grafico"></div>
         <p class="sub" id="ge-fora"></p>
         <div class="acoes">
-          <button type="button" id="ge-baixar">Baixar CSV de todos os anos</button>
+          <button type="button" id="ge-baixar">Baixar CSV</button>
         </div>
         <details class="tabela-detalhe">
           <summary>Ver os estados em tabela</summary>
           <div class="rolagem"><table id="ge-tabela"></table></div>
         </details>
         <p class="aviso">Gastar mais não reduz mortes por si só: o gráfico mostra onde cada estado está, não o efeito do gasto.</p>
-        <details class="recolhe" open><summary>Como os gastos ficaram comparáveis</summary>
+        <details class="recolhe"><summary>Como os gastos ficaram comparáveis</summary>
           <p class="aviso">Cada estado organiza o orçamento de um jeito, e a medida que já vem escolhida tira as duas maiores diferenças. As <b>aposentadorias e pensões</b> de policiais entram na segurança pública em alguns estados, como Minas Gerais e Rondônia, e na previdência na maioria: o site as desconta. As <b>prisões</b> entram na segurança em estados como Minas Gerais e Paraná, e em outra conta, a de Direitos da Cidadania, em estados como São Paulo e Santa Catarina: o site soma as duas. Essa segunda conta também traz outros gastos, como unidades para adolescentes infratores, direitos humanos e defesa do consumidor, que nem todos os estados separam. O Distrito Federal fica fora do gráfico, porque a maior parte das suas polícias e dos bombeiros é paga pela União. No Amapá, em Rondônia e em Roraima (círculos vazados), parte dos policiais também é paga pela União, e o gasto aparece menor do que é.</p>
         </details>
       </div>
     </section>
 
     <section id="sobre" class="secao">
-      <h2>Sobre os dados</h2>
-      <details class="recolhe" open><summary>De onde vêm os dados e como são conferidos</summary>
+      <h2 id="projeto">Sobre o projeto e os dados</h2>
+      <p>Projeto independente, gratuito, sem anúncios e de código aberto. O objetivo é dar transparência aos dados da violência e do gasto com segurança no Brasil, só com fontes oficiais abertas.</p>
+      <details class="recolhe"><summary>De onde vêm os dados e como são conferidos</summary>
       <ul class="metodo">
         <li><b>Crimes:</b> números que as secretarias de segurança dos estados enviam ao <a href="https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023">Sinesp</a>, do Ministério da Justiça, com definições comuns. Mortes contam vítimas; roubos e furtos contam ocorrências. A comparação começa em 2018, primeiro ano em que os 27 estados informaram todos os meses.</li>
         <li><b>População:</b> estimativas anuais do IBGE por estado e por município. 2022 e 2023, anos sem estimativa, são interpolados.</li>
@@ -239,20 +244,15 @@
         <li><b>Atualização:</b> os dados não são em tempo real. Todo mês os estados informam os crimes, com algumas semanas de atraso, e o gasto sai uma vez por ano. O site procura dados novos toda semana e só publica a nova versão se todas as conferências passarem.</li>
       </ul>
       </details>
-      <p><a href="metodologia.html">Metodologia completa: cada indicador, cada fórmula e como os dados foram conferidos</a></p>
-      <p class="sub" id="atualizado"></p>
-    </section>
-
-    <section id="projeto" class="secao">
-      <h2>Sobre o projeto</h2>
-      <p>Este é um projeto independente, gratuito, sem anúncios e de código aberto. O objetivo é dar transparência aos dados da violência no Brasil, em cada estado e em cada município, e ao que o poder público gasta com segurança: os números vêm só de fontes oficiais abertas, e todo o código que os baixa, soma e confere está publicado.</p>
-      <details class="recolhe" open><summary>Código, erros e uso dos dados</summary>
+      <details class="recolhe"><summary>Código, erros e uso dos dados</summary>
       <ul class="metodo">
         <li><b>Código e dados:</b> no <a href="https://github.com/lucasschiavo95/seguranca-publica-brasil">repositório do projeto no GitHub</a>. O código tem licença MIT; os dados montados pelo projeto podem ser reutilizados livremente, citando o projeto e as fontes originais (CC BY 4.0).</li>
         <li><b>Encontrou um erro?</b> <a href="https://github.com/lucasschiavo95/seguranca-publica-brasil/issues/new/choose">Abra um aviso no GitHub</a> dizendo onde está o número e qual é a fonte oficial. O botão "Copiar link" da consulta e da comparação entre estados ajuda a mostrar exatamente o que você viu.</li>
         <li><b>Quer usar os dados?</b> Cada seção tem um botão para baixar o CSV.</li>
       </ul>
       </details>
+      <p><a href="metodologia.html">Metodologia completa: cada indicador, cada fórmula e como os dados foram conferidos</a></p>
+      <p class="sub" id="atualizado"></p>
     </section>
   </main>
 

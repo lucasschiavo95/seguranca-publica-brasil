@@ -50,7 +50,7 @@ export const AVISOS = {
 };
 // Página do Brasil: indicadores do Sinesp por estado
 export const DESCRICOES_UF = {
-  mvi: 'Homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. Conta vítimas.',
+  mvi: 'Homicídio, latrocínio, lesão corporal seguida de morte e morte causada por agente do Estado. Conta vítimas.',
   homicidio: 'Assassinatos intencionais, de todas as vítimas. Conta vítimas.',
   morte_intervencao: 'Mortes causadas por policiais e outros agentes do Estado, informadas pela secretaria estadual. Conta vítimas.',
   latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',
@@ -68,7 +68,7 @@ export const DESCRICOES_UF = {
 };
 // Página do Brasil: indicadores do Sinesp por município (os iguais aos dos estados vêm de lá)
 export const DESCRICOES_MUN = {
-  mortes_violentas: 'Homicídio doloso, latrocínio e lesão corporal seguida de morte. Sem as mortes causadas por policiais e outros agentes do Estado, que o Sinesp só publica por estado. Conta vítimas.',
+  mortes_violentas: 'Homicídio, latrocínio e lesão corporal seguida de morte, sem as mortes causadas por agentes do Estado. Conta vítimas.',
   homicidio: DESCRICOES_UF.homicidio,
   latrocinio: DESCRICOES_UF.latrocinio,
   tentativa_homicidio: DESCRICOES_UF.tentativa_homicidio,

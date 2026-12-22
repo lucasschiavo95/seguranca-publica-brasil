@@ -87,7 +87,7 @@ export function municipios(E) {
     // Barras: as maiores taxas (sem os municípios com zero, que a leitura já conta)
     const top = com.filter((l) => l.t > 0).slice(0, N_BARRAS);
     const titulo = $('#mu-titulo-barras');
-    titulo.textContent = top.length > 1 ? `As ${top.length} maiores taxas por 100 mil habitantes` : '';
+    titulo.textContent = top.length > 1 ? 'Maiores taxas por 100 mil habitantes' : '';
     titulo.hidden = top.length <= 1;
     const box = $('#mu-barras');
     box.replaceChildren();
@@ -104,7 +104,7 @@ export function municipios(E) {
         { texto: `${f0(l.pop)} habitantes` }]));
       box.append(nome, tr);
     }
-    // No celular, só os 10 primeiros; o botão abre os outros
+    // Só os 10 primeiros; o botão abre os outros
     const extras = top.length > 12 ? [...box.children].slice(-2 * (top.length - 10)) : [];
     verMais(box, extras, `Ver os outros ${extras.length / 2} municípios`);
     box.setAttribute('role', 'list');

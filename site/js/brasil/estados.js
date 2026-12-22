@@ -87,7 +87,7 @@ export function estados(E) {
         ...motivos(l.u).map(([, texto]) => ({ texto: `* ${texto}` })),
       ]));
       box.append(nome, tr);
-      // No celular, só os 10 primeiros e o estado em destaque; o botão abre os outros
+      // Só os 10 primeiros e o estado em destaque; o botão abre os outros
       if ((!l.pos || l.pos > 10) && l.u.sigla !== foco) extras.push(nome, tr);
     }
     verMais(box, extras, `Ver os outros ${extras.length / 2} estados`);

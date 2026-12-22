@@ -336,19 +336,32 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .barras-uf:not(.barras-mu) .pos { text-indent: 0; }
 }
 
-/* Página mais curta no celular: ver verMais e prepararRecolhidos em componentes.js */
-.ver-mais { display: none; }
-.recolhe > summary { display: none; }
+/* Página curta: ver verMais em componentes.js */
+.cortado:not(.so-celular) > .extra { display: none; }
+.ver-mais { margin-top: 0.75rem; }
+.ver-mais[hidden] { display: none; }
+.ver-mais:not([hidden]) + .sub { margin-top: 0.75rem; }
+.recolhe { margin-top: 0.75rem; }
+.dupla + .tabela-detalhe { margin-top: 0.75rem; }
+.dupla + .tabela-detalhe + .recolhe { margin-top: 0; }
+.painel > .recolhe:only-child { margin-top: 0; }
+#projeto { scroll-margin-top: 4rem; }
+.recolhe > summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; padding: 0.4rem 0; }
+@media (min-width: 561px) { .so-celular + .ver-mais { display: none; } }
 @media (max-width: 560px) {
   .cortado > .extra { display: none; }
+  .ver-mais { width: 100%; min-height: 2.75rem; }
+  .recolhe > summary { padding: 0.6rem 0; }
   .grafico { min-height: 240px; }
   /* Estado e ano na mesma linha */
   .lado-a-lado .campo:first-child { flex: 1 1 9rem; min-width: 0; }
   .lado-a-lado .campo:first-child select { width: 100%; }
-  .ver-mais:not([hidden]) { display: block; width: 100%; margin-top: 0.75rem; min-height: 2.75rem; }
-  .recolhe { margin-top: 0.75rem; }
-  .recolhe > summary { display: list-item; cursor: pointer; font-weight: 600; font-size: 0.92rem; padding: 0.6rem 0; }
 }
+/* Ranking e evolução lado a lado em telas largas; quatro cartões em duas ou quatro colunas */
+@media (min-width: 960px) {
+  .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; align-items: start; }
+}
+@media (min-width: 561px) and (max-width: 52rem) { #pn-cartoes { grid-template-columns: repeat(2, 1fr); } }
 
 @media print {
   .topo, .controles, .acoes, .pular { display: none; }

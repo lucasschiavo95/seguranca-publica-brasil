@@ -9,7 +9,7 @@ const CARTOES = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recu
 export function acaoPolicial(D, AC) {
   const INDA = AC.indicadores;
   $('#ap-cartoes').replaceChildren(...CARTOES.map((k) => cartao12(INDA[k].nome, AC.estado[k], AC.meses_estado, { neutro: true, unidade: INDA[k].unidade })));
-  verMais($('#ap-cartoes'), [...$('#ap-cartoes').children].slice(4), 'Ver os outros 2 indicadores');
+  verMais($('#ap-cartoes'), [...$('#ap-cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
 
   const sel = $('#ap-indicador'), selArea = $('#ap-area');
   sel.replaceChildren(...Object.entries(INDA).map(([k, v]) => opcao(v.nome, k, k === 'apf')));
