@@ -1,16 +1,17 @@
-# Atualiza os dados do site toda semana.
+# Atualiza os dados do site toda semana: na segunda e, para o caso de uma fonte falhar, na terça.
 #
 # Baixa as bases do ISP-RJ, do Tesouro e do IBGE, remonta os arquivos de site/dados/ e roda a
 # conferência (scripts/testar_dados.py) e os testes do site no navegador (testes/). Só publica
 # se tudo passar e se a série não tiver recuado. A publicação é um commit no main, que a Vercel ou a Netlify transformam numa
 # nova versão do site. Se algo falhar, nada é publicado e o GitHub avisa por e-mail.
+# Se só o ISP-RJ não responder, a página do RJ usa a última cópia guardada em dados/isp/.
 #
 # Para rodar na hora: aba Actions > Atualizar dados > Run workflow.
 name: Atualizar dados
 
 on:
   schedule:
-    - cron: "17 11 * * 1"  # segundas, 8h17 em Brasília
+    - cron: "17 11 * * 1,2"  # segundas e terças, 8h17 em Brasília
   workflow_dispatch:
 
 permissions:
@@ -94,3 +95,14 @@ jobs:
           git commit -m "Atualiza os dados: crimes até ${{ steps.depois.outputs.mes }}"
           git push
           echo "Publicado: crimes até ${{ steps.depois.outputs.mes }}." >> "$GITHUB_STEP_SUMMARY"
+
+      # A cópia do ISP resolve uma queda curta. Se ela já estiver velha, o erro aqui (depois de
+      # publicar o resto) faz o GitHub avisar por e-mail.
+      - name: Avisar se o RJ ficou parado
+        run: |
+          [ -f dados/brutos/isp_da_copia ] || exit 0
+          echo "O ISP-RJ não respondeu; a página do RJ usa a última cópia guardada." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "${{ steps.depois.outputs.mes }}" < "$(date -d "$(date +%Y-%m-01) -3 months" +%Y-%m)" ]]; then
+            echo "::error::O ISP-RJ não responde e os dados do RJ param em ${{ steps.depois.outputs.mes }}."
+            exit 1
+          fi

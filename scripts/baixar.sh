@@ -1,22 +1,20 @@
 #!/usr/bin/env bash
 # Baixa os dados brutos usados pelos scripts de montagem e de conferência
 set -euo pipefail
-mkdir -p "$(dirname "$0")/../dados/brutos"
-cd "$(dirname "$0")/../dados/brutos"
+scripts="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$scripts/../dados/brutos"
+cd "$scripts/../dados/brutos"
+
+# Arquivos do ISP-RJ (com cópia guardada para quando o servidor deles não responde)
+"$scripts/baixar_isp.sh"
 
 # Falha se o servidor responder com erro; tenta de novo quando a conexão cai
-baixar() { curl -sSf --retry 4 --retry-delay 20 --retry-all-errors --max-time 600 "$@"; }
+baixar() { curl -sSf --connect-timeout 30 --retry 4 --retry-delay 20 --retry-all-errors --max-time 600 "$@"; }
 
 # DCA até o ano passado (a do ano corrente ainda não existe; a do ano passado sai até abril)
 for ano in $(seq 2014 $(( $(date +%Y) - 1 ))); do
   baixar "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=$ano&no_anexo=DCA-Anexo%20I-E&id_ente=33" -o "dca_$ano.json"
 done
-baixar -O "https://www.ispdados.rj.gov.br/Arquivos/BaseDPEvolucaoMensalCisp.csv"
-# Ação policial: armas apreendidas, policiais mortos e taxa de elucidação (o nome do último
-# arquivo tem mesmo dois pontos no site do ISP)
-baixar -O "https://www.ispdados.rj.gov.br/Arquivos/ArmasApreendidasEvolucaoCisp.csv"
-baixar -O "https://www.ispdados.rj.gov.br/Arquivos/PoliciaisMortos.csv"
-baixar "https://www.ispdados.rj.gov.br/Arquivos/base_elucidacao..csv" -o base_elucidacao.csv
 baixar "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/201401-209912" -o ipca_indice.json
 
 # Matriz de Saldos Contábeis (decomposição do gasto por tipo de despesa)
@@ -62,12 +60,6 @@ for ano in $(( $(date +%Y) - 1 )) $(date +%Y); do
   done
   python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).testzip()" "$arq" 2>/dev/null \
     || { echo "aviso: Sinesp $ano não baixou inteiro; fica o que já estava somado"; rm -f "$arq"; }
-done
-
-# Arquivos oficiais do ISP usados só para conferir os dados (testar_dados.py)
-mkdir -p conferencia
-for f in DOMensalEstadoDesde1991.csv BaseMunicipioMensal.csv BaseMunicipioTaxaAno.csv; do
-  baixar "https://www.ispdados.rj.gov.br/Arquivos/$f" -o "conferencia/$f"
 done
 
 # Limites dos municípios (IBGE, via geodata-br, domínio público CC0), para o mapa

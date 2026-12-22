@@ -77,11 +77,13 @@ python3 -m http.server -d site 8000
 
 ## Atualização automática
 
-O workflow `.github/workflows/atualizar-dados.yml` roda toda segunda-feira às 8h17 (Brasília)
+O workflow `.github/workflows/atualizar-dados.yml` roda toda segunda-feira às 8h17 (Brasília),
+repete na terça para o caso de uma fonte falhar (o GitHub pode atrasar algumas horas)
 e pode ser disparado à mão em *Actions → Atualizar dados → Run workflow*. Ele baixa as fontes,
 refaz os dados, roda `testar_dados.py` e, se os dados mudaram e nenhum teste falhou, grava um
 commit no `main`. A Vercel ou a Netlify publicam esse commit. Se algo falhar, nada é publicado
-e o GitHub avisa por e-mail. O resultado da última conferência fica em
+e o GitHub avisa por e-mail. Se só o ISP-RJ não responder, a página do RJ usa a última cópia
+dos arquivos (`dados/isp/`, feita por `scripts/baixar_isp.sh`) e o resto se atualiza. O resultado da última conferência fica em
 `site/conferencia.txt`.
 
 ## Fontes

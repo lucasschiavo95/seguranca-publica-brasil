@@ -235,10 +235,10 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Indicador | Eventos do Sinesp somados |
 |---|---|
 | Mortes violentas intencionais | Homicídio doloso + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
-| Homicídio doloso | Homicídio doloso |
+| Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
 | Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
 | Latrocínio | Roubo seguido de morte |
-| Tentativa de homicídio | Tentativa de homicídio |
+| Tentativa de homicídio | Tentativa de homicídio, com as que o Sinesp publica num evento à parte |
 | Estupro | Estupro + estupro de vulnerável |
 | Roubo de veículo, furto de veículo, roubo de carga | O evento de mesmo nome |
 | Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
@@ -247,6 +247,10 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Armas de fogo apreendidas | Arma de fogo apreendida |
 | Fuzis apreendidos | Arma de fogo apreendida, só as do tipo fuzil |
 
+- **Homicídio e tentativa de homicídio:** o Sinesp publica parte dos homicídios e das
+  tentativas em eventos à parte, e o site soma todos. Quem somar na planilha só o evento
+  "Homicídio doloso", ou só "Tentativa de homicídio", chega a um número menor que o do site. O
+  mesmo vale para as mortes violentas intencionais e para os números por município.
 - **Mortes violentas intencionais** é o mesmo conjunto que o Anuário do Fórum Brasileiro de
   Segurança Pública usa com esse nome. É o indicador que mais se parece com a letalidade
   violenta do ISP.
@@ -299,9 +303,9 @@ Por isso a seção de municípios tem estes indicadores:
 | Indicador | Eventos do Sinesp somados |
 |---|---|
 | Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
-| Homicídio doloso | Homicídio doloso |
+| Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
 | Latrocínio | Roubo seguido de morte |
-| Tentativa de homicídio | Tentativa de homicídio |
+| Tentativa de homicídio | Tentativa de homicídio, com as que o Sinesp publica num evento à parte |
 | Mortes no trânsito | Morte no trânsito ou em decorrência dele (exceto homicídio doloso) |
 | Mortes a esclarecer | Mortes a esclarecer (sem indício de crime) |
 | Mandados de prisão cumpridos | Mandado de prisão cumprido |
@@ -496,7 +500,8 @@ cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 deco
 ## Como o site se atualiza
 
 Uma tarefa do GitHub Actions (`.github/workflows/atualizar-dados.yml`) roda toda segunda-feira
-às 8h17 (horário de Brasília) e também pode ser disparada à mão, na aba Actions do
+e, para o caso de uma fonte falhar, de novo na terça. O horário marcado é 8h17 (Brasília), mas
+o GitHub pode atrasar algumas horas. Ela também pode ser disparada à mão, na aba Actions do
 repositório. Ela:
 
 1. baixa de novo todos os arquivos das fontes (`scripts/baixar.sh`);
@@ -507,7 +512,9 @@ repositório. Ela:
    publicado (Vercel ou Netlify) se refaz a partir desse commit.
 
 Se uma conferência falhar ou uma fonte estiver fora do ar, nada é publicado e o site continua
-com a versão anterior. Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e
+com a versão anterior. Há duas exceções. Se o ISP-RJ não responder, a página do Rio de Janeiro
+usa a última cópia dos arquivos, guardada em `dados/isp/`, e o resto do site se atualiza. Se a
+planilha de um ano do Sinesp não baixar, vale o que já estava somado. Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e
 um ano de crimes só entra na série anual quando os 12 meses estão no arquivo do ISP. Os meses
 já publicados também mudam quando o ISP os revisa.
 
