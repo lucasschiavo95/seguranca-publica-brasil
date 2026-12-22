@@ -1,9 +1,13 @@
 {
   "name": "seguranca-publica-brasil-testes",
   "private": true,
-  "description": "Testes do site no navegador: cada seção monta, sem erros de JavaScript, sem números quebrados e sem problemas de acessibilidade.",
+  "description": "Testes do site: os cálculos, os números de cada combinação de escolhas, as tarefas de um visitante e, em cada seção, erros de JavaScript e acessibilidade.",
   "scripts": {
-    "test": "node --test util.test.mjs && node site.test.js"
+    "test": "npm run calculos && npm run numeros && npm run uso && npm run site",
+    "calculos": "node --test util.test.mjs",
+    "numeros": "node numeros.test.js",
+    "uso": "node uso.test.js",
+    "site": "node site.test.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

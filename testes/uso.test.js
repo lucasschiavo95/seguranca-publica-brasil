@@ -1,0 +1,266 @@
+/* O site nas mãos de um visitante, no computador e no celular:
+   - tarefas inteiras: achar a cidade, comparar estados, copiar um link e abri-lo, baixar o CSV, usar o menu;
+   - uso aleatório: dezenas de trocas em ordem sorteada, conferindo a cada passo se o texto combina com
+     a escolha (também com a internet lenta, quando as respostas chegam fora de ordem);
+   - links alterados à mão, telas estreitas, texto a 200%, teclado, links internos e dados fora do ar.
+
+   O sorteio usa sempre a mesma semente, para um erro se repetir. Outra: SEMENTE=123 npm run uso */
+const { devices } = require('playwright');
+const { ok, semErros, rodar, dados, f0, RUIM } = require('./comum.js');
+
+const SEMENTE = +(process.env.SEMENTE || 7);
+const APARELHOS = { computador: { viewport: { width: 1366, height: 768 } }, celular: devices['iPhone 13'] };
+
+rodar(async (navegador, base) => {
+  const E = dados('estados.json');
+  const nomeUf = (s) => E.ufs.find((u) => u.sigla === s).nome;
+  const abrir = async (pagina, opcoes = APARELHOS.computador, antes = null) => {
+    const c = await navegador.newContext({ ...opcoes, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true });
+    const p = await c.newPage();
+    p.setDefaultTimeout(10000);
+    p.erros = [];
+    p.on('pageerror', (e) => p.erros.push(String(e)));
+    if (antes) await antes(p);
+    await p.goto(base + pagina, { waitUntil: 'networkidle' });
+    return p;
+  };
+  const sobra = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const topo = (p, s) => p.$eval(s, (e) => Math.round(e.getBoundingClientRect().top));
+  // Espera a rolagem suave terminar: a posição fica igual por 200 ms
+  const parar = (p) => p.evaluate(() => new Promise((fim) => {
+    let y = scrollY, igual = 0;
+    const t = setInterval(() => { igual = scrollY === y ? igual + 1 : 0; y = scrollY; if (igual >= 4) { clearInterval(t); fim(); } }, 50);
+  }));
+  const naVista = (y) => y >= 0 && y < 200;
+
+  const testes = [];
+  const teste = (nome, fn) => testes.push([nome, fn]);
+
+  for (const [aparelho, opcoes] of Object.entries(APARELHOS)) {
+    teste(`Brasil, ${aparelho}`, async (nome) => {
+      const p = await abrir('/', opcoes);
+      // Achar a própria cidade pela busca do topo, sem acento
+      await p.click('#busca-cidade');
+      await p.locator('#busca-cidade').pressSequentially('feira de sant', { delay: 10 });
+      await p.locator('[role=option]:visible').first().click();
+      await p.waitForFunction(() => document.querySelector('#mu-ficha').textContent.startsWith('Feira de Santana (BA)'));
+      await parar(p);
+      ok(naVista(await topo(p, '#mu-ficha-painel')), `${nome}: a busca leva ao gráfico da cidade`);
+      // Comparar estados e mandar o link para alguém
+      await p.selectOption('#es-uf', 'PE');
+      await p.selectOption('#es-indicador', 'homicidio');
+      for (const s of ['SP', 'CE']) { await p.selectOption('#es-add', s); await p.click('#es-adicionar'); }
+      await p.click('#es-copiar');
+      const link = await p.evaluate(() => navigator.clipboard.readText());
+      const outra = await p.context().newPage();
+      await outra.goto(link, { waitUntil: 'networkidle' });
+      await parar(outra);
+      ok(await outra.inputValue('#es-uf') === 'PE' && await outra.inputValue('#es-indicador') === 'homicidio'
+        && await outra.$$eval('#es-fichas li', (l) => l.map((x) => x.textContent.replace('×', '')).join()) === 'Pernambuco,Brasil,São Paulo,Ceará'
+        && await outra.textContent('#es-leitura') === await p.textContent('#es-leitura') && naVista(await topo(outra, '#estados')), `${nome}: o link copiado abre a mesma comparação`);
+      await outra.close();
+      // Voltar para o Brasil todo
+      await p.selectOption('#pn-lugar', 'BR');
+      await p.waitForFunction(() => document.querySelector('#mu-uf').value === 'BR' && !document.querySelector('#municipios.carregando'));
+      ok(await p.inputValue('#es-uf') === '' && await p.inputValue('#ge-uf') === '', `${nome}: escolher o Brasil volta todas as seções`);
+      // Menu: cada item leva ao título da seção, sem ficar atrás do topo fixo
+      const errados = [];
+      for (const s of ['#panorama', '#estados', '#municipios', '#gasto']) {
+        if (await p.isVisible('.menu-botao')) await p.click('.menu-botao');
+        await p.click(`nav a[href="${s}"]`);
+        await parar(p);
+        const [y, fundo] = [await topo(p, `${s} h2`), await p.$eval('.topo', (e) => e.getBoundingClientRect().bottom)];
+        if (y < fundo || y > fundo + 120) errados.push(`${s}: título em ${y}, topo até ${fundo}`);
+      }
+      semErros(errados, `${nome}: o menu leva ao começo de cada seção`);
+      // Ir à página do RJ e voltar mantém a escolha
+      await p.selectOption('#es-uf', 'BA');
+      await p.click('#estados > .sub a[href="rj.html"]');
+      await p.waitForSelector('#cartoes .cartao', { state: 'attached' });
+      await p.goBack({ waitUntil: 'networkidle' });
+      ok(await p.inputValue('#es-uf') === 'BA', `${nome}: voltar da página do RJ mantém o estado escolhido`);
+      ok(await sobra(p) <= 0, `${nome}: nada passa da largura da tela`);
+      semErros(p.erros, `${nome}: nenhum erro de JavaScript`);
+    });
+
+    teste(`RJ, ${aparelho}`, async (nome) => {
+      const p = await abrir('/rj.html', opcoes);
+      const fichas = (q) => q.$$eval('#cs-fichas li', (l) => l.map((x) => x.textContent.replace('×', '')).join());
+      await p.fill('#cs-busca', 'niteroi');
+      await p.press('#cs-busca', 'Enter');
+      await p.check('input[name=cs-agrupar][value=mes]');
+      await p.check('input[name=cs-medida][value=registros]');
+      await p.click('#cs-copiar');
+      const link = await p.evaluate(() => navigator.clipboard.readText());
+      const outra = await p.context().newPage();
+      await outra.goto(link, { waitUntil: 'networkidle' });
+      ok((await fichas(outra)).endsWith('Niterói') && await fichas(outra) === await fichas(p) && await outra.isChecked('input[name=cs-agrupar][value=mes]')
+        && await outra.isChecked('input[name=cs-medida][value=registros]'), `${nome}: o link copiado abre a mesma consulta`);
+      await outra.close();
+      // Clicar numa área do ranking a leva para a consulta
+      const area = p.locator('#rk-barras .link-area').nth(1), qual = await area.textContent();
+      await area.click();
+      await parar(p);
+      ok((await fichas(p)).includes(qual) && naVista(await topo(p, '#consulta h2')), `${nome}: clicar numa área do ranking abre a consulta com ela`);
+      await p.click('#destaques a[href="index.html#gasto"]');
+      await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
+      await p.waitForLoadState('networkidle');
+      await parar(p);
+      ok(naVista(await topo(p, '#gasto')), `${nome}: "Ver gasto e resultado" abre a seção de gasto da página do Brasil`);
+      semErros(p.erros, `${nome}: nenhum erro de JavaScript`);
+    });
+  }
+
+  // ---------- uso aleatório ----------
+  const municipios = {};
+  const lerMunicipios = (arq) => municipios[arq] || (municipios[arq] = dados(`municipios/${arq}.json`));
+  // O que a página mostra combina com o que está escolhido?
+  const incoerencias = async (p) => {
+    const s = await p.evaluate(() => {
+      const v = (q) => document.querySelector(q).value, t = (q) => document.querySelector(q).textContent;
+      return { uf: v('#es-uf'), ind: v('#es-indicador'), ano: +v('#es-ano'), estados: t('#es-leitura'), muUf: v('#mu-uf'), muInd: v('#mu-indicador'), muAno: +v('#mu-ano'), muMin: +v('#mu-minimo'),
+        municipios: t('#mu-leitura'), ficha: t('#mu-ficha'), busca: v('#mu-busca'), pn: v('#pn-lugar'), panorama: t('#pn-leitura'), corpo: document.querySelector('main').innerText };
+    });
+    const erros = [], onde = `[${[s.uf, s.ind, s.ano, s.muUf, s.muInd, s.muAno, s.muMin, s.pn].join(' ')}]`;
+    const falta = (texto, trecho) => { if (!texto.includes(trecho)) erros.push(`${onde} falta "${trecho}" em "${texto.slice(0, 130)}"`); };
+    if (RUIM.test(s.corpo)) erros.push(`${onde} "${s.corpo.match(RUIM)[0]}" no texto`);
+    if (await sobra(p) > 0) erros.push(`${onde} a página passa da largura da tela`);
+    const n = (s.uf ? E.ufs.find((u) => u.sigla === s.uf) : E.brasil).valores[s.ind][E.anos.indexOf(s.ano)];
+    if (s.uf) falta(s.estados, nomeUf(s.uf));
+    if (n != null) falta(s.estados, `(${f0(n)} `);
+    falta(s.panorama, s.pn === 'BR' ? 'Brasil' : nomeUf(s.pn));
+    if (s.muUf !== 'BR') falta(s.municipios, nomeUf(s.muUf));
+    const D = lerMunicipios(s.muUf === 'BR' ? 'grandes' : s.muUf), i = D.anos.indexOf(s.muAno), minimo = Math.max(s.muMin, D.minimo || 0);
+    const lider = D.municipios.filter((m) => m.populacao[i] >= minimo && m.valores[s.muInd][i] != null)
+      .map((m) => ({ nome: m.nome, n: m.valores[s.muInd][i], t: m.valores[s.muInd][i] / m.populacao[i] })).sort((a, b) => b.t - a.t || b.n - a.n)[0];
+    if (lider?.t) falta(s.municipios, lider.nome);
+    const mun = D.municipios.find((m) => s.busca === `${m.nome} (${m.uf || s.muUf})`);
+    if (!mun) erros.push(`${onde} o cartão mostra "${s.busca}", que não é do lugar escolhido`);
+    else if (mun.valores[s.muInd][i] != null) falta(s.ficha, `${f0(mun.valores[s.muInd][i])} `);
+    return erros;
+  };
+  const CAMPOS = ['#es-uf', '#es-indicador', '#es-ano', '#mu-uf', '#mu-indicador', '#mu-ano', '#mu-minimo', '#mu-ficha-indicador', '#pn-lugar', '#pn-indicador', '#ge-medida', '#ge-ano', '#ge-uf'];
+  const aleatorio = (nome, opcoes, passos, semente, lento) => teste(nome, async () => {
+    let x = semente;
+    const sorteio = () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; };
+    let pendentes = 0;
+    const p = await abrir('/', opcoes, (q) => q.route('**/dados/municipios/*.json', async (r) => {
+      pendentes += 1;
+      if (lento) await new Promise((z) => setTimeout(z, 50 + sorteio() * 500));
+      await r.continue().catch(() => {});
+      pendentes -= 1;
+    }));
+    const erros = [];
+    for (let k = 0; k < passos && erros.length < 5; k += 1) {
+      // Com internet lenta, três trocas seguidas, antes de a primeira resposta chegar
+      for (let j = 0; j < (lento ? 3 : 1); j += 1) {
+        await p.evaluate(([q, r]) => {
+          const c = document.querySelector(q);
+          c.selectedIndex = Math.floor(r * c.options.length);
+          c.dispatchEvent(new Event('change', { bubbles: true }));
+        }, [CAMPOS[Math.floor(sorteio() * CAMPOS.length)], sorteio()]);
+      }
+      // Quando nada mais está a caminho e o texto para de mudar, ele tem de combinar com as escolhas
+      let achados = ['não terminou de carregar'];
+      for (let t = 0; t < 40 && achados.length; t += 1) {
+        await p.waitForTimeout(50);
+        if (!pendentes) achados = await incoerencias(p);
+      }
+      erros.push(...achados);
+    }
+    semErros(erros, `${nome}: ${passos} passos, o texto sempre combina com as escolhas (semente ${semente})`);
+    semErros(p.erros, `${nome}: nenhum erro de JavaScript`);
+  });
+  aleatorio('uso aleatório no computador', APARELHOS.computador, 80, SEMENTE);
+  aleatorio('uso aleatório no celular', APARELHOS.celular, 60, SEMENTE + 1);
+  aleatorio('trocas rápidas com internet lenta', APARELHOS.computador, 25, SEMENTE + 2, true);
+
+  // ---------- links, telas, teclado e falhas ----------
+  teste('links alterados', async (nome) => {
+    const erros = [];
+    for (const link of ['/#estados?uf=XX&ind=foo&ano=1900&com=ZZ', '/#estados?uf=&ind=', '/#estados?com=SP|SP|RJ|MG|BA|CE', '/#municipios?uf=BA&ind=homicidio&ano=1999&min=5&mun=999',
+      '/#municipios?uf=%3Cb%3E', '/#municipios?mun=3550308&uf=RJ', '/#panorama?uf=ZZ', '/#gasto?ano=3000&medida=x', '/#nada', '/#%E0%A4%A',
+      '/rj.html#consulta?indicador=zz&areas=Foo&de=9&ate=1', '/rj.html#consulta?areas=%3Cimg%20src=x%3E', '/rj.html#nada']) {
+      const p = await abrir(link);
+      const rj = link.startsWith('/rj');
+      const montou = await p.waitForSelector(rj ? '#cs-grafico svg path' : '#mu-grafico svg path', { state: 'attached', timeout: 5000 }).then(() => true, () => false);
+      if (!montou) erros.push(`${link}: a página não montou`);
+      else if (!rj) erros.push(...(await incoerencias(p)).map((e) => `${link}: ${e}`));
+      if (await p.$('main b img, main img[src="x"]')) erros.push(`${link}: texto do link virou parte da página`);
+      erros.push(...p.erros.map((e) => `${link}: ${e}`));
+      await p.context().close();
+    }
+    semErros(erros, `${nome}: a página abre mesmo assim, com escolhas válidas`);
+  });
+
+  teste('telas', async () => {
+    for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
+      const p = await abrir(pagina, { viewport: { width: 320, height: 640 }, hasTouch: true });
+      ok(await sobra(p) <= 0, `${pagina} em 320 px: nada passa da largura da tela`);
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.waitForTimeout(400);
+      ok(await sobra(p) <= 0, `${pagina} com o celular deitado: nada passa da largura da tela`);
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      await p.setViewportSize({ width: 1279, height: 900 });
+      await p.waitForTimeout(400);
+      ok(await sobra(p) <= 0, `${pagina} com o texto a 200%: nada passa da largura da tela`);
+    }
+  });
+
+  teste('teclado', async (nome) => {
+    for (const pagina of ['/', '/rj.html']) {
+      const p = await abrir(pagina), erros = [];
+      let ultimo = '', paradas = 0;
+      for (; paradas < 200; paradas += 1) {
+        await p.keyboard.press('Tab');
+        // Depois do último link, o foco sai da página
+        if (await p.evaluate(() => document.activeElement === document.body)) break;
+        const e = await p.evaluate(() => {
+          const a = document.activeElement, r = a.getBoundingClientRect(), s = getComputedStyle(a);
+          return { rodape: !!a.closest('footer'), nome: a.id || a.textContent.trim().slice(0, 30) || a.tagName, foco: a.matches('.pular') || s.outlineStyle !== 'none' || s.boxShadow !== 'none',
+            tapado: !a.closest('.topo') && !a.matches('.pular') && r.height > 1 && r.bottom <= document.querySelector('.topo').getBoundingClientRect().bottom };
+        });
+        ultimo = e;
+        if (!e.foco) erros.push(`${e.nome}: sem contorno de foco`);
+        if (e.tapado) erros.push(`${e.nome}: atrás do topo fixo`);
+      }
+      if (!ultimo.rodape) erros.push(`o foco parou em ${ultimo.nome}, antes do rodapé`);
+      semErros(erros, `${nome}, ${pagina}: o Tab passa por ${paradas} controles até o rodapé, com o foco sempre à vista`);
+    }
+  });
+
+  teste('links internos', async (nome) => {
+    const p = await abrir('/'), links = new Set(), erros = [];
+    for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
+      await p.goto(base + pagina, { waitUntil: 'networkidle' });
+      for (const h of await p.$$eval('a[href]', (l) => l.map((a) => a.href))) if (h.startsWith(base)) links.add(h);
+    }
+    const paginas = Map.groupBy([...links], (l) => l.split('#')[0]);
+    for (const [url, lista] of paginas) {
+      const r = await p.goto(url, { waitUntil: 'networkidle' });
+      if (r.status() >= 400) { erros.push(`${url}: ${r.status()}`); continue; }
+      for (const l of lista) {
+        const id = decodeURIComponent((l.split('#')[1] || '').split('?')[0]);
+        if (id && !(await p.evaluate((i) => !!document.getElementById(i), id))) erros.push(`${l}: a seção não existe`);
+      }
+    }
+    semErros(erros, `${nome}: ${links.size} links levam a páginas e seções que existem`);
+  });
+
+  teste('dados fora do ar', async (nome) => {
+    for (const pagina of ['/', '/rj.html']) {
+      const p = await abrir(pagina, APARELHOS.computador, (q) => q.route('**/dados/**', (r) => r.abort()));
+      ok((await p.textContent('#lede')).includes('Não foi possível carregar os dados') && !RUIM.test(await p.innerText('main')), `${nome}, ${pagina}: a página avisa`);
+    }
+  });
+
+  // Três de cada vez: mais que isso disputa o processador e deixa os tempos instáveis
+  const fila = [...testes];
+  await Promise.all([1, 2, 3].map(async () => {
+    while (fila.length) {
+      const [nome, fn] = fila.shift();
+      await fn(nome).catch((e) => ok(false, `${nome}: o teste parou no meio: ${e.message.slice(0, 400)}`));
+    }
+  }));
+});
