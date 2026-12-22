@@ -100,13 +100,13 @@ function destaques(E) {
       `apreendidos no RJ em ${ano}, ${f0(fz / fzBr * 100)}% dos fuzis apreendidos no país, com ${f0(rj.populacao[i] / E.brasil.populacao[i] * 100)}% da população.`,
       'Ver fuzis por estado', `index.html#estados?uf=RJ&ind=fuzis&ano=${ano}`));
   }
-  // Gasto por habitante, sem aposentadorias, no último ano com gasto
-  const iG = E.anos.map((a, j) => j).reverse().find((j) => rj && gastoPorHabitante(rj, j, 'sem') != null);
+  // Gasto por habitante com segurança e prisões, sem aposentadorias, no último ano com gasto
+  const iG = E.anos.map((a, j) => j).reverse().find((j) => rj && gastoPorHabitante(rj, j, 'prisoes') != null);
   if (iG != null) {
-    const g = gastoPorHabitante(rj, iG, 'sem');
-    const gastos = E.ufs.filter((u) => u.sigla !== UF_FORA_GASTO).map((u) => gastoPorHabitante(u, iG, 'sem')).filter((x) => x != null);
+    const g = gastoPorHabitante(rj, iG, 'prisoes');
+    const gastos = E.ufs.filter((u) => u.sigla !== UF_FORA_GASTO).map((u) => gastoPorHabitante(u, iG, 'prisoes')).filter((x) => x != null);
     itens.push(item(`R$ ${f0(g)} por habitante`,
-      `foi o gasto do governo do RJ com segurança em ${E.anos[iG]}, sem aposentadorias: o ${maiorM(posicao(gastos, g))} entre os ${gastos.length} estados com dados comparáveis.`,
+      `foi o gasto do governo do RJ com segurança e prisões em ${E.anos[iG]}, sem aposentadorias: o ${maiorM(posicao(gastos, g))} entre os ${gastos.length} estados com dados comparáveis.`,
       'Ver gasto e resultado', 'index.html#gasto'));
   }
   const ul = $('#destaques');

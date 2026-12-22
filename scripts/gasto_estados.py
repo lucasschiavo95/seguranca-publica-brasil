@@ -12,6 +12,12 @@ traz a despesa por natureza, e com ela o script separa:
 - custeio: outras despesas correntes (grupo 3);
 - investimento: investimentos, inversões financeiras e amortização (grupos 4, 5 e 6).
 
+Os presídios também mudam de lugar: uns estados os pagam na função 06, outros na 14 (Direitos da
+Cidadania). Por isso o script guarda também a função 14: o total da DCA (dca14), a soma da MSC
+(soma14) e, dela, as aposentadorias e pensões (inativos14). E o que os estados lançam como
+custódia (subfunção 421) em qualquer outra função, como o Pará na 03, também sem as
+aposentadorias (custodia_outras).
+
 Despesa liquidada = saldo final de dezembro das contas 6.2.2.1.3.03 (liquidada a pagar) e
 6.2.2.1.3.04 (paga). A despesa intraorçamentária (modalidade 91, pagamentos entre órgãos do
 próprio estado) fica de fora, como na DCA. O total oficial da DCA (Anexo I-E) é guardado ao
@@ -41,6 +47,7 @@ API = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
 PRIMEIRO_ANO = 2019  # a MSC dos estados começa em 2019
 UFS = list(SIGLAS)
 LIQUIDADA = {"622130300", "622130400"}
+CUSTODIA = "421"  # subfunção Custódia e Reintegração Social
 PARTES = ("ativos", "inativos", "custeio", "investimento", "outros")
 
 
@@ -66,12 +73,14 @@ def somar(uf: str, ano: int) -> dict | None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         dca = baixar(f"{API}/dca?an_exercicio={ano}&no_anexo=DCA-Anexo%20I-E&id_ente={uf}", tmp / "dca.json")
-        total, empenhada = ([i["valor"] for i in dca["items"] if i["conta"] == "06 - Segurança Pública" and i["coluna"] == c]
-                            for c in ("Despesas Liquidadas", "Despesas Empenhadas"))
+        total, empenhada, dca14 = ([i["valor"] for i in dca["items"] if i["conta"] == conta and i["coluna"] == coluna]
+                                   for conta, coluna in (("06 - Segurança Pública", "Despesas Liquidadas"),
+                                                         ("06 - Segurança Pública", "Despesas Empenhadas"),
+                                                         ("14 - Direitos da Cidadania", "Despesas Liquidadas")))
         assert len(total) <= 1, f"{uf} {ano}: mais de uma linha de segurança pública na DCA"
         if not total:
             return None
-        soma = dict.fromkeys(PARTES, 0.0) | {"intra": 0.0}
+        soma = dict.fromkeys(PARTES, 0.0) | {"intra": 0.0, "soma14": 0.0, "inativos14": 0.0, "custodia_outras": 0.0}
         offset, linhas = 0, 0
         while True:
             pagina = baixar(f"{API}/msc_orcamentaria?id_ente={uf}&an_referencia={ano}&me_referencia=12"
@@ -79,17 +88,26 @@ def somar(uf: str, ano: int) -> dict | None:
                             tmp / f"msc_{offset}.json")
             for i in pagina["items"]:
                 linhas += 1
-                if i["funcao"] != "06" or i["conta_contabil"] not in LIQUIDADA:
+                if i["conta_contabil"] not in LIQUIDADA or (i["funcao"] not in ("06", "14") and i["subfuncao"] != CUSTODIA):
                     continue
                 valor = i["valor"] if i["natureza_conta"] == "C" else -i["valor"]
                 natureza = i["natureza_despesa"] or ""
+                if i["funcao"] != "06":
+                    if natureza[2:4] == "91":
+                        continue
+                    if i["funcao"] != "14":
+                        soma["custodia_outras"] += valor if parte(natureza) != "inativos" else 0
+                    else:
+                        soma["soma14"] += valor
+                        soma["inativos14"] += valor if parte(natureza) == "inativos" else 0
+                    continue
                 soma["intra" if natureza[2:4] == "91" else parte(natureza)] += valor
             if not pagina.get("hasMore"):
                 break
             offset += 5000
         if not linhas:
             return None
-    return {"dca": round(total[0], 2), "empenhada": round(sum(empenhada), 2)} | {k: round(v, 2) for k, v in soma.items()}
+    return {"dca": round(total[0], 2), "empenhada": round(sum(empenhada), 2), "dca14": round(sum(dca14), 2)} | {k: round(v, 2) for k, v in soma.items()}
 
 
 def main() -> None:
@@ -108,7 +126,7 @@ def main() -> None:
             print(f"  {pedido[0]} {pedido[1]}: {erro}")
             return pedido, "erro"
 
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(8) as ex:
         for (uf, ano), r in ex.map(tarefa, pedidos):
             if r == "erro":
                 continue  # fica o valor que já havia, se havia
@@ -120,7 +138,7 @@ def main() -> None:
     dados = {uf: dict(sorted(dados[uf].items())) for uf in UFS if uf in dados}
     SAIDA.write_text(json.dumps({
         "fonte": "SICONFI/Tesouro Nacional: DCA Anexo I-E e Matriz de Saldos Contábeis (MSCC) de dezembro, "
-                 "função 06, despesa liquidada, governos estaduais",
+                 "funções 06 e 14, despesa liquidada, governos estaduais",
         "ufs": dados,
     }, ensure_ascii=False, indent=1))
     n = sum(len(v) for v in dados.values())

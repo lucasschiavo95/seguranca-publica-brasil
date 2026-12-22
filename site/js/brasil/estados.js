@@ -50,6 +50,19 @@ export function estados(E) {
     const fmt = max < 10 ? f2 : f1;
     const porCem = (t) => `${fmt(t)} por 100 mil habitantes`;
 
+    // Números a ler com cuidado: longe dos do Anuário, ou com muitas mortes a esclarecer
+    const motivos = (u) => {
+      const m = [];
+      const dif = E.cautela?.[k]?.[u.sigla]?.[ano];
+      if (dif != null) m.push(['anuario', `O Anuário do Fórum traz outro número: o do site é ${f0(Math.abs(dif) * 100)}% ${dif > 0 ? 'maior' : 'menor'}`]);
+      const esc = u.valores.mortes_esclarecer[i], mvi = u.valores.mvi[i];
+      if (['mvi', 'homicidio'].includes(k) && esc != null && mvi && esc / mvi >= 0.5) {
+        m.push(['esclarecer', `${f0(esc)} mortes a esclarecer no ano, ${f0(esc / mvi * 100)} para cada 100 mortes violentas: parte pode ser homicídio`]);
+      }
+      return m;
+    };
+    const semMvi = (u) => k === 'mvi' && (E.sem_intervencao?.[u.sigla] || []).includes(ano);
+
     // Barras. O Brasil não entra na lista: é uma linha tracejada de referência que corta as barras
     const box = $('#es-barras');
     box.replaceChildren();
@@ -63,13 +76,14 @@ export function estados(E) {
       const classe = l.u.sigla === foco ? 'destaque' : '';
       const nome = el('div', { class: `nome ${classe}`, title: l.u.nome }, el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), l.u.nome);
       const tr = l.t == null
-        ? el('div', { class: `trilho ${classe}` }, el('span', { class: 'valor', text: E.incompletos?.[l.u.sigla]?.[ano] ? 'registros incompletos' : 'não informado' }))
-        : trilho(l.t / max, fmt(l.t), posBr, classe);
-      comDica([nome, tr], (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: avisoIncompletos(E, ano, l.u.sigla) || 'O estado não informou ao Sinesp os 12 meses' }] : [
+        ? el('div', { class: `trilho ${classe}` }, el('span', { class: 'valor', text: E.incompletos?.[l.u.sigla]?.[ano] ? 'registros incompletos' : semMvi(l.u) ? 'sem as mortes por policiais' : 'não informado' }))
+        : trilho(l.t / max, fmt(l.t) + (motivos(l.u).length ? '*' : ''), posBr, classe);
+      comDica([nome, tr], (ev) => mostrarDica(ev, l.u.nome, l.t == null ? [{ texto: avisoIncompletos(E, ano, l.u.sigla) || (semMvi(l.u) ? 'O estado não informou ao Sinesp as mortes por intervenção de agentes do Estado' : 'O estado não informou ao Sinesp os 12 meses') }] : [
         { texto: porCem(l.t) },
         { texto: `${f0(l.n)} ${ind.unidade} em ${ano}` },
         { texto: `${f0(l.u.populacao[i])} habitantes` },
         { texto: `${maiorF(l.pos)} taxa entre os ${com.length} estados` },
+        ...motivos(l.u).map(([, texto]) => ({ texto: `* ${texto}` })),
       ]));
       box.append(nome, tr);
     }
@@ -90,7 +104,7 @@ export function estados(E) {
       }
       const b0 = taxa(E.brasil, k, 0);
       if (i > 0 && b0 != null && br.t != null) leitura.append(` Em ${anos[0]}, a taxa do Brasil era ${fmt(b0)}.`);
-    } else if (!d) leitura.textContent = E.incompletos?.[foco]?.[ano] ? '' : `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${minuscula(ind.nome)} em ${ano}.`;
+    } else if (!d) leitura.textContent = E.incompletos?.[foco]?.[ano] || semMvi(uf(foco)) ? '' : `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${minuscula(ind.nome)} em ${ano}.`;
     else {
       const empate = com.filter((l) => l.t === d.t).length - 1;
       leitura.replaceChildren(`${ind.nome} em ${ano}, ${d.u.nome}: `, el('b', { text: porCem(d.t) }),
@@ -103,14 +117,24 @@ export function estados(E) {
         leitura.append(` Em ${anos[0]}, a taxa era ${fmt(r0)}, a ${maiorF(pos0)}.`);
       }
     }
-    // Estados que não informaram as mortes por intervenção no ano: o total deles fica abaixo do real
+    // Estados que não informaram as mortes por intervenção no ano: sem elas, o total não se compara
+    const cuidar = [...com].map((l) => [l.u, motivos(l.u)]).filter(([, m]) => m.length);
     const semInt = Object.entries(E.sem_intervencao || {}).filter(([, as]) => as.includes(ano)).map(([s]) => uf(s).nome);
     if (k === 'mvi' && semInt.length) {
       const varios = semInt.length > 1;
-      leitura.append(` ${listaE(semInt)} não ${varios ? 'informaram' : 'informou'} ao Sinesp as mortes por intervenção de agentes do Estado em ${ano}: ${varios ? 'as taxas deles ficam' : 'a taxa fica'} abaixo da real, e a do Brasil também.`);
+      leitura.append(` ${listaE(semInt)} não ${varios ? 'informaram' : 'informou'} ao Sinesp as mortes por intervenção de agentes do Estado em ${ano}: ${varios ? 'ficam' : 'fica'} fora das posições, e a taxa do Brasil fica um pouco abaixo da real.`);
     }
 
     leitura.append(` ${avisoIncompletos(E, ano)}`);
+
+    // Nota dos números com asterisco
+    const nota = $('#es-cautela');
+    const nomesDe = (tipo) => cuidar.filter(([, m]) => m.some(([t]) => t === tipo)).map(([u]) => u.nome);
+    const comEsc = nomesDe('esclarecer'), comDif = nomesDe('anuario');
+    nota.hidden = !cuidar.length;
+    nota.textContent = '* Compare com cuidado.'
+      + (comEsc.length ? ` ${listaE(comEsc)}: muitas mortes a esclarecer (pelo menos 50 para cada 100 mortes violentas), e parte delas pode ser homicídio.` : '')
+      + (comDif.length ? ` ${listaE(comDif)}: o número está a mais de 15% do que o Anuário do Fórum traz.` : '');
 
     // Tabela, com o Brasil no fim
     tabela($('#es-tabela'),
@@ -121,7 +145,7 @@ export function estados(E) {
         return {
           classe: l.u.sigla === foco ? 'destaque' : ehBr ? 'referencia' : '',
           celulas: [l.pos ? String(l.pos) : '—', ehBr ? 'Brasil (referência)' : l.u.nome, ehBr ? '—' : l.u.regiao, f0(l.u.populacao[i]),
-            l.n == null ? '—' : f0(l.n), l.t == null ? '—' : fmt(l.t), fVar(ant && l.t != null ? (l.t / ant - 1) * 100 : null)],
+            l.n == null ? '—' : f0(l.n), l.t == null ? '—' : fmt(l.t) + (!ehBr && motivos(l.u).length ? '*' : ''), fVar(ant && l.t != null ? (l.t / ant - 1) * 100 : null)],
         };
       }));
     desenharEvolucao();

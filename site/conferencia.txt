@@ -285,7 +285,7 @@ OK      nenhum mês atrasado aparece como zero
         meses ainda não informados, em branco: AM mortes_esclarecer desde 2026-01, AP desaparecidos desde 2026-11, BA desaparecidos desde 2026-10, ES mortes_esclarecer desde 2026-09, MG morte_intervencao desde 2026-11, PB mortes_esclarecer desde 2026-05
 OK      série mensal do Brasil = soma dos 27 estados no Sinesp
         diferentes: nenhum
-OK      estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas
+OK      estados sem as mortes por intervenção informadas ficam sem o total de mortes violentas
         {'BA': [2018, 2019], 'MT': [2018], 'RO': [2018, 2019, 2021]}
 OK      Brasil = soma dos 27 estados no Sinesp
         mortes violentas intencionais em 2025: 41,223
@@ -321,6 +321,10 @@ OK      gasto por habitante do RJ na comparação = o da seção Gasto (diferen�
         iguais
 OK      aposentadorias entre zero e o total em cada estado e ano
         ok
+AVISO   matriz de Direitos da Cidadania perto do total oficial (onde não está, o estado sai da medida com prisões)
+        longe: 14 2022, 21 2019, 23 2019, 53 2019
+OK      estados com número longe do Anuário têm a marca de cuidado
+        25 marcas
 
 12. Municípios de todo o país (Sinesp)
 
@@ -370,4 +374,4 @@ OK      despesa liquidada (a do site) até 20% abaixo da empenhada, e nunca acim
         no país: 2021: -5,2%; 2022: -4,3%; 2023: -4,3%; 2024: -3,9%; 2025: -4,2%
 
 0 teste(s) falharam.
-4 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia; matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)
+5 aviso(s) sobre a fonte: total_furtos = soma das partes; total_roubos, 2003-01 a 2026-11; policiais mortos: arquivo próprio do ISP = arquivo por delegacia; matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas); matriz de Direitos da Cidadania perto do total oficial (onde não está, o estado sai da medida com prisões)

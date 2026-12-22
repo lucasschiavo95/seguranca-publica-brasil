@@ -73,16 +73,24 @@ export function totaisAnuais(meses, serie) {
 }
 
 // ---------- estados ----------
-// Gasto por habitante, total ou sem aposentadorias e pensões ('sem')
+/* Gasto por habitante. med: 'total', a função segurança pública inteira; 'sem', ela sem aposentadorias
+   e pensões; 'prisoes', como 'sem', mais a função 14 (Direitos da Cidadania), em que muitos estados
+   pagam os presídios, e a custódia lançada em outras funções: é a medida em que mais se comparam. */
 export function gastoPorHabitante(u, i, med) {
   const g = u.gasto, t = g.total[i];
   if (t == null) return null;
   if (med === 'total') return t / u.populacao[i];
-  return g.inativos[i] == null ? null : (t - g.inativos[i]) / u.populacao[i];
+  if (g.inativos[i] == null) return null;
+  const sem = t - g.inativos[i];
+  if (med === 'sem') return sem / u.populacao[i];
+  const partes = [g.cidadania?.[i], g.inativos_cidadania?.[i], g.custodia_outras?.[i]];
+  return partes.some((v) => v == null) ? null : (sem + partes[0] - partes[1] + partes[2]) / u.populacao[i];
 }
 export const taxaMvi = (u, i) => porCemMil(u.valores.mvi[i], u.populacao[i]);
 // A União paga a maior parte das polícias do DF (Fundo Constitucional): fica fora da comparação de gasto
 export const UF_FORA_GASTO = 'DF';
+// Antigos territórios: a União paga parte dos policiais, e o gasto do estado fica abaixo do real
+export const UF_PARTE_UNIAO = ['AP', 'RO', 'RR'];
 
 // ---------- busca de municípios ----------
 export const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

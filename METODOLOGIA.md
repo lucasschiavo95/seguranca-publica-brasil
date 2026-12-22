@@ -296,8 +296,15 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   violentas de um estado param junto com as mortes por intervenção dele; as do Brasil continuam.
 - **Mortes violentas sem as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
   (2018) e em Rondônia (2018, 2019 e 2021), as mortes violentas intencionais somam zero mortes
-  por intervenção de agentes do Estado, porque elas não foram informadas. O site mostra esses
-  anos com um aviso: a taxa do estado e a do Brasil ficam abaixo da real.
+  por intervenção de agentes do Estado, porque elas não foram informadas. Nesses anos o estado
+  fica sem o total de mortes violentas e sem posição, porque a taxa sairia mais baixa que a real. O
+  homicídio e o latrocínio dele continuam no site. O total do Brasil soma o que existe, com um aviso.
+- **Asterisco nos rankings:** marca o estado cujo número pede cuidado na comparação, por um de dois
+  motivos. O primeiro, nas mortes violentas e no homicídio, é ter pelo menos 50 mortes a esclarecer
+  para cada 100 mortes violentas, porque parte delas pode ser homicídio. O segundo é o número estar
+  a mais de 15% (e de 10 casos) do que o Anuário do Fórum traz para o mesmo estado e ano. A posição
+  no ranking não muda. Sem asterisco não quer dizer dado perfeito: o Anuário só permite conferir as
+  mortes violentas desde 2018 e os outros indicadores em 2024 e 2025.
 - **O RJ no Sinesp e no ISP:** latrocínio, morte por intervenção de agente do Estado, roubo e
   furto de veículo são iguais nas duas fontes em todos os anos. O homicídio doloso do RJ no
   Sinesp fica acima do que o ISP publica, numa diferença muito próxima da soma dos encontros
@@ -360,7 +367,7 @@ violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o ú
 - **Total:** despesa liquidada na função 06 (Segurança Pública) da DCA, Anexo I-E, de cada
   estado, corrigida pelo IPCA como o gasto do RJ e dividida pela estimativa de população do
   IBGE.
-- **Sem aposentadorias e pensões (o padrão):** cada estado decide onde pagar os policiais
+- **Só segurança, sem aposentadorias e pensões:** cada estado decide onde pagar os policiais
   aposentados, os da reserva e os pensionistas. A maioria os paga na função 09 (Previdência
   Social), mas Minas Gerais põe cerca de 40% do seu gasto com segurança nessas despesas, e
   Rondônia, cerca de 18%. O Rio Grande do Norte (2023 e 2024) e Sergipe (2021) também as
@@ -370,22 +377,26 @@ violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o ú
   reserva remunerada e reformas), 03 (pensões) e 05 (outros benefícios previdenciários). A
   despesa liquidada é o saldo das contas 6.2.2.1.3.03 e 6.2.2.1.3.04, sem a despesa
   intraorçamentária (modalidade 91), como na DCA.
+- **Segurança e prisões, sem aposentadorias (o padrão):** os estados também não lançam os presídios
+  no mesmo lugar. Pela MSC de 2025 (subfunção 421, Custódia e Reintegração Social), Paraná, Minas
+  Gerais, Rio Grande do Sul, Ceará, Acre, Rio de Janeiro, Sergipe e Piauí os põem na segurança
+  pública. São Paulo (R$ 4,4 bilhões) e a maioria dos outros, na função 14, Direitos da Cidadania. O
+  Pará os põe na função 03, e Minas Gerais e São Paulo têm uma parte na saúde. Para comparar melhor,
+  o site soma ao gasto com segurança a função 14 da DCA, sem as aposentadorias e pensões, e o que a
+  MSC registra como custódia em qualquer outra função.
+  - **O que sobra de diferença:** a função 14 inclui também unidades para adolescentes infratores
+    (R$ 1,1 bilhão em São Paulo), direitos humanos e defesa do consumidor. O site soma a função
+    inteira porque muitos estados põem os presídios em "administração geral" (Santa Catarina,
+    Pernambuco e Espírito Santo, por exemplo), e aí não dá para separar.
 - **MSC incompleta:** em alguns estados e anos a soma da MSC fica a mais de 10% da DCA
   (Ceará de 2019 a 2021, Maranhão e Distrito Federal em 2019, Roraima em 2022, Amapá em 2022 e
-  2025). Ali as aposentadorias não são separadas, e o estado sai do gráfico no modo padrão; no
-  modo "total" ele aparece.
-- **Prisões:** os estados também não lançam os presídios no mesmo lugar, e o site não corrige isso.
-  Pela MSC de 2025 (subfunção 421, Custódia e Reintegração Social), Acre, Paraná, Minas Gerais,
-  Ceará, Rio Grande do Sul, Rio de Janeiro, Sergipe e Piauí põem essa despesa na segurança pública.
-  São Paulo (R$ 4,4 bilhões) e a maioria dos outros a põem na função 14, Direitos da Cidadania. No
-  Paraná ela é cerca de 20% do gasto com segurança. Parte dos estados ainda registra os presídios em
-  outras subfunções, e por isso não dá para separar a conta inteira.
+  2025). Ali as aposentadorias não são separadas, e o estado só aparece na medida "total declarado".
 - **Distrito Federal fora do gráfico:** a União paga a maior parte das polícias Civil e
   Militar e dos bombeiros do DF pelo Fundo Constitucional do Distrito Federal, que é despesa
   federal e não aparece na DCA do DF. O DF fica na tabela, com o aviso.
 - **Antigos territórios:** no Amapá, em Roraima e em Rondônia, parte dos policiais é paga
   pela União, como servidores dos antigos territórios. O gasto desses estados fica, por isso,
-  abaixo do custo real das suas polícias.
+  abaixo do custo real das suas polícias, e o gráfico os mostra com o círculo vazado.
 - **Atualização:** a MSC tem cerca de 30 mil linhas por estado e ano, e a API do SICONFI não
   filtra por conta. `scripts/gasto_estados.py` baixa as páginas numa pasta temporária, soma e
   apaga; o resultado fica em `dados/gasto_uf.json`. A atualização semanal baixa de novo só os
@@ -490,6 +501,8 @@ inconsistências do próprio ISP.
    - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
      aviso e as aposentadorias não são separadas.
    - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
+   - Na função 14, a soma da MSC fica perto da DCA (a diferença é medida contra as duas funções
+     juntas); onde não fica, o estado sai da medida com prisões.
 10. **Municípios de todo o país:**
    - Há um arquivo por estado, e cada município do IBGE aparece uma vez.
    - Em cada estado, ano e indicador com dado por município, a soma dos municípios fica entre
@@ -615,8 +628,9 @@ já publicados também mudam quando o ISP os revisa.
 - **Gasto:** é só o do governo do estado. A divisão do gasto em subfunções (policiamento,
   informação e inteligência etc.) muda de critério entre os anos, por isso o site usa só o
   total.
-- **Gasto entre estados:** além das aposentadorias, os estados diferem em quanto da
-  segurança é paga por municípios e pela União, e no custo de vida. A comparação mostra onde
+- **Gasto entre estados:** o site corrige as aposentadorias e as prisões, mas os estados ainda
+  diferem no que mais entra na função 14, em quanto da segurança é paga por municípios e pela
+  União, e no custo de vida. A comparação mostra onde
   cada estado está, não quanto vale cada real gasto.
 - **Gasto e crime juntos não mostram causa:** os dois mudam ao mesmo tempo por muitos
   motivos, como a economia, as decisões judiciais (a ADPF 635, por exemplo), a política de

@@ -320,6 +320,8 @@ for u in est["ufs"]:
                 esperado = None  # zero no ano inteiro: o estado não informou
             if any(m.startswith(str(a)) for m in [*zerados.get(u["sigla"], {}).get(k, {}), *incompletos_uf.get(u["sigla"], {})]):
                 esperado = None  # meses não informados ou incompletos
+            if k == "mvi" and a in est["sem_intervencao"].get(u["sigla"], []):
+                esperado = None  # faltam as mortes por intervenção
             if u["valores"][k][i] != esperado:
                 difs.append((u["sigla"], k, a))
 teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
@@ -356,8 +358,9 @@ teste("série mensal do Brasil = soma dos 27 estados no Sinesp", not difs, f"dif
 sem_int = {u["sigla"]: [a for a, v in zip(anos_uf, u["valores"]["morte_intervencao"]) if v is None] for u in est["ufs"]}
 sem_int = {s: [x for x in a if str(x) not in est["incompletos"].get(s, {})] for s, a in sem_int.items()}
 sem_int = {s: a for s, a in sem_int.items() if a}
-teste("estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas",
-      sem_int == est.get("sem_intervencao"), f"{sem_int or 'nenhum'}")
+mostradas = [f"{u['sigla']} {a}" for u in est["ufs"] for a in sem_int.get(u["sigla"], []) if u["valores"]["mvi"][anos_uf.index(a)] is not None]
+teste("estados sem as mortes por intervenção informadas ficam sem o total de mortes violentas",
+      sem_int == est.get("sem_intervencao") and not mostradas, f"{sem_int or 'nenhum'}")
 br = est["brasil"]
 # O Brasil soma tudo o que está no Sinesp, mesmo dos estados com meses incompletos (falta até 2% do total)
 bruto_br = lambda k, a: sum(sum(v or 0 for v in evs.get(ev, {}).get(str(a), [])) for evs in sinesp.values() for ev in INDICADORES_UF[k][2])
@@ -451,7 +454,27 @@ for u in est["ufs"]:
         tot, ina = u["gasto"]["total"][i], u["gasto"]["inativos"][i]
         if tot is not None and ina is not None and not 0 <= ina <= tot:
             erros.append((u["sigla"], a))
+        cid, ina14 = u["gasto"]["cidadania"][i], u["gasto"]["inativos_cidadania"][i]
+        if tot is not None and (cid is None or cid < 0 or ina14 is not None and not -1 <= ina14 <= cid + 1):
+            erros.append((u["sigla"], a, "cidadania"))
 teste("aposentadorias entre zero e o total em cada estado e ano", not erros, f"fora: {erros}" if erros else "ok")
+# Direitos da Cidadania (presídios de muitos estados): a matriz soma perto da DCA, medida contra as duas funções
+longe = [f"{cod} {a}" for cod, v in guf.items() for a, g in v.items()
+         if abs(g["soma14"] - g["dca14"]) > MSC_TOLERANCIA * (g["dca"] + g["dca14"])]
+teste("matriz de Direitos da Cidadania perto do total oficial (onde não está, o estado sai da medida com prisões)",
+      not longe, f"longe: {', '.join(longe)}" if longe else "todos perto", aviso=True)
+
+# As marcas de cuidado do site = os números a mais de 15% e de 10 casos do Anuário
+marcas = {(k, uf, a) for k, ufs_k in est["cautela"].items() for uf, d in ufs_k.items() for a in d}
+esperadas = set()
+for uf, inds in json.loads((RAIZ / "dados" / "comparacao.json").read_text())["anuario"].items():
+    u = next((x for x in est["ufs"] if x["sigla"] == uf), None)
+    for k, por_ano in inds.items():
+        for a, fonte in por_ano.items():
+            v = u and k in u["valores"] and k != "tentativa_homicidio" and int(a) in est["anos"] and u["valores"][k][est["anos"].index(int(a))]
+            if v not in (None, False) and fonte and abs(v / fonte - 1) > 0.15 and abs(v - fonte) > 10:
+                esperadas.add((k, uf, a))
+teste("estados com número longe do Anuário têm a marca de cuidado", marcas == esperadas and marcas, f"{len(marcas)} marcas")
 
 mostrar("\n12. Municípios de todo o país (Sinesp)\n")
 from montar_municipios import INDICADORES as IND_MUN, MINIMO_GRANDES  # noqa: E402

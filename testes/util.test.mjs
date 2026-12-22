@@ -80,6 +80,10 @@ test('gasto por habitante e taxa de mortes violentas', () => {
   assert.equal(u.taxaMvi(uf, 1), null);
   const semInativos = { populacao: [10], gasto: { total: [100], inativos: [null] } };
   assert.equal(u.gastoPorHabitante(semInativos, 0, 'sem'), null);
+  // Com prisões: soma a função 14, sem as aposentadorias dela; sem a separação, fica em branco
+  const g = { total: [5000], inativos: [1000], cidadania: [700], inativos_cidadania: [200], custodia_outras: [100] };
+  assert.equal(u.gastoPorHabitante({ populacao: [1000], gasto: g }, 0, 'prisoes'), 4.6);
+  assert.equal(u.gastoPorHabitante({ populacao: [1000], gasto: { ...g, inativos_cidadania: [null] } }, 0, 'prisoes'), null);
 });
 
 test('busca de municípios: sem acento, com sigla e pelos mais populosos', () => {

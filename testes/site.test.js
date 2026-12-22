@@ -208,7 +208,17 @@ async function textoSemFalhas(p, nome) {
         // Sem estado em destaque, a leitura fala do Brasil
         await p.selectOption('#es-uf', '');
         ok((await p.textContent('#es-leitura')).includes('Brasil:'), 'Brasil: sem estado em destaque, a leitura dos estados fala do Brasil');
-        // Gasto dos estados: as duas medidas e o estado em destaque
+        // Ano sem as mortes por intervenção: o estado fica sem posição; números frágeis levam asterisco e nota
+        await p.selectOption('#es-indicador', 'mvi');
+        await p.selectOption('#es-ano', '2018');
+        const barras = await p.textContent('#es-barras');
+        ok((barras.match(/sem as mortes por policiais/g) || []).length === 3, 'Brasil: em 2018, três estados ficam fora do ranking de mortes violentas');
+        ok(barras.includes('*') && (await p.textContent('#es-cautela')).includes('mortes a esclarecer'), 'Brasil: estados com muitas mortes a esclarecer têm asterisco e nota');
+        await p.selectOption('#es-indicador', 'latrocinio');
+        ok(await p.$eval('#es-cautela', (e) => e.hidden), 'Brasil: sem asterisco, a nota some');
+        // Gasto dos estados: a medida com prisões é a padrão; as outras e o estado em destaque
+        ok(await p.$eval('#ge-medida', (e) => e.value) === 'prisoes' && await p.locator('#ge-grafico svg circle.parcial').count() >= 2,
+          'Brasil: o gasto abre com as prisões e marca os antigos territórios');
         await p.selectOption('#ge-medida', 'total');
         ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'Brasil: gasto total dos estados tem pelo menos 25 pontos');
         await p.selectOption('#ge-uf', 'BA');

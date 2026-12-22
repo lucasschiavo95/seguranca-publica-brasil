@@ -1,7 +1,15 @@
 /* Gasto dos estados com segurança por habitante contra a taxa de mortes violentas (dispersão). */
-import { f0, f1, f2, listaE, maiorM, maiorF, mesBase, gastoPorHabitante, taxaMvi, UF_FORA_GASTO as FORA } from '../util.js';
+import { f0, f1, f2, listaE, maiorM, maiorF, mesBase, gastoPorHabitante, taxaMvi, UF_FORA_GASTO as FORA, UF_PARTE_UNIAO } from '../util.js';
 import { $, el, opcoes, mostrarDica, esconderDica, gradeY, larguraTextos, aoRedimensionar, baixarCSV, csvNum, tabela } from '../componentes.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+
+// Cada medida: como a frase a descreve e o título da coluna
+const OQUE = {
+  prisoes: 'com as prisões e sem as aposentadorias e pensões',
+  sem: 'sem contar prisões pagas em outra conta nem aposentadorias e pensões',
+  total: 'contando tudo o que o estado declara na função segurança pública',
+};
+const COLUNA = { prisoes: 'com prisões, sem aposentadorias', sem: 'só segurança, sem aposentadorias', total: 'total declarado' };
 
 export function gastoEstados(E) {
   const anos = E.anos;
@@ -26,7 +34,7 @@ export function gastoEstados(E) {
 
     // Leitura
     const d = pts.find((p) => p.u.sigla === foco);
-    const oQue = med === 'sem' ? 'sem contar aposentadorias e pensões' : 'contando tudo o que entra na função segurança pública';
+    const oQue = OQUE[med];
     const leitura = $('#ge-leitura');
     let extremos = '';
     if (pts.length) {
@@ -40,15 +48,16 @@ export function gastoEstados(E) {
       leitura.textContent = 'O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, e esse gasto não aparece nas contas do DF.';
     } else if (!d) {
       const g = gastoPorHabitante(E.ufs.find((u) => u.sigla === foco), i, med);
-      leitura.textContent = g == null ? `${nomeUf(E, foco)}: sem o gasto ${med === 'sem' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`
+      leitura.textContent = g == null ? `${nomeUf(E, foco)}: sem o gasto ${med !== 'total' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`
         : `Em ${ano}, ${nomeUf(E, foco)}: R$ ${f0(g)} por habitante com segurança, ${oQue}. Fica fora do gráfico porque os registros de mortes do ano estão incompletos. ${extremos}`;
     } else {
       leitura.replaceChildren(`Em ${ano}, ${d.u.nome}: `, el('b', { text: `R$ ${f0(d.g)} por habitante` }),
         ` com segurança, ${oQue}, o ${maiorM(posG(d))} gasto entre os ${pts.length} estados do gráfico. Taxa de mortes violentas: `,
-        el('b', { text: `${f1(d.t)} por 100 mil` }), `, a ${maiorF(posT(d))} entre eles. ${extremos}`);
+        el('b', { text: `${f1(d.t)} por 100 mil` }), `, a ${maiorF(posT(d))} entre eles. ${extremos}`,
+        UF_PARTE_UNIAO.includes(foco) ? ` A União paga parte dos policiais de ${d.u.nome}, e esse gasto não aparece aqui.` : '');
     }
     $('#ge-fora').textContent = 'Fora do gráfico: Distrito Federal (pago em grande parte pela União)' +
-      (semDado.length ? `; ${listaE(semDado)} (${med === 'sem' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'})` : '') +
+      (semDado.length ? `; ${listaE(semDado)} (${med !== 'total' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'})` : '') +
       (semMortes.length ? `; ${listaE(semMortes)} (registros de mortes incompletos no ano).` : '.');
 
     dispersao(pts, i, ano);
@@ -57,7 +66,7 @@ export function gastoEstados(E) {
     const linhas = E.ufs.map((u) => ({ u, g: gastoPorHabitante(u, i, med), t: taxaMvi(u, i) }))
       .sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
     tabela($('#ge-tabela'),
-      ['Estado', 'Gasto total (R$ bi)', 'Aposentadorias e pensões (R$ bi)', `Por habitante (${med === 'sem' ? 'sem aposentadorias' : 'total'})`, 'Mortes violentas por 100 mil'],
+      ['Estado', 'Segurança pública (R$ bi)', 'Aposentadorias e pensões nela (R$ bi)', 'Prisões e cidadania, em outras contas (R$ bi)', `Por habitante (${COLUNA[med]})`, 'Mortes violentas por 100 mil'],
       linhas.map((l) => {
         const gt = l.u.gasto, tot = gt.total[i], ina = gt.inativos[i];
         return {
@@ -65,6 +74,7 @@ export function gastoEstados(E) {
           celulas: [l.u.sigla === FORA ? `${l.u.nome} (fora do gráfico)` : l.u.nome,
             tot == null ? '—' : f2(tot / 1e9),
             tot == null ? '—' : ina == null ? 'não separável' : ina === 0 ? 'nenhuma' : `${f2(ina / 1e9)} (${f0(ina / tot * 100)}%)`,
+            gt.cidadania[i] == null || gt.custodia_outras[i] == null ? '—' : f2((gt.cidadania[i] + gt.custodia_outras[i]) / 1e9),
             l.g == null ? '—' : `R$ ${f0(l.g)}`,
             l.t == null ? '—' : f1(l.t)],
         };
@@ -100,6 +110,9 @@ export function gastoEstados(E) {
     g.append('circle').attr('r', (p) => (eh(p) ? 7 : 5))
       .style('fill', (p) => (eh(p) ? 'var(--destaque)' : 'var(--apagado)'))
       .style('opacity', (p) => (eh(p) ? 1 : 0.7));
+    // Antigos territórios: círculo vazado, porque a União paga parte dos policiais
+    g.filter((p) => UF_PARTE_UNIAO.includes(p.u.sigla)).select('circle').attr('class', 'parcial')
+      .style('stroke', (p) => (eh(p) ? 'var(--destaque)' : 'var(--texto-2)')).style('fill', 'var(--painel)').attr('stroke-width', 2).style('opacity', 1);
     // Rótulos: à direita do ponto; se bater em outro rótulo ou ponto, à esquerda, acima ou abaixo;
     // se não couber em nenhum lado, só na dica. O estado em destaque é posto primeiro e sempre aparece.
     const caixas = [], larg = 22, alt = 12;
@@ -131,10 +144,12 @@ export function gastoEstados(E) {
         const gt = p.u.gasto;
         const itens = [
           { texto: `Gasto por habitante: R$ ${f0(p.g)}` },
-          { texto: `Gasto total: R$ ${f2(gt.total[i] / 1e9)} bi` },
+          { texto: `Segurança pública: R$ ${f2(gt.total[i] / 1e9)} bi` },
         ];
+        if (selMed.value === 'prisoes') itens.push({ texto: `Prisões e cidadania, em outras contas: R$ ${f2((gt.cidadania[i] + gt.custodia_outras[i]) / 1e9)} bi` });
         if (gt.inativos[i]) itens.push({ texto: `Aposentadorias e pensões: R$ ${f2(gt.inativos[i] / 1e9)} bi (${f0(gt.inativos[i] / gt.total[i] * 100)}%)` });
         itens.push({ texto: `Mortes violentas: ${f1(p.t)} por 100 mil (${f0(p.u.valores.mvi[i])})` });
+        if (UF_PARTE_UNIAO.includes(p.u.sigla)) itens.push({ texto: 'A União paga parte dos policiais' });
         mostrarDica(ev, p.u.nome, itens);
       })
       .on('pointerleave', esconderDica);
@@ -154,11 +169,15 @@ export function gastoEstados(E) {
       const t = u.gasto.total[i], ina = u.gasto.inativos[i];
       if (t == null) return;
       linhas.push([a, u.sigla, u.nome, u.populacao[i], Math.round(t), ina == null ? '' : Math.round(ina),
-        ina == null ? '' : csvNum((t - ina) / u.populacao[i], 2), csvNum(t / u.populacao[i], 2),
+        u.gasto.cidadania[i] ?? '', u.gasto.inativos_cidadania[i] ?? '', u.gasto.custodia_outras[i] ?? '',
+        ...['prisoes', 'sem', 'total'].map((m) => { const g = gastoPorHabitante(u, i, m); return g == null ? '' : csvNum(g, 2); }),
         u.valores.mvi[i] ?? '', u.valores.mvi[i] == null ? '' : csvNum(taxaMvi(u, i), 2)]);
     });
-    baixarCSV('gasto_seguranca_estados.csv', ['ano', 'sigla', 'estado', 'populacao', `gasto_total_reais_${E.mes_base_ipca}`,
-      `aposentadorias_pensoes_reais_${E.mes_base_ipca}`, 'gasto_por_habitante_sem_aposentadorias', 'gasto_por_habitante_total',
+    baixarCSV('gasto_seguranca_estados.csv', ['ano', 'sigla', 'estado', 'populacao', `seguranca_publica_reais_${E.mes_base_ipca}`,
+      `aposentadorias_pensoes_reais_${E.mes_base_ipca}`, `direitos_da_cidadania_reais_${E.mes_base_ipca}`,
+      `aposentadorias_na_cidadania_reais_${E.mes_base_ipca}`, `custodia_em_outras_funcoes_reais_${E.mes_base_ipca}`,
+      'por_habitante_seguranca_e_prisoes_sem_aposentadorias',
+      'por_habitante_so_seguranca_sem_aposentadorias', 'por_habitante_total_declarado',
       'mortes_violentas', 'mortes_violentas_por_100_mil'], linhas);
   });
 }

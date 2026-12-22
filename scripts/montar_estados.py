@@ -204,17 +204,19 @@ def meses_da_serie(serie: dict, primeiro: int) -> list[str]:
 
 
 MSC_TOLERANCIA = 0.10
+LIMITE_CAUTELA = 0.15
 
 
 def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
     """Gasto de cada estado com segurança, em reais do último mês do IPCA: o total da função 06
-    (DCA) e, dele, as aposentadorias e pensões (MSC). Ano sem dado ou sem os 12 meses de IPCA
+    (DCA) e, dele, as aposentadorias e pensões (MSC); e o mesmo para a função 14 (cidadania), em
+    que muitos estados pagam os presídios, e a custódia lançada em outras funções. Ano sem dado ou sem os 12 meses de IPCA
     fica None. Vem de gasto_estados.py."""
     fator, mes_base = fatores_ipca(anos)
     dados = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
     saida = {}
     for cod, por_ano in dados.items():
-        total, inativos = [], []
+        total, inativos, cidadania, inativos14, custodia = [], [], [], [], []
         for a in anos:
             g = por_ano.get(str(a))
             ok = g is not None and a in fator
@@ -222,8 +224,30 @@ def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
             # A separação só vale se a MSC estiver completa: a soma dela a até 10% da DCA
             completa = ok and abs(sum(g[k] for k in PARTES_MSC) / g["dca"] - 1) <= MSC_TOLERANCIA
             inativos.append(round(g["inativos"] * fator[a]) if completa else None)
-        saida[SIGLAS[cod]] = {"total": total, "inativos": inativos}
+            cidadania.append(round(g["dca14"] * fator[a]) if ok else None)
+            # Na função 14, que é pequena, a sobra é medida contra o gasto das duas funções
+            completa14 = ok and abs(g["soma14"] - g["dca14"]) <= MSC_TOLERANCIA * (g["dca"] + g["dca14"])
+            inativos14.append(round(g["inativos14"] * fator[a]) if completa14 else None)
+            custodia.append(round(g["custodia_outras"] * fator[a]) if completa else None)
+        saida[SIGLAS[cod]] = {"total": total, "inativos": inativos, "cidadania": cidadania, "inativos_cidadania": inativos14, "custodia_outras": custodia}
     return saida, mes_base
+
+
+def cautelas(ufs: list[dict], anos: list[int]) -> dict:
+    """Números de um estado longe dos do Anuário do Fórum: {indicador: {uf: {ano: diferença}}}.
+    Longe: mais de 15% e de 10 casos. A tentativa de homicídio fica de fora, porque o Anuário
+    não soma as tentativas que o Sinesp publica à parte."""
+    anuario = json.loads((RAIZ / "dados" / "comparacao.json").read_text())["anuario"]
+    saida: dict = {}
+    for u in ufs:
+        for k, por_ano in anuario.get(u["sigla"], {}).items():
+            if k == "tentativa_homicidio" or k not in u["valores"]:
+                continue
+            for a, fonte in por_ano.items():
+                v = u["valores"][k][anos.index(int(a))] if int(a) in anos else None
+                if v is not None and fonte and abs(v / fonte - 1) > LIMITE_CAUTELA and abs(v - fonte) > 10:
+                    saida.setdefault(k, {}).setdefault(u["sigla"], {})[a] = round(v / fonte - 1, 3)
+    return saida
 
 
 def total_brasil(valores: list, faltam: float) -> int | None:
@@ -264,9 +288,10 @@ def main() -> None:
                     valores[k][j] = None
         sem_intervencao = [a for a, v, h in zip(anos, valores["morte_intervencao"], valores["homicidio"])
                            if v is None and h is not None]
-        # As mortes violentas desses anos somam zero mortes por intervenção: ficam abaixo do real
+        # As mortes violentas desses anos somam zero mortes por intervenção: não dá para comparar
         if sem_intervencao:
             avisos[uf] = sem_intervencao
+            valores["mvi"] = [None if a in sem_intervencao else v for a, v in zip(anos, valores["mvi"])]
         cod = next(c for c, s in SIGLAS.items() if s == uf)
         ufs.append({"sigla": uf, "nome": nomes[uf], "regiao": REGIOES[cod[0]],
                     "populacao": [pop[uf][a] for a in anos],
@@ -285,11 +310,13 @@ def main() -> None:
         "anos": anos,
         "indicadores": {k: {"nome": v[0], "unidade": v[1]} for k, v in INDICADORES.items()},
         "ufs": ufs, "brasil": brasil, "mes_base_ipca": mes_base,
-        # Estados e anos sem as mortes por intervenção informadas (as mortes violentas ficam abaixo do real)
+        # Estados e anos sem as mortes por intervenção informadas (as mortes violentas ficam em branco)
         "sem_intervencao": avisos,
         # Estados e anos em branco porque o Sinesp tem só parte dos registros, com os meses
         "incompletos": {uf: v for uf, v in por_ano.items() if v},
         "brasil_sem_agentes": sem_agentes,
+        # Números longe dos do Anuário do Fórum, para ler com cuidado
+        "cautela": cautelas(ufs, anos),
         "fontes": {"crimes": base["fonte"], "populacao": "IBGE, estimativas da população (SIDRA 6579); 2022 e 2023 interpolados",
                    "gasto": json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["fonte"],
                    "inflacao": "IBGE, IPCA número-índice (SIDRA 1737), média do ano trazida ao último mês"},
@@ -318,6 +345,13 @@ def mensal(serie: dict, meses: list[str], zerados: dict, incompletos: dict) -> N
                         d[k][i] = None
     brasil = {k: [None if any(ufs[uf][k][i] is None for uf in ufs) else sum(ufs[uf][k][i] for uf in ufs)
                   for i in range(len(meses))] for k in INDICADORES}
+    # Sem as mortes por intervenção no ano inteiro, as mortes violentas do estado não se comparam
+    for d in ufs.values():
+        for a in {m[:4] for m in meses}:
+            idx = [i for i, m in enumerate(meses) if m.startswith(a)]
+            if len(idx) == 12 and all(d["morte_intervencao"][i] is None for i in idx):
+                for i in idx:
+                    d["mvi"][i] = None
     # Meses não informados: nulos no estado. No fim da série, as mortes violentas do estado param junto
     # com as mortes por intervenção; as do Brasil não, porque falta só uma parte de um estado
     for uf, ks in zerados.items():

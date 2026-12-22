@@ -97,6 +97,7 @@
         <p class="leitura" id="es-leitura"></p>
         <h3 class="so-leitor">Ranking dos estados</h3>
         <div class="barras barras-uf" id="es-barras"></div>
+        <p class="sub" id="es-cautela" hidden></p>
         <div class="acoes">
           <button type="button" id="es-baixar">Baixar CSV de todos os anos</button>
           <button type="button" id="es-copiar">Copiar link desta comparação</button>
@@ -186,7 +187,7 @@
 
     <section id="gasto" class="secao">
       <h2>Quanto os estados gastam com segurança</h2>
-      <p class="sub">Despesa de cada governo estadual com segurança pública (polícias, bombeiros e outros), declarada ao Tesouro Nacional e corrigida pela inflação. A série completa do Rio de Janeiro, com a explicação do aumento de 2022, está na <a href="rj.html#gasto">página do RJ</a>.</p>
+      <p class="sub">Despesa de cada governo estadual com segurança pública (polícias, bombeiros e outros) e prisões, declarada ao Tesouro Nacional e corrigida pela inflação. A série completa do Rio de Janeiro, com a explicação do aumento de 2022, está na <a href="rj.html#gasto">página do RJ</a>.</p>
       <div class="painel" id="gasto-estados">
         <h3>Gasto por habitante e mortes violentas nos estados</h3>
         <p class="sub">Cada ponto é um estado: quanto o governo estadual gastou com segurança por habitante (em reais de hoje) e a taxa de mortes violentas intencionais no mesmo ano, com dados do Sinesp.</p>
@@ -199,8 +200,9 @@
           </label>
           <label class="campo">Gasto
             <select id="ge-medida">
-              <option value="sem" selected>Sem aposentadorias e pensões</option>
-              <option value="total">Total da função segurança pública</option>
+              <option value="prisoes" selected>Segurança e prisões, sem aposentadorias</option>
+              <option value="sem">Só segurança, sem aposentadorias</option>
+              <option value="total">Segurança com aposentadorias (total declarado)</option>
             </select>
           </label>
         </div>
@@ -214,7 +216,7 @@
           <summary>Ver os estados em tabela</summary>
           <div class="rolagem"><table id="ge-tabela"></table></div>
         </details>
-        <p class="aviso">Cada estado organiza o orçamento de um jeito. Em alguns, como Minas Gerais e Rondônia, as aposentadorias e pensões de policiais entram na segurança pública; na maioria, entram na previdência. Por isso o padrão é o gasto sem elas. As prisões também variam: Paraná e Minas Gerais, por exemplo, pagam essa despesa dentro da segurança, e São Paulo, a maior parte fora. O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, pelo Fundo Constitucional do DF, e não aparece nas contas do DF. No Amapá, em Roraima e em Rondônia, parte dos policiais também é paga pela União, como servidores dos antigos territórios. E gastar mais não reduz mortes por si só: o gráfico mostra onde cada estado está, não o efeito do gasto.</p>
+        <p class="aviso">Cada estado organiza o orçamento de um jeito, e a medida que já vem escolhida tira as duas maiores diferenças. As <b>aposentadorias e pensões</b> de policiais entram na segurança pública em alguns estados, como Minas Gerais e Rondônia, e na previdência na maioria: o site as desconta. As <b>prisões</b> entram na segurança em estados como Minas Gerais e Paraná, e em outra conta, a de Direitos da Cidadania, em estados como São Paulo e Santa Catarina: o site soma as duas. Essa segunda conta também traz outros gastos, como unidades para adolescentes infratores, direitos humanos e defesa do consumidor, que nem todos os estados separam. O Distrito Federal fica fora do gráfico, porque a maior parte das suas polícias e dos bombeiros é paga pela União. No Amapá, em Rondônia e em Roraima (círculos vazados), parte dos policiais também é paga pela União, e o gasto aparece menor do que é. E gastar mais não reduz mortes por si só: o gráfico mostra onde cada estado está, não o efeito do gasto.</p>
       </div>
     </section>
 

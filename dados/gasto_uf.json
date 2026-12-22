@@ -1,1948 +1,2704 @@
 {
- "fonte": "SICONFI/Tesouro Nacional: DCA Anexo I-E e Matriz de Saldos Contábeis (MSCC) de dezembro, função 06, despesa liquidada, governos estaduais",
+ "fonte": "SICONFI/Tesouro Nacional: DCA Anexo I-E e Matriz de Saldos Contábeis (MSCC) de dezembro, funções 06 e 14, despesa liquidada, governos estaduais",
  "ufs": {
   "11": {
    "2019": {
     "dca": 813715399.14,
     "empenhada": 827396929.39,
+    "dca14": 527101.48,
     "ativos": 635351672.46,
     "inativos": 1901.26,
     "custeio": 146836641.59,
     "investimento": 16016699.37,
     "outros": 0.0,
-    "intra": 75538956.31
+    "intra": 75538956.31,
+    "soma14": 527101.48,
+    "inativos14": 0.0,
+    "custodia_outras": 66772968.87
    },
    "2020": {
     "dca": 971864351.59,
     "empenhada": 999043935.87,
+    "dca14": 227142385.36,
     "ativos": 639148970.05,
     "inativos": 172344199.3,
     "custeio": 138840288.05,
     "investimento": 6947529.5,
     "outros": 0.0,
-    "intra": 27421791.1
+    "intra": 27421791.1,
+    "soma14": 225400546.95,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1039152456.91,
     "empenhada": 1183086256.5,
+    "dca14": 239450520.03,
     "ativos": 625263490.09,
     "inativos": 189572631.59,
     "custeio": 194654514.03,
     "investimento": 15827992.66,
     "outros": 0.0,
-    "intra": 34171719.95
+    "intra": 34171719.95,
+    "soma14": 238147001.53,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 1483588503.9,
     "empenhada": 1601303839.05,
+    "dca14": 307538506.14,
     "ativos": 882021083.34,
     "inativos": 237230359.71,
     "custeio": 323124144.67,
     "investimento": 37406745.2,
     "outros": 0.0,
-    "intra": 53626127.43
+    "intra": 53626127.43,
+    "soma14": 307443760.53,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 1558579692.49,
     "empenhada": 1687498709.44,
+    "dca14": 350056132.55,
     "ativos": 937048961.03,
     "inativos": 255969662.01,
     "custeio": 327662869.52,
     "investimento": 32420927.25,
     "outros": 0.0,
-    "intra": 49705573.8
+    "intra": 49705573.8,
+    "soma14": 349787420.22,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 1807641550.45,
     "empenhada": 1951027997.24,
+    "dca14": 382484005.08,
     "ativos": 1023830440.46,
     "inativos": 318401974.03,
     "custeio": 408508378.8,
     "investimento": 47457440.32,
     "outros": 0.0,
-    "intra": 54797424.53
+    "intra": 54797424.53,
+    "soma14": 382222666.47,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 2108588299.78,
     "empenhada": 2315043305.71,
+    "dca14": 464223888.84,
     "ativos": 1207486262.73,
     "inativos": 396834395.37,
     "custeio": 470800322.09,
     "investimento": 28639632.22,
     "outros": 0.0,
-    "intra": 71191772.49
+    "intra": 71191772.49,
+    "soma14": 464223582.06,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "12": {
    "2019": {
     "dca": 660178009.42,
     "empenhada": 671018638.19,
+    "dca14": 60902980.93,
     "ativos": 574448890.56,
     "inativos": 1049.6,
     "custeio": 69707050.62,
     "investimento": 16021018.64,
     "outros": 0.0,
-    "intra": 73373589.09
+    "intra": 73373589.09,
+    "soma14": 60902980.93,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 481239719.07,
     "empenhada": 493753295.05,
+    "dca14": 230820874.61,
     "ativos": 445833971.29,
     "inativos": 583.44,
     "custeio": 28644883.23,
     "investimento": 6760281.11,
     "outros": 0.0,
-    "intra": 54791802.59
+    "intra": 54791802.59,
+    "soma14": 230820874.61,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 542440176.63,
     "empenhada": 572331097.83,
+    "dca14": 227963336.3,
     "ativos": 471363169.91,
     "inativos": 615.24,
     "custeio": 49808181.2,
     "investimento": 21268210.28,
     "outros": 0.0,
-    "intra": 56691077.88
+    "intra": 56691077.88,
+    "soma14": 227963336.3,
+    "inativos14": 5.13,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 929907362.4,
     "empenhada": 974366892.28,
+    "dca14": 25776631.92,
     "ativos": 663502539.74,
     "inativos": 0.0,
     "custeio": 209200010.15,
     "investimento": 57204812.51,
     "outros": 0.0,
-    "intra": 84505173.66
+    "intra": 84505173.66,
+    "soma14": 25776631.92,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 1020473939.2,
     "empenhada": 1049042082.04,
+    "dca14": 29684422.88,
     "ativos": 706465524.96,
     "inativos": 0.0,
     "custeio": 257555648.54,
     "investimento": 56452765.7,
     "outros": 0.0,
-    "intra": 89439226.68
+    "intra": 89439226.68,
+    "soma14": 29684422.88,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 1091202543.64,
     "empenhada": 1147902086.55,
+    "dca14": 67394756.16,
     "ativos": 756221370.63,
     "inativos": 0.0,
     "custeio": 287182481.46,
     "investimento": 26425305.37,
     "outros": 0.0,
-    "intra": 94796453.51
+    "intra": 94796453.51,
+    "soma14": 63006283.51,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 1217435052.91,
     "empenhada": 1314636212.71,
+    "dca14": 76511559.96,
     "ativos": 805077032.69,
     "inativos": 0.0,
     "custeio": 311570330.79,
     "investimento": 68314618.03,
     "outros": 0.0,
-    "intra": 176323950.88
+    "intra": 176323950.88,
+    "soma14": 74711776.94,
+    "inativos14": 0.0,
+    "custodia_outras": 20000.0
    }
   },
   "13": {
    "2019": {
     "dca": 2011381251.93,
     "empenhada": 2042848402.48,
+    "dca14": 462289740.5,
     "ativos": 1615850163.81,
     "inativos": 226.74,
     "custeio": 390720878.22,
     "investimento": 4809983.16,
     "outros": 0.0,
-    "intra": 242982861.61
+    "intra": 242982861.61,
+    "soma14": 462289740.5,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 2068375322.94,
     "empenhada": 2101446656.49,
+    "dca14": 638849255.92,
     "ativos": 1645186605.47,
     "inativos": 48.62,
     "custeio": 418971372.74,
     "investimento": 4217296.11,
     "outros": 0.0,
-    "intra": 140995587.14
+    "intra": 140995587.14,
+    "soma14": 638849255.92,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 2276422104.83,
     "empenhada": 2364171895.48,
+    "dca14": 803330272.55,
     "ativos": 1785866060.25,
     "inativos": 0.0,
     "custeio": 470316844.63,
     "investimento": 20192305.02,
     "outros": 0.0,
-    "intra": 102935829.32
+    "intra": 102935829.32,
+    "soma14": 803005432.39,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 2601261750.58,
     "empenhada": 2662045997.71,
+    "dca14": 875187183.32,
     "ativos": 1983582184.19,
     "inativos": 0.0,
     "custeio": 554934074.04,
     "investimento": 33487983.43,
     "outros": 0.0,
-    "intra": 112909654.34
+    "intra": 112909654.34,
+    "soma14": 842058261.74,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 2641795841.98,
     "empenhada": 2685506977.48,
+    "dca14": 868712508.67,
     "ativos": 2030899182.29,
     "inativos": 0.0,
     "custeio": 598234826.77,
     "investimento": 10753414.59,
     "outros": 0.0,
-    "intra": 110153039.49
+    "intra": 110153039.49,
+    "soma14": 862638354.75,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 2964407513.78,
     "empenhada": 3062158777.27,
+    "dca14": 1026896469.96,
     "ativos": 2194808838.72,
     "inativos": 0.0,
     "custeio": 741195291.22,
     "investimento": 25954261.53,
     "outros": 0.0,
-    "intra": 117688892.69
+    "intra": 117688892.69,
+    "soma14": 1025838344.87,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 3308853720.15,
     "empenhada": 3409428830.14,
+    "dca14": 963813085.69,
     "ativos": 2427121720.32,
     "inativos": 0.0,
     "custeio": 845189681.01,
     "investimento": 20848500.3,
     "outros": 0.0,
-    "intra": 126673914.33
+    "intra": 126673914.33,
+    "soma14": 954194174.85,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "14": {
    "2019": {
     "dca": 271890053.55,
     "empenhada": 279229730.97,
+    "dca14": 122910148,
     "ativos": 0.0,
     "inativos": 0.0,
     "custeio": 0.0,
     "investimento": 0.0,
     "outros": 261999221.64,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 121426041.51,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 378960087.16,
     "empenhada": 391178398.82,
+    "dca14": 124350457.15,
     "ativos": 321237665.82,
     "inativos": 0.0,
     "custeio": 55576470.65,
     "investimento": 1510186.18,
     "outros": 0.0,
-    "intra": 35325481.6
+    "intra": 35325481.6,
+    "soma14": 124006406.36,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 477594797.33,
     "empenhada": 512428811.81,
+    "dca14": 132946401.23,
     "ativos": 377781780.68,
     "inativos": 0.0,
     "custeio": 82691532.0,
     "investimento": 16834942.84,
     "outros": 0.0,
-    "intra": 39980740.88
+    "intra": 39980740.88,
+    "soma14": 132734339.56,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 588909722.01,
     "empenhada": 634471576.06,
+    "dca14": 178706563.93,
     "ativos": 0.0,
     "inativos": 0.0,
     "custeio": 0.0,
     "investimento": 0.0,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 0.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 705746482.86,
     "empenhada": 746229863.97,
+    "dca14": 206920307.99,
     "ativos": 546611665.47,
     "inativos": 0.0,
     "custeio": 131200374.47,
     "investimento": 25783326.97,
     "outros": 0.0,
-    "intra": 55732896.85
+    "intra": 55732896.85,
+    "soma14": 205565459.84,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 766040281.38,
     "empenhada": 814158010.5,
+    "dca14": 226683730.41,
     "ativos": 619218668.28,
     "inativos": 0.0,
     "custeio": 135021906.76,
     "investimento": 10717499.62,
     "outros": 0.0,
-    "intra": 63185187.58
+    "intra": 63185187.58,
+    "soma14": 225373510.97,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 947403072.7,
     "empenhada": 1022756117.05,
+    "dca14": 249531045.68,
     "ativos": 776705370.2,
     "inativos": 0.0,
     "custeio": 151572147.85,
     "investimento": 17923636.09,
     "outros": 0.0,
-    "intra": 80640040.46
+    "intra": 80640040.46,
+    "soma14": 247662835.05,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "15": {
    "2019": {
     "dca": 2832033196.54,
     "empenhada": 2851852644.2,
+    "dca14": 44565280.42,
     "ativos": 1905993837.23,
     "inativos": 0.0,
     "custeio": 865757785.29,
     "investimento": 60281574.02,
     "outros": 0.0,
-    "intra": 18499008.46
+    "intra": 18499008.46,
+    "soma14": 44565280.42,
+    "inativos14": 0.0,
+    "custodia_outras": 195493708.43
    },
    "2020": {
     "dca": 2952598687.52,
     "empenhada": 2966553398.06,
+    "dca14": 49301722.32,
     "ativos": 1949876165.39,
     "inativos": 0.0,
     "custeio": 951482820.65,
     "investimento": 51239701.48,
     "outros": 0.0,
-    "intra": 20434342.46
+    "intra": 20434342.46,
+    "soma14": 49301722.32,
+    "inativos14": 0.0,
+    "custodia_outras": 183112130.11
    },
    "2021": {
     "dca": 3229269412.76,
     "empenhada": 3271815736.21,
+    "dca14": 110104769.89,
     "ativos": 2037779528.5,
     "inativos": 0.0,
     "custeio": 1088294455.52,
     "investimento": 103195428.74,
     "outros": 0.0,
-    "intra": 21979403.33
+    "intra": 21979403.33,
+    "soma14": 110104769.89,
+    "inativos14": 0.0,
+    "custodia_outras": 215339973.86
    },
    "2022": {
     "dca": 4056231178.34,
     "empenhada": 4103685252.74,
+    "dca14": 142958514.78,
     "ativos": 2418146857.81,
     "inativos": 0.0,
     "custeio": 1438730688.17,
     "investimento": 199353632.36,
     "outros": 0.0,
-    "intra": 24839637.18
+    "intra": 24839637.18,
+    "soma14": 142958514.78,
+    "inativos14": 0.0,
+    "custodia_outras": 230109085.29
    },
    "2023": {
     "dca": 4718838963.13,
     "empenhada": 4761325767.27,
+    "dca14": 172776994.39,
     "ativos": 2731327695.98,
     "inativos": 0.0,
     "custeio": 1751710061.86,
     "investimento": 235801205.29,
     "outros": 0.0,
-    "intra": 32157328.68
+    "intra": 32157328.68,
+    "soma14": 172776994.39,
+    "inativos14": 0.0,
+    "custodia_outras": 228226551.23
    },
    "2024": {
     "dca": 5289023439.28,
     "empenhada": 5297321965.1,
+    "dca14": 245815256.03,
     "ativos": 2888427253.87,
     "inativos": 0.0,
     "custeio": 2024275863.53,
     "investimento": 336007323.63,
     "outros": 0.0,
-    "intra": 31364989.89
+    "intra": 31364989.89,
+    "soma14": 245614708.69,
+    "inativos14": 0.0,
+    "custodia_outras": 173777854.5
    },
    "2025": {
     "dca": 5481472865.04,
     "empenhada": 5493707209.06,
+    "dca14": 317391637.56,
     "ativos": 2859145223.6,
     "inativos": 0.0,
     "custeio": 2341489036.91,
     "investimento": 266822256.39,
     "outros": 0.0,
-    "intra": 48608533.59
+    "intra": 48608533.59,
+    "soma14": 313357061.11,
+    "inativos14": 0.0,
+    "custodia_outras": 239750286.86
    }
   },
   "16": {
    "2019": {
     "dca": 552215231.77,
     "empenhada": 587497275.57,
+    "dca14": 19199780.12,
     "ativos": 511295966.58,
     "inativos": 547858.49,
     "custeio": 20149087.93,
     "investimento": 20222318.77,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 19199780.12,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 722548985.65,
     "empenhada": 752245899.86,
+    "dca14": 17249640.18,
     "ativos": 677056908.22,
     "inativos": 630853.66,
     "custeio": 30336452.05,
     "investimento": 14524771.72,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 17249640.18,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 720583076.55,
     "empenhada": 749172351.56,
+    "dca14": 18967049.78,
     "ativos": 678112722.09,
     "inativos": 4743026.39,
     "custeio": 30205166.19,
     "investimento": 7522161.88,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 18967049.78,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 878492078.71,
     "empenhada": 907088653.91,
+    "dca14": 33861044.19,
     "ativos": 674582155.99,
     "inativos": 8310080.73,
     "custeio": 40194247.76,
     "investimento": 25261372.48,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 31375098.59,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 930140168.2,
     "empenhada": 964346261.09,
+    "dca14": 30228113.76,
     "ativos": 811759748.62,
     "inativos": 13054224.91,
     "custeio": 43748925.95,
     "investimento": 13640936.76,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 30039792.92,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 1048091062.13,
     "empenhada": 1088016032.95,
+    "dca14": 83484487.69,
     "ativos": 940084210.04,
     "inativos": 12592890.78,
     "custeio": 48916819.62,
     "investimento": 13492702.72,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 81433152.33,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 1117275244.43,
     "empenhada": 1168300960.04,
+    "dca14": 122561934.46,
     "ativos": 805361673.84,
     "inativos": 9355069.73,
     "custeio": 62547328.27,
     "investimento": 66681483.71,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 117829261.34,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "17": {
    "2019": {
     "dca": 1070221091.23,
     "empenhada": 1084362865.73,
+    "dca14": 206946610.08,
     "ativos": 982708031.84,
     "inativos": 61620.3,
     "custeio": 82355840.28,
     "investimento": 5095598.81,
     "outros": 0.0,
-    "intra": 11396742.03
+    "intra": 11396742.03,
+    "soma14": 206946610.08,
+    "inativos14": 2296.0,
+    "custodia_outras": 2153261.89
    },
    "2020": {
     "dca": 1044000277.1,
     "empenhada": 1059726411.65,
+    "dca14": 222952677.4,
     "ativos": 937741124.2,
     "inativos": 122307.18,
     "custeio": 97620561.63,
     "investimento": 8516284.09,
     "outros": 0.0,
-    "intra": 79884164.7
+    "intra": 79884164.7,
+    "soma14": 222952677.4,
+    "inativos14": 583.44,
+    "custodia_outras": 1563162.11
    },
    "2021": {
     "dca": 1022460831.98,
     "empenhada": 1053447485.23,
+    "dca14": 226517754.21,
     "ativos": 914580618.85,
     "inativos": 125547.96,
     "custeio": 87304706.51,
     "investimento": 11095353.89,
     "outros": 0.0,
-    "intra": 98011612.84
+    "intra": 98011612.84,
+    "soma14": 225345393.73,
+    "inativos14": 0.0,
+    "custodia_outras": 2969717.86
    },
    "2022": {
     "dca": 1121375003.03,
     "empenhada": 1149665495.72,
+    "dca14": 278302082.08,
     "ativos": 979538623.37,
     "inativos": 138380.13,
     "custeio": 121412548.0,
     "investimento": 17489622.13,
     "outros": 0.0,
-    "intra": 314308338.14
+    "intra": 314308338.14,
+    "soma14": 277123384.25,
+    "inativos14": 0.0,
+    "custodia_outras": 2887658.77
    },
    "2023": {
     "dca": 1264758059.02,
     "empenhada": 1305152526.33,
+    "dca14": 313699984.06,
     "ativos": 1107588313.27,
     "inativos": 137762.1,
     "custeio": 139524168.59,
     "investimento": 14916362.42,
     "outros": 0.0,
-    "intra": 253190489.01
+    "intra": 253190489.01,
+    "soma14": 298450163.27,
+    "inativos14": 0.0,
+    "custodia_outras": 7501725.22
    },
    "2024": {
     "dca": 1413511634.15,
     "empenhada": 1464464884.99,
+    "dca14": 333901640.97,
     "ativos": 1159526444.28,
     "inativos": 139932.0,
     "custeio": 204805178.83,
     "investimento": 7923531.79,
     "outros": 0.0,
-    "intra": 263113660.47
+    "intra": 263113660.47,
+    "soma14": 327484511.56,
+    "inativos14": 0.0,
+    "custodia_outras": 3356607.81
    },
    "2025": {
     "dca": 1435579042.12,
     "empenhada": 1524204661.47,
+    "dca14": 358351730.82,
     "ativos": 1187994502.83,
     "inativos": 143323.92,
     "custeio": 211804651.12,
     "investimento": 16994860.17,
     "outros": 0.0,
-    "intra": 282437907.12
+    "intra": 282437907.12,
+    "soma14": 346321070.66,
+    "inativos14": 40986.0,
+    "custodia_outras": 3368993.57
    }
   },
   "21": {
    "2019": {
     "dca": 1916301001.3,
     "empenhada": 1941309439.98,
+    "dca14": 468011917.88,
     "ativos": 28109271.47,
     "inativos": 10714.29,
     "custeio": 12791776.9,
     "investimento": 0.0,
     "outros": 674.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 31071227.6,
+    "inativos14": 2346.24,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 1886936865.81,
     "empenhada": 1958580702.29,
+    "dca14": 468650320.37,
     "ativos": 1534510255.11,
     "inativos": 67892.61,
     "custeio": 338742587.34,
     "investimento": 9453346.83,
     "outros": 0.0,
-    "intra": 4196926.86
+    "intra": 4196926.86,
+    "soma14": 464776342.89,
+    "inativos14": 14767.76,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1897050096.54,
     "empenhada": 1980444257.46,
+    "dca14": 547889142.42,
     "ativos": 1531498340.82,
     "inativos": 0.0,
     "custeio": 360871958.03,
     "investimento": 4688683.76,
     "outros": 0.0,
-    "intra": 4874534.74
+    "intra": 4874534.74,
+    "soma14": 547919855.63,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 2046619327.98,
     "empenhada": 2062110314.84,
+    "dca14": 590839758.8,
     "ativos": 1645920688.29,
     "inativos": 0.0,
     "custeio": 348703225.77,
     "investimento": 7627101.18,
     "outros": 0.0,
-    "intra": 4507970.34
+    "intra": 4507970.34,
+    "soma14": 577077264.45,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 2096734987.31,
     "empenhada": 2129928153.39,
+    "dca14": 582728080.12,
     "ativos": 1660032170.75,
     "inativos": 0.0,
     "custeio": 421177147.28,
     "investimento": 15525669.28,
     "outros": 0.0,
-    "intra": 7731933.68
+    "intra": 7731933.68,
+    "soma14": 582728080.12,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 2207088688.29,
     "empenhada": 2225742302.9,
+    "dca14": 674570204.11,
     "ativos": 1743666894.24,
     "inativos": 0.0,
     "custeio": 438195705.17,
     "investimento": 18525716.89,
     "outros": 0.0,
-    "intra": 5235621.78
+    "intra": 5235621.78,
+    "soma14": 673109577.05,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 2357732611.13,
     "empenhada": 2455979260.09,
+    "dca14": 777077000.84,
     "ativos": 1915677191.36,
     "inativos": 0.0,
     "custeio": 420978077.45,
     "investimento": 15296173.3,
     "outros": 0.0,
-    "intra": 5764489.66
+    "intra": 5764489.66,
+    "soma14": 769089281.78,
+    "inativos14": 397.78,
+    "custodia_outras": 0.0
    }
   },
   "22": {
    "2019": {
     "dca": 851089755.17,
     "empenhada": 865498149.44,
+    "dca14": 60068650.19,
     "ativos": 722281605.96,
     "inativos": 0.0,
     "custeio": 119506989.43,
     "investimento": 9301159.78,
     "outros": 0.0,
-    "intra": 181906404.31
+    "intra": 181906404.31,
+    "soma14": 60068650.19,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 778257959.88,
     "empenhada": 785831782.84,
+    "dca14": 54218402.8,
     "ativos": 604908878.76,
     "inativos": 0.0,
     "custeio": 151979678.24,
     "investimento": 21369402.88,
     "outros": 0.0,
-    "intra": 130577357.13
+    "intra": 130577357.13,
+    "soma14": 54218402.8,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 805179449.32,
     "empenhada": 842460537.58,
+    "dca14": 61876515.19,
     "ativos": 623501452.32,
     "inativos": 0.0,
     "custeio": 152016626.6,
     "investimento": 29661370.4,
     "outros": 0.0,
-    "intra": 166292917.24
+    "intra": 166292917.24,
+    "soma14": 61876515.19,
+    "inativos14": 0.0,
+    "custodia_outras": 115437.31
    },
    "2022": {
     "dca": 957023498.46,
     "empenhada": 999571783.2,
+    "dca14": 87570453.15,
     "ativos": 680594344.26,
     "inativos": 0.0,
     "custeio": 171702522.88,
     "investimento": 80974769.86,
     "outros": 0.0,
-    "intra": 159471012.73
+    "intra": 159471012.73,
+    "soma14": 85660088.74,
+    "inativos14": 0.0,
+    "custodia_outras": 133062.39
    },
    "2023": {
     "dca": 1068544224.81,
     "empenhada": 1196780926.58,
+    "dca14": 122146385.21,
     "ativos": 755194075.42,
     "inativos": 0.0,
     "custeio": 204676458.24,
     "investimento": 49454067.61,
     "outros": 0.0,
-    "intra": 168624769.79
+    "intra": 168624769.79,
+    "soma14": 117097362.52,
+    "inativos14": 0.0,
+    "custodia_outras": 107749.69
    },
    "2024": {
     "dca": 1634489939.24,
     "empenhada": 1706993546.14,
+    "dca14": 45392979.48,
     "ativos": 1030610622.1,
     "inativos": 0.0,
     "custeio": 353717039.59,
     "investimento": 174571486.75,
     "outros": 0.0,
-    "intra": 201835175.35
+    "intra": 201835175.35,
+    "soma14": 45311202.32,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 1897196008.81,
     "empenhada": 1968856754.64,
+    "dca14": 55188673.04,
     "ativos": 1200658555.47,
     "inativos": 0.0,
     "custeio": 408222241.87,
     "investimento": 242359536.11,
     "outros": 0.0,
-    "intra": 245453330.62
+    "intra": 245453330.62,
+    "soma14": 54762018.18,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "23": {
    "2019": {
     "dca": 2698889557.46,
     "empenhada": 2753910574.12,
+    "dca14": 771124545.9,
     "ativos": 0.0,
     "inativos": 0.0,
     "custeio": 0.0,
     "investimento": 0.0,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 0.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 2972428596.5,
     "empenhada": 3045582668.99,
+    "dca14": 229819780.94,
     "ativos": 0.0,
     "inativos": 0.0,
     "custeio": 0.0,
     "investimento": 0.0,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 0.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 3186393887.75,
     "empenhada": 3335783586.99,
+    "dca14": 259340662.54,
     "ativos": 0.0,
     "inativos": 0.0,
     "custeio": 0.0,
     "investimento": 0.0,
     "outros": 0.0,
-    "intra": 0.0
+    "intra": 0.0,
+    "soma14": 0.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 4076369554.38,
     "empenhada": 4186299676.85,
+    "dca14": 325421328.42,
     "ativos": 3080781355.36,
     "inativos": 0.0,
     "custeio": 856296077.93,
     "investimento": 131820541.53,
     "outros": 23910226.07,
-    "intra": 552638138.78
+    "intra": 552638138.78,
+    "soma14": 325056164.03,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 4470803652.35,
     "empenhada": 4630187430.41,
+    "dca14": 367930508.44,
     "ativos": 3437500573.96,
     "inativos": 0.0,
     "custeio": 883444537.87,
     "investimento": 108037603.44,
     "outros": 0.0,
-    "intra": 669586158.01
+    "intra": 669586158.01,
+    "soma14": 366858782.92,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 4685759577.95,
     "empenhada": 4830056181.75,
+    "dca14": 465074928.97,
     "ativos": 3767017813.08,
     "inativos": 0.0,
     "custeio": 787874466.13,
     "investimento": 124990101.98,
     "outros": 0.0,
-    "intra": 806573552.01
+    "intra": 806573552.01,
+    "soma14": 463697431.71,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 5225610147.55,
     "empenhada": 5405560379.25,
+    "dca14": 575728304.02,
     "ativos": 4231633951.58,
     "inativos": 0.0,
     "custeio": 880699581.4,
     "investimento": 109647526.5,
     "outros": 0.0,
-    "intra": 936623332.93
+    "intra": 936623332.93,
+    "soma14": 575115830.15,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "24": {
    "2019": {
     "dca": 1090534387.19,
     "empenhada": 1166227539.68,
+    "dca14": 195718610.01,
     "ativos": 899646814.25,
     "inativos": 175733.53,
     "custeio": 155887152.04,
     "investimento": 14152935.31,
     "outros": 0.0,
-    "intra": 202769672.54
+    "intra": 202769672.54,
+    "soma14": 195711134.01,
+    "inativos14": 2865.52,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 1024288412.7,
     "empenhada": 1038218393.89,
+    "dca14": 198338656.85,
     "ativos": 878190258.41,
     "inativos": 179614.16,
     "custeio": 119870983.75,
     "investimento": 26047556.38,
     "outros": 0.0,
-    "intra": 201904248.72
+    "intra": 201904248.72,
+    "soma14": 198338656.85,
+    "inativos14": 9691.2,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1186634040.14,
     "empenhada": 1231440100.44,
+    "dca14": 234303343.39,
     "ativos": 1018192303.21,
     "inativos": 113594.18,
     "custeio": 140327204.02,
     "investimento": 28000938.73,
     "outros": 0.0,
-    "intra": 229904681.62
+    "intra": 229904681.62,
+    "soma14": 234303343.39,
+    "inativos14": 14919.57,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 1347601639.86,
     "empenhada": 1393230138.76,
+    "dca14": 274485072.15,
     "ativos": 1066142712.69,
     "inativos": 0.0,
     "custeio": 176341122.56,
     "investimento": 26041178.18,
     "outros": 0.0,
-    "intra": 238087421.85
+    "intra": 238087421.85,
+    "soma14": 257256763.26,
+    "inativos14": 952.72,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 2305933981.19,
     "empenhada": 2352159151.82,
+    "dca14": 303411622.51,
     "ativos": 1236973389.77,
     "inativos": 757275478.42,
     "custeio": 189057536.43,
     "investimento": 36984970.14,
     "outros": 0.0,
-    "intra": 76840817.77
+    "intra": 76840817.77,
+    "soma14": 284087191.82,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 2377464823.31,
     "empenhada": 2409718513.39,
+    "dca14": 320252754.12,
     "ativos": 1292430592.91,
     "inativos": 747063230.26,
     "custeio": 244871153.36,
     "investimento": 39440794.69,
     "outros": 0.0,
-    "intra": 83076199.09
+    "intra": 83076199.09,
+    "soma14": 296962434.8,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 1888102012.41,
     "empenhada": 1964047706.45,
+    "dca14": 364829678.24,
     "ativos": 1533393429.12,
     "inativos": 0.0,
     "custeio": 260505925.62,
     "investimento": 49190722.28,
     "outros": 0.0,
-    "intra": 89208349.88
+    "intra": 89208349.88,
+    "soma14": 349844546.55,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "25": {
    "2019": {
     "dca": 1330366298.34,
     "empenhada": 1343103094.15,
+    "dca14": 170590744.31,
     "ativos": 944495222.6,
     "inativos": 6888.0,
     "custeio": 358899717.89,
     "investimento": 18550206.2,
     "outros": 0.0,
-    "intra": 104921550.07
+    "intra": 104921550.07,
+    "soma14": 163383282.72,
+    "inativos14": 13480.8,
+    "custodia_outras": 550850.19
    },
    "2020": {
     "dca": 1398735056.95,
     "empenhada": 1417591703.65,
+    "dca14": 178662204.68,
     "ativos": 1044789229.43,
     "inativos": 0.0,
     "custeio": 345208466.1,
     "investimento": 7077122.05,
     "outros": 0.0,
-    "intra": 98207853.36
+    "intra": 98207853.36,
+    "soma14": 170172920.97,
+    "inativos14": 0.0,
+    "custodia_outras": 5735389.72
    },
    "2021": {
     "dca": 1433380830.3,
     "empenhada": 1465463217.01,
+    "dca14": 195627440.26,
     "ativos": 1073858231.85,
     "inativos": 0.0,
     "custeio": 353062427.51,
     "investimento": 6460170.94,
     "outros": 0.0,
-    "intra": 118037104.8
+    "intra": 118037104.8,
+    "soma14": 195627440.26,
+    "inativos14": 0.0,
+    "custodia_outras": 5557750.93
    },
    "2022": {
     "dca": 1756622202.34,
     "empenhada": 1780596385.62,
+    "dca14": 236212696.16,
     "ativos": 1310958470.96,
     "inativos": 0.0,
     "custeio": 406946994.33,
     "investimento": 38716737.05,
     "outros": 0.0,
-    "intra": 152581174.93
+    "intra": 152581174.93,
+    "soma14": 236212696.16,
+    "inativos14": 0.0,
+    "custodia_outras": 5207132.58
    },
    "2023": {
     "dca": 1866161521.13,
     "empenhada": 1933204130.55,
+    "dca14": 272408151.27,
     "ativos": 1391187415.74,
     "inativos": 0.0,
     "custeio": 440201672.94,
     "investimento": 34772432.45,
     "outros": 0.0,
-    "intra": 168800038.82
+    "intra": 168800038.82,
+    "soma14": 272408151.27,
+    "inativos14": 0.0,
+    "custodia_outras": 5295899.45
    },
    "2024": {
     "dca": 2074315646.91,
     "empenhada": 2093096698.93,
+    "dca14": 322811502.59,
     "ativos": 1577689259.16,
     "inativos": 0.0,
     "custeio": 455911940.63,
     "investimento": 25525127.31,
     "outros": 0.0,
-    "intra": 196467461.09
+    "intra": 196467461.09,
+    "soma14": 322601900.63,
+    "inativos14": 0.0,
+    "custodia_outras": 831835.02
    },
    "2025": {
     "dca": 2366332467.24,
     "empenhada": 2456630800.78,
+    "dca14": 328823042.62,
     "ativos": 1770059204.35,
     "inativos": 0.0,
     "custeio": 532819564.93,
     "investimento": 62369291.74,
     "outros": 0.0,
-    "intra": 236452276.4
+    "intra": 236452276.4,
+    "soma14": 328613685.61,
+    "inativos14": 0.0,
+    "custodia_outras": 848281.52
    }
   },
   "26": {
    "2019": {
     "dca": 2892252835.04,
     "empenhada": 2892252835.04,
+    "dca14": 1230120236.43,
     "ativos": 2323286345.01,
     "inativos": 11414.4,
     "custeio": 553354778.65,
     "investimento": 15600296.98,
     "outros": 0.0,
-    "intra": 690032903.96
+    "intra": 690032903.96,
+    "soma14": 1230120236.43,
+    "inativos14": 9933.37,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 2880151335.77,
     "empenhada": 2880151335.77,
+    "dca14": 1201723926.49,
     "ativos": 2266451478.55,
     "inativos": 0.0,
     "custeio": 608624584.91,
     "investimento": 5075272.31,
     "outros": 0.0,
-    "intra": 590708757.83
+    "intra": 590708757.83,
+    "soma14": 1201723926.49,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 2884598185.52,
     "empenhada": 2884598185.52,
+    "dca14": 1359006719.42,
     "ativos": 2195552993.59,
     "inativos": 0.0,
     "custeio": 632989630.41,
     "investimento": 56055561.52,
     "outros": 0.0,
-    "intra": 186036676.67
+    "intra": 186036676.67,
+    "soma14": 1359006719.42,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 3320671005.89,
     "empenhada": 3320671005.89,
+    "dca14": 1530997707.72,
     "ativos": 2528421377.91,
     "inativos": 0.0,
     "custeio": 722930788.26,
     "investimento": 69318839.72,
     "outros": 0.0,
-    "intra": 208064362.04
+    "intra": 208064362.04,
+    "soma14": 1530997707.72,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 3396404643.55,
     "empenhada": 3396404643.55,
+    "dca14": 1537296371.21,
     "ativos": 2664747852.58,
     "inativos": 0.0,
     "custeio": 689480758.47,
     "investimento": 23093117.42,
     "outros": 0.0,
-    "intra": 220821164.55
+    "intra": 220821164.55,
+    "soma14": 1516111406.25,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 3695934331.87,
     "empenhada": 3695934331.87,
+    "dca14": 1839151827.28,
     "ativos": 2747215378.91,
     "inativos": 0.0,
     "custeio": 783367332.47,
     "investimento": 95831399.81,
     "outros": 0.0,
-    "intra": 223813359.79
+    "intra": 223813359.79,
+    "soma14": 1779583400.15,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 4042854306.18,
     "empenhada": 4042854306.18,
+    "dca14": 2118130386.94,
     "ativos": 2898597696.62,
     "inativos": 0.0,
     "custeio": 904031089.15,
     "investimento": 191788406.37,
     "outros": 0.0,
-    "intra": 235939472.4
+    "intra": 235939472.4,
+    "soma14": 2058253828.41,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "27": {
    "2019": {
     "dca": 1115833764.44,
     "empenhada": 1123087842.91,
+    "dca14": 251948734.36,
     "ativos": 898213719.05,
     "inativos": 3823.82,
     "custeio": 192559183.2,
     "investimento": 25057038.37,
     "outros": 0.0,
-    "intra": 184239830.92
+    "intra": 184239830.92,
+    "soma14": 251948734.36,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 1325167795.36,
     "empenhada": 1354986271.1,
+    "dca14": 262206975.65,
     "ativos": 1077842905.78,
     "inativos": 2406.86,
     "custeio": 225279689.76,
     "investimento": 22042792.96,
     "outros": 0.0,
-    "intra": 87113795.33
+    "intra": 87113795.33,
+    "soma14": 262206975.65,
+    "inativos14": 127.96,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1320467623.05,
     "empenhada": 1413300560.43,
+    "dca14": 380443533.48,
     "ativos": 1077565656.35,
     "inativos": 4152.87,
     "custeio": 216730407.75,
     "investimento": 26167406.08,
     "outros": 0.0,
-    "intra": 80173607.7
+    "intra": 80173607.7,
+    "soma14": 380443533.48,
+    "inativos14": 102.54,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 1583072100.53,
     "empenhada": 1623759179.88,
+    "dca14": 395603156.25,
     "ativos": 1158211212.03,
     "inativos": 1468.22,
     "custeio": 273543508.58,
     "investimento": 59722322.67,
     "outros": 0.0,
-    "intra": 76119860.33
+    "intra": 76119860.33,
+    "soma14": 372288544.61,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 1794418089.74,
     "empenhada": 1911528989,
+    "dca14": 576342834.57,
     "ativos": 1358295160.66,
     "inativos": 0.0,
     "custeio": 319221211.74,
     "investimento": 39093439.05,
     "outros": 0.0,
-    "intra": 96573875.44
+    "intra": 96573875.44,
+    "soma14": 493724531.11,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 2012602381.04,
     "empenhada": 2055476234.05,
+    "dca14": 345574746.7,
     "ativos": 1343805298.13,
     "inativos": 0.0,
     "custeio": 540401227.55,
     "investimento": 27181876.94,
     "outros": 0.0,
-    "intra": 59324047.32
+    "intra": 59324047.32,
+    "soma14": 328322437.94,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 2491360462.39,
     "empenhada": 2585869315.3,
+    "dca14": 395147085.04,
     "ativos": 1736844209.42,
     "inativos": 0.0,
     "custeio": 711223876.86,
     "investimento": 11598194.91,
     "outros": 0.0,
-    "intra": 109237129.69
+    "intra": 109237129.69,
+    "soma14": 388966725.64,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "28": {
    "2019": {
     "dca": 958348463.78,
     "empenhada": 958348463.78,
+    "dca14": 172758905.54,
     "ativos": 794316595.85,
     "inativos": 0.0,
     "custeio": 148381666.03,
     "investimento": 8321183.2,
     "outros": 0.0,
-    "intra": 191457502.03
+    "intra": 191457502.03,
+    "soma14": 138976201.06,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 956459853.46,
     "empenhada": 956784404.13,
+    "dca14": 143894020.45,
     "ativos": 782572232.55,
     "inativos": 0.0,
     "custeio": 158379252.94,
     "investimento": 12670474.53,
     "outros": 0.0,
-    "intra": 101262832.74
+    "intra": 101262832.74,
+    "soma14": 135347589.85,
+    "inativos14": 0.0,
+    "custodia_outras": 17549.24
    },
    "2021": {
     "dca": 1504447958.71,
     "empenhada": 1527156924.68,
+    "dca14": 196377194.23,
     "ativos": 826726498.98,
     "inativos": 473322347.52,
     "custeio": 183160339.2,
     "investimento": 13869232.13,
     "outros": 0.0,
-    "intra": 88485798.89
+    "intra": 88485798.89,
+    "soma14": 181202715.79,
+    "inativos14": 0.0,
+    "custodia_outras": 694.14
    },
    "2022": {
     "dca": 1252127303.32,
     "empenhada": 1284898903.55,
+    "dca14": 216602381.65,
     "ativos": 964645867.23,
     "inativos": 37804077.33,
     "custeio": 220480876.85,
     "investimento": 23976612.94,
     "outros": 0.0,
-    "intra": 82180397.33
+    "intra": 82180397.33,
+    "soma14": 215827359.58,
+    "inativos14": 0.0,
+    "custodia_outras": 58331.07
    },
    "2023": {
     "dca": 1253989287.06,
     "empenhada": 1315697501.22,
+    "dca14": 212875956.09,
     "ativos": 991245512.43,
     "inativos": 0.0,
     "custeio": 229965444.99,
     "investimento": 28636120.41,
     "outros": 0.0,
-    "intra": 90141493.67
+    "intra": 90141493.67,
+    "soma14": 209363433.32,
+    "inativos14": 0.0,
+    "custodia_outras": 14034.3
    },
    "2024": {
     "dca": 1700732452.09,
     "empenhada": 1798893078.41,
+    "dca14": 34126.84,
     "ativos": 1244020597.0,
     "inativos": 0.0,
     "custeio": 414528270.5,
     "investimento": 33475135.99,
     "outros": 0.0,
-    "intra": 114119535.52
+    "intra": 114119535.52,
+    "soma14": 34126.84,
+    "inativos14": 0.0,
+    "custodia_outras": 28486.62
    },
    "2025": {
     "dca": 1906725325.65,
     "empenhada": 2021518150.93,
+    "dca14": 56658.89,
     "ativos": 1371389152.1,
     "inativos": 0.0,
     "custeio": 485605641.34,
     "investimento": 46609591.55,
     "outros": 0.0,
-    "intra": 126696270.79
+    "intra": 126696270.79,
+    "soma14": 56658.89,
+    "inativos14": 0.0,
+    "custodia_outras": 16388.28
    }
   },
   "29": {
    "2019": {
     "dca": 4506107994.55,
     "empenhada": 4536695228.44,
+    "dca14": 554924392.33,
     "ativos": 3690274708.67,
     "inativos": 142222.84,
     "custeio": 706977899.92,
     "investimento": 59752401.9,
     "outros": 0.0,
-    "intra": 861671031.65
+    "intra": 861671031.65,
+    "soma14": 548864605.94,
+    "inativos14": 551.6,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 4301274307.75,
     "empenhada": 4321663327.23,
+    "dca14": 542427229.44,
     "ativos": 3576257428.99,
     "inativos": 3257.54,
     "custeio": 638367283.09,
     "investimento": 37953445.1,
     "outros": 0.0,
-    "intra": 256414680.54
+    "intra": 256414680.54,
+    "soma14": 534124628.55,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 4319232567,
     "empenhada": 4368430594.62,
+    "dca14": 619319130.71,
     "ativos": 3469757138.11,
     "inativos": 0.0,
     "custeio": 706535866.27,
     "investimento": 93651451.81,
     "outros": 0.0,
-    "intra": 288656940.19
+    "intra": 288656940.19,
+    "soma14": 616207530.88,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 5151760218.53,
     "empenhada": 5277119893.83,
+    "dca14": 641980719.3,
     "ativos": 3875236998.04,
     "inativos": 0.0,
     "custeio": 887696628.45,
     "investimento": 319046275.43,
     "outros": 0.0,
-    "intra": 330329047.72
+    "intra": 330329047.72,
+    "soma14": 635003706.47,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 5855742155.9,
     "empenhada": 5952795091.14,
+    "dca14": 938578193.75,
     "ativos": 4413464575.24,
     "inativos": 0.0,
     "custeio": 980044924.85,
     "investimento": 389031286.98,
     "outros": 0.0,
-    "intra": 380099514.98
+    "intra": 380099514.98,
+    "soma14": 928130190.87,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 6454228813.16,
     "empenhada": 6650056566.84,
+    "dca14": 1028395863.19,
     "ativos": 4972862811.6,
     "inativos": 0.0,
     "custeio": 1245756328.35,
     "investimento": 171091583.73,
     "outros": 0.0,
-    "intra": 424996200.53
+    "intra": 424996200.53,
+    "soma14": 1022396521.7,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 7393968016.22,
     "empenhada": 7633866508.61,
+    "dca14": 1163208005.65,
     "ativos": 5503501345.47,
     "inativos": 0.0,
     "custeio": 1635682543.81,
     "investimento": 171475197.14,
     "outros": 0.0,
-    "intra": 470223725.61
+    "intra": 470223725.61,
+    "soma14": 1158024487.98,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "31": {
    "2019": {
     "dca": 14395520898.66,
     "empenhada": 14694463569.89,
+    "dca14": 63061860.8,
     "ativos": 7164006634.99,
     "inativos": 5675421377.56,
     "custeio": 1474976558.43,
     "investimento": 81116327.68,
     "outros": 0.0,
-    "intra": 2356798657.71
+    "intra": 2356798657.71,
+    "soma14": 63061860.8,
+    "inativos14": 0.0,
+    "custodia_outras": 12470040.8
    },
    "2020": {
     "dca": 14993280866.47,
     "empenhada": 15309092488.71,
+    "dca14": 25786367.83,
     "ativos": 7190777668.85,
     "inativos": 6321839142.55,
     "custeio": 1432628429.94,
     "investimento": 48035625.13,
     "outros": 0.0,
-    "intra": 902438997.79
+    "intra": 902438997.79,
+    "soma14": 25786367.83,
+    "inativos14": 0.96,
+    "custodia_outras": 76973732.73
    },
    "2021": {
     "dca": 15913135742.78,
     "empenhada": 16398730958.64,
+    "dca14": 33054797.78,
     "ativos": 7534803582.59,
     "inativos": 6862527409.65,
     "custeio": 1424083199.41,
     "investimento": 91721551.13,
     "outros": 0.0,
-    "intra": 1195864033.53
+    "intra": 1195864033.53,
+    "soma14": 33054797.78,
+    "inativos14": 0.0,
+    "custodia_outras": 87905232.78
    },
    "2022": {
     "dca": 18698237836.66,
     "empenhada": 19175713545.15,
+    "dca14": 35530946.13,
     "ativos": 7464379867.67,
     "inativos": 8036109984.07,
     "custeio": 1943573135.27,
     "investimento": 317704012.4,
     "outros": 0.0,
-    "intra": 1287465316.46
+    "intra": 1287465316.46,
+    "soma14": 33314535.42,
+    "inativos14": 0.0,
+    "custodia_outras": 101954184.24
    },
    "2023": {
     "dca": 18922940038.75,
     "empenhada": 19463557038.19,
+    "dca14": 44729192.41,
     "ativos": 7528616209.32,
     "inativos": 8135687796.72,
     "custeio": 2198478671.55,
     "investimento": 151854766.49,
     "outros": 0.0,
-    "intra": 1421351776.76
+    "intra": 1421351776.76,
+    "soma14": 33462987.18,
+    "inativos14": 0.0,
+    "custodia_outras": 93392681.61
    },
    "2024": {
     "dca": 19859711299.89,
     "empenhada": 20282828870.69,
+    "dca14": 51587983.34,
     "ativos": 7981303673.99,
     "inativos": 8688420911.81,
     "custeio": 2037411982.77,
     "investimento": 166155345.78,
     "outros": 0.0,
-    "intra": 1963681760.0
+    "intra": 1963681760.0,
+    "soma14": 51360200.16,
+    "inativos14": 0.0,
+    "custodia_outras": 115997998.12
    },
    "2025": {
     "dca": 21026225140.75,
     "empenhada": 21663885679.73,
+    "dca14": 110018628.01,
     "ativos": 8818861028.19,
     "inativos": 8155663906.08,
     "custeio": 2811755735.48,
     "investimento": 105357858.22,
     "outros": 0.0,
-    "intra": 4347312774.02
+    "intra": 4347312774.02,
+    "soma14": 109926863.89,
+    "inativos14": 0.0,
+    "custodia_outras": 125636629.08
    }
   },
   "32": {
    "2019": {
     "dca": 1311580321.52,
     "empenhada": 1383286277.53,
+    "dca14": 549711472.2,
     "ativos": 1003336332.48,
     "inativos": 151625.44,
     "custeio": 279197830.54,
     "investimento": 24615920.98,
     "outros": 0.0,
-    "intra": 940861070.73
+    "intra": 940861070.73,
+    "soma14": 546766304.75,
+    "inativos14": 178895.06,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 1325086211.25,
     "empenhada": 1408398431.23,
+    "dca14": 543710489.51,
     "ativos": 1039995534.83,
     "inativos": 143727.78,
     "custeio": 250787529.22,
     "investimento": 31153872.36,
     "outros": 0.0,
-    "intra": 344414295.91
+    "intra": 344414295.91,
+    "soma14": 540744755.45,
+    "inativos14": 192244.47,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1484560625.78,
     "empenhada": 1638322895.46,
+    "dca14": 577058152.54,
     "ativos": 1082984973.4,
     "inativos": 138876.3,
     "custeio": 318275511.6,
     "investimento": 72469692.73,
     "outros": 0.0,
-    "intra": 39128600.86
+    "intra": 39128600.86,
+    "soma14": 569032766.66,
+    "inativos14": 180772.61,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 2028006873.63,
     "empenhada": 2247668152.57,
+    "dca14": 770758059.38,
     "ativos": 1294012925.6,
     "inativos": 138265.1,
     "custeio": 397975727.29,
     "investimento": 297456680.16,
     "outros": 0.0,
-    "intra": 47494463.09
+    "intra": 47494463.09,
+    "soma14": 761262491.93,
+    "inativos14": 214921.38,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 2023752520.13,
     "empenhada": 2237431111.34,
+    "dca14": 875005830.42,
     "ativos": 1403724113.41,
     "inativos": 147856.19,
     "custeio": 493288707.29,
     "investimento": 113167913.55,
     "outros": 0.0,
-    "intra": 52160593.54
+    "intra": 52160593.54,
+    "soma14": 864084430.31,
+    "inativos14": 217849.27,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 2350029320.11,
     "empenhada": 2542606519.59,
+    "dca14": 982242521.24,
     "ativos": 1593821799.65,
     "inativos": 154002.05,
     "custeio": 592155089.86,
     "investimento": 157479606.28,
     "outros": 0.0,
-    "intra": 60191220.7
+    "intra": 60191220.7,
+    "soma14": 973869982.11,
+    "inativos14": 254553.96,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 2805718134.6,
     "empenhada": 3036398823.76,
+    "dca14": 1158139134.14,
     "ativos": 1841964454.09,
     "inativos": 164578.76,
     "custeio": 765373001.52,
     "investimento": 185941613.56,
     "outros": 0.0,
-    "intra": 71196952.58
+    "intra": 71196952.58,
+    "soma14": 1145569522.24,
+    "inativos14": 282579.67,
+    "custodia_outras": 0.0
    }
   },
   "33": {
    "2019": {
     "dca": 9654124451.45,
     "empenhada": 9722991101.92,
+    "dca14": 91833723.3,
     "ativos": 7838049692.43,
     "inativos": 28559327.17,
     "custeio": 1654917902.32,
     "investimento": 111024980.1,
     "outros": 21572549.43,
-    "intra": 1852765369.8
+    "intra": 1852765369.8,
+    "soma14": 91833723.3,
+    "inativos14": 39405.92,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 9317466849.68,
     "empenhada": 9450563276.46,
+    "dca14": 222511913.68,
     "ativos": 7831893160.04,
     "inativos": 28383478.54,
     "custeio": 1214134699.05,
     "investimento": 84743174.22,
     "outros": 158312337.83,
-    "intra": 705758289.57
+    "intra": 705758289.57,
+    "soma14": 222511913.68,
+    "inativos14": 36974.62,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 9802587724.05,
     "empenhada": 9958874257.09,
+    "dca14": 257068726.57,
     "ativos": 7774620678.04,
     "inativos": 27111799.9,
     "custeio": 1611133752.45,
     "investimento": 240830569.07,
     "outros": 0.0,
-    "intra": 632110281.6
+    "intra": 632110281.6,
+    "soma14": 244670542.64,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 13651511239.35,
     "empenhada": 13891833966.32,
+    "dca14": 353186674.61,
     "ativos": 11174637022.44,
     "inativos": 63689202.2,
     "custeio": 1932838647.66,
     "investimento": 331784406.93,
     "outros": 0.0,
-    "intra": 872098205.09
+    "intra": 872098205.09,
+    "soma14": 339447787.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 15180231055.08,
     "empenhada": 15531579909.09,
+    "dca14": 269885922.21,
     "ativos": 12224611926.89,
     "inativos": 125989000.46,
     "custeio": 2150795940.92,
     "investimento": 406746091.6,
     "outros": 0.0,
-    "intra": 977335087.32
+    "intra": 977335087.32,
+    "soma14": 255852253.61,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 15757207716.73,
     "empenhada": 16017693113.81,
+    "dca14": 305791392.43,
     "ativos": 12644752456.21,
     "inativos": 220965835.01,
     "custeio": 2446113690.53,
     "investimento": 153079263.41,
     "outros": 0.0,
-    "intra": 676934538.42
+    "intra": 676934538.42,
+    "soma14": 291133532.87,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 16860215381.27,
     "empenhada": 17371602410.36,
+    "dca14": 407528433.81,
     "ativos": 13114705621.83,
     "inativos": 342544176.26,
     "custeio": 2760231612.36,
     "investimento": 427048961.26,
     "outros": 0.0,
-    "intra": 758797444.79
+    "intra": 758797444.79,
+    "soma14": 382110451.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "35": {
    "2019": {
     "dca": 11800303005.15,
     "empenhada": 11938526203.71,
+    "dca14": 5122220852.19,
     "ativos": 9362209526.13,
     "inativos": 2036149.98,
     "custeio": 1723566207.3,
     "investimento": 490720935.91,
     "outros": 0.0,
-    "intra": 9308500754.48
+    "intra": 9308500754.48,
+    "soma14": 5007146850.81,
+    "inativos14": 1439658.77,
+    "custodia_outras": 44122784.22
    },
    "2020": {
     "dca": 11638997394.66,
     "empenhada": 11935651972.97,
+    "dca14": 5058163476.97,
     "ativos": 9172314186.75,
     "inativos": 2254144.88,
     "custeio": 2206319889.5,
     "investimento": 258109173.53,
     "outros": 0.0,
-    "intra": 13274397898.81
+    "intra": 13274397898.81,
+    "soma14": 5058163476.97,
+    "inativos14": 1338645.74,
+    "custodia_outras": 49010155.03
    },
    "2021": {
     "dca": 12616229094.01,
     "empenhada": 13842899732.14,
+    "dca14": 5074255301.85,
     "ativos": 9563652251.22,
     "inativos": 0.0,
     "custeio": 2525567708.6,
     "investimento": 527009134.19,
     "outros": 0.0,
-    "intra": 7002544457.42
+    "intra": 7002544457.42,
+    "soma14": 5074255301.85,
+    "inativos14": 1247444.53,
+    "custodia_outras": 52560107.97
    },
    "2022": {
     "dca": 13914347576.37,
     "empenhada": 14840589983.94,
+    "dca14": 5766205242.04,
     "ativos": 10388086492.46,
     "inativos": 0.0,
     "custeio": 3051717565.55,
     "investimento": 474543518.36,
     "outros": 0.0,
-    "intra": 11142423446.74
+    "intra": 11142423446.74,
+    "soma14": 5766205242.04,
+    "inativos14": 1308267.23,
+    "custodia_outras": 53484453.58
    },
    "2023": {
     "dca": 15168498886.5,
     "empenhada": 15646412782.01,
+    "dca14": 6061778569.42,
     "ativos": 10492300391.94,
     "inativos": 0.0,
     "custeio": 2987734453.06,
     "investimento": 238394232.76,
     "outros": 0.0,
-    "intra": 875739488.24
+    "intra": 875739488.24,
+    "soma14": 5528443264.85,
+    "inativos14": 1235860.05,
+    "custodia_outras": 53798241.71
    },
    "2024": {
     "dca": 16336935192.76,
     "empenhada": 16664152148.22,
+    "dca14": 6365437728.29,
     "ativos": 11944048854.36,
     "inativos": 0.0,
     "custeio": 3049519891.7,
     "investimento": 157994667.52,
     "outros": 0.0,
-    "intra": 1044906328.45
+    "intra": 1044906328.45,
+    "soma14": 5665613724.76,
+    "inativos14": 1236511.83,
+    "custodia_outras": 53644101.26
    },
    "2025": {
     "dca": 17697921882.41,
     "empenhada": 18377269473.16,
+    "dca14": 6996320332,
     "ativos": 12503609065.53,
     "inativos": 0.0,
     "custeio": 3238237011.51,
     "investimento": 449817958.31,
     "outros": 0.0,
-    "intra": 1085696969.11
+    "intra": 1085696969.11,
+    "soma14": 6199059540.04,
+    "inativos14": 1135945.62,
+    "custodia_outras": 54520927.92
    }
   },
   "41": {
    "2019": {
     "dca": 3444551316.5,
     "empenhada": 3862015619.46,
+    "dca14": 156908385.38,
     "ativos": 2534279090.51,
     "inativos": 75.0,
     "custeio": 861638084.63,
     "investimento": 44568071.08,
     "outros": 0.0,
-    "intra": 297412014.7
+    "intra": 297412014.7,
+    "soma14": 156620121.15,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 3370586391.61,
     "empenhada": 3687001806.21,
+    "dca14": 27518994.61,
     "ativos": 2539033731.27,
     "inativos": 6.25,
     "custeio": 801849635.19,
     "investimento": 26864658.13,
     "outros": 0.0,
-    "intra": 439771949.38
+    "intra": 439771949.38,
+    "soma14": 27407469.06,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 3459075698.3,
     "empenhada": 4097883416.36,
+    "dca14": 32802037.93,
     "ativos": 2508525301.8,
     "inativos": 0.0,
     "custeio": 844654345.21,
     "investimento": 105382213.0,
     "outros": 0.0,
-    "intra": 489930639.11
+    "intra": 489930639.11,
+    "soma14": 32802037.93,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 4338231292.14,
     "empenhada": 5104810384.26,
+    "dca14": 35711173.53,
     "ativos": 2800221220.88,
     "inativos": 0.0,
     "custeio": 1432692694.36,
     "investimento": 104202538.65,
     "outros": 0.0,
-    "intra": 543355677.03
+    "intra": 543355677.03,
+    "soma14": 35711173.53,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 5283235009.36,
     "empenhada": 6231770408.24,
+    "dca14": 45960297.67,
     "ativos": 3109278237.36,
     "inativos": 0.0,
     "custeio": 2047109828.72,
     "investimento": 126393430.7,
     "outros": 0.0,
-    "intra": 637374694.75
+    "intra": 637374694.75,
+    "soma14": 45956886.82,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 5816315506.77,
     "empenhada": 6492918719.43,
+    "dca14": 298188590.38,
     "ativos": 3369048065.17,
     "inativos": 0.0,
     "custeio": 2236250576.4,
     "investimento": 164360438.29,
     "outros": 0.0,
-    "intra": 705069547.43
+    "intra": 705069547.43,
+    "soma14": 296126704.86,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 6789840244.25,
     "empenhada": 7365459707.15,
+    "dca14": 395249585.4,
     "ativos": 3782676906.7,
     "inativos": 0.0,
     "custeio": 2610997817.01,
     "investimento": 355403421.33,
     "outros": 0.0,
-    "intra": 818108553.64
+    "intra": 818108553.64,
+    "soma14": 392058029.53,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "42": {
    "2019": {
     "dca": 2255215261.78,
     "empenhada": 2321569849.6,
+    "dca14": 979771940.73,
     "ativos": 1616839197.49,
     "inativos": 10439.77,
     "custeio": 602522148.69,
     "investimento": 35843475.83,
     "outros": 0.0,
-    "intra": 513705828.74
+    "intra": 513705828.74,
+    "soma14": 979771940.73,
+    "inativos14": 239945.41,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 2351318096.13,
     "empenhada": 2406363535.3,
+    "dca14": 983319481.27,
     "ativos": 1736339186.91,
     "inativos": 0.0,
     "custeio": 559701318.72,
     "investimento": 55277590.5,
     "outros": 0.0,
-    "intra": 245546068.18
+    "intra": 245546068.18,
+    "soma14": 983319481.27,
+    "inativos14": 19600.97,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 2498076276.62,
     "empenhada": 2693095367.57,
+    "dca14": 985202591.62,
     "ativos": 1923475643.35,
     "inativos": 29775.79,
     "custeio": 482567966.91,
     "investimento": 84524104.94,
     "outros": 0.0,
-    "intra": 251305631.99
+    "intra": 251305631.99,
+    "soma14": 981022355.69,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 3182366403.13,
     "empenhada": 3369120457.15,
+    "dca14": 1325074561.18,
     "ativos": 2371013824.03,
     "inativos": 4309.84,
     "custeio": 553182675.69,
     "investimento": 247258695.7,
     "outros": 0.0,
-    "intra": 298312609.73
+    "intra": 298312609.73,
+    "soma14": 1314634372.46,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 3185564985.86,
     "empenhada": 3284183728.17,
+    "dca14": 1438254461.59,
     "ativos": 2495130096.81,
     "inativos": 0.0,
     "custeio": 567031206.1,
     "investimento": 111048303.31,
     "outros": 0.0,
-    "intra": 313419440.37
+    "intra": 313419440.37,
+    "soma14": 1432447221.38,
+    "inativos14": 5095.62,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 3368498204.53,
     "empenhada": 3494867308.25,
+    "dca14": 1380275730.4,
     "ativos": 2569692034.03,
     "inativos": 0.0,
     "custeio": 625781433.92,
     "investimento": 168952410.27,
     "outros": 0.0,
-    "intra": 318015788.27
+    "intra": 318015788.27,
+    "soma14": 1375348057.09,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 3724005646.16,
     "empenhada": 4080223672.4,
+    "dca14": 1549719476.36,
     "ativos": 2806674908.58,
     "inativos": 0.0,
     "custeio": 721748084.24,
     "investimento": 187998892.33,
     "outros": 0.0,
-    "intra": 335829633.05
+    "intra": 335829633.05,
+    "soma14": 1547424722.76,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "43": {
    "2019": {
     "dca": 4757558851.85,
     "empenhada": 4881950877.18,
+    "dca14": 32636880.55,
     "ativos": 4119028721.48,
     "inativos": 6169413.84,
     "custeio": 577084511.35,
     "investimento": 53899945.13,
     "outros": 1376260.05,
-    "intra": 63097674.08
+    "intra": 63097674.08,
+    "soma14": 32636880.55,
+    "inativos14": 310.87,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 5290862234.18,
     "empenhada": 5530741787.01,
+    "dca14": 274010967.81,
     "ativos": 4122066951.64,
     "inativos": 1993281.54,
     "custeio": 1121385608.74,
     "investimento": 45416392.26,
     "outros": 0.0,
-    "intra": 516500.16
+    "intra": 516500.16,
+    "soma14": 274010967.81,
+    "inativos14": 88.82,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 5513399328.83,
     "empenhada": 5799918976.15,
+    "dca14": 293806851.14,
     "ativos": 4099238541.43,
     "inativos": 96131.03,
     "custeio": 1291435025.78,
     "investimento": 121755500.33,
     "outros": 0.0,
-    "intra": 879082.75
+    "intra": 879082.75,
+    "soma14": 293806851.14,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 6486335959.62,
     "empenhada": 7000418171.24,
+    "dca14": 310214376.06,
     "ativos": 4422089585.38,
     "inativos": 1134556.74,
     "custeio": 1423117037.69,
     "investimento": 479674541.49,
     "outros": 0.0,
-    "intra": 74910.92
+    "intra": 74910.92,
+    "soma14": 283956937.09,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 6278051714.42,
     "empenhada": 7049109161.48,
+    "dca14": 299582682.12,
     "ativos": 4476717545.91,
     "inativos": 1099804.15,
     "custeio": 1555511019.98,
     "investimento": 119724997.1,
     "outros": 0.0,
-    "intra": 306966.17
+    "intra": 306966.17,
+    "soma14": 283232004.56,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 6276660596.44,
     "empenhada": 7577432074.69,
+    "dca14": 324797972.52,
     "ativos": 4595237305.11,
     "inativos": 991428.34,
     "custeio": 1491004699.56,
     "investimento": 73127666.83,
     "outros": 0.0,
-    "intra": 165723.16
+    "intra": 165723.16,
+    "soma14": 304478652.12,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 7997603463.8,
     "empenhada": 8573991422.28,
+    "dca14": 64135306.71,
     "ativos": 5349024763.31,
     "inativos": 201496.33,
     "custeio": 2003921205.74,
     "investimento": 476125468.74,
     "outros": 0.0,
-    "intra": 55584.17
+    "intra": 55584.17,
+    "soma14": 61610838.23,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "50": {
    "2019": {
     "dca": 1198526176.96,
     "empenhada": 1220179365.38,
+    "dca14": 239768622.36,
     "ativos": 948546128.32,
     "inativos": 113726.8,
     "custeio": 215359495.79,
     "investimento": 28905452.66,
     "outros": 7392.41,
-    "intra": 552673638.3
+    "intra": 552673638.3,
+    "soma14": 237190204.97,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 1239098578.62,
     "empenhada": 1240097629.22,
+    "dca14": 297569172.46,
     "ativos": 964117259.63,
     "inativos": 10338.8,
     "custeio": 193786830.71,
     "investimento": 33739663.37,
     "outros": 7754.12,
-    "intra": 286790983.97
+    "intra": 286790983.97,
+    "soma14": 297504973.05,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 1404733613.56,
     "empenhada": 1558254282.69,
+    "dca14": 334778392.51,
     "ativos": 1043041357.9,
     "inativos": 796021.71,
     "custeio": 252300915.62,
     "investimento": 105623722.82,
     "outros": 7957.97,
-    "intra": 238590492.46
+    "intra": 238590492.46,
+    "soma14": 334774350.76,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 1954103796.47,
     "empenhada": 1991889298.44,
+    "dca14": 276477741.59,
     "ativos": 1433106979.96,
     "inativos": 1347938.85,
     "custeio": 342075059.96,
     "investimento": 160633106.33,
     "outros": 8400.0,
-    "intra": 286748436.56
+    "intra": 286748436.56,
+    "soma14": 276475981.59,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 2096097105.92,
     "empenhada": 2195230190.46,
+    "dca14": 233655722.94,
     "ativos": 1578363095.92,
     "inativos": 1112342.4,
     "custeio": 399415589.29,
     "investimento": 34537842.3,
     "outros": 9587.37,
-    "intra": 282307720.77
+    "intra": 282307720.77,
+    "soma14": 229226292.48,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 1842293218.72,
     "empenhada": 1873940719.49,
+    "dca14": 499082103.23,
     "ativos": 1307536396.7,
     "inativos": 1182425.94,
     "custeio": 418378196.31,
     "investimento": 33211398.7,
     "outros": 8685.51,
-    "intra": 195444143.35
+    "intra": 195444143.35,
+    "soma14": 488202094.1,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 2005273951.55,
     "empenhada": 2198697107.84,
+    "dca14": 495424308.16,
     "ativos": 1489190134.12,
     "inativos": 1140245.62,
     "custeio": 489656230.08,
     "investimento": 14287309.19,
     "outros": 0.0,
-    "intra": 234404018.2
+    "intra": 234404018.2,
+    "soma14": 493279642.94,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "51": {
    "2019": {
     "dca": 2367502201.9,
     "empenhada": 2409488800.52,
+    "dca14": 155314644.37,
     "ativos": 1969257115.48,
     "inativos": 0.0,
     "custeio": 191234506.77,
     "investimento": 2528765.8,
     "outros": 0.0,
-    "intra": 418066403.97
+    "intra": 418066403.97,
+    "soma14": 147424286.18,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 2473063944.07,
     "empenhada": 2577010278.49,
+    "dca14": 119547757.29,
     "ativos": 2167746081.32,
     "inativos": 0.0,
     "custeio": 244375484.17,
     "investimento": 6556222.09,
     "outros": 0.0,
-    "intra": 325814507.19
+    "intra": 325814507.19,
+    "soma14": 116901216.26,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 2746537613.83,
     "empenhada": 3131276784.57,
+    "dca14": 122126290.96,
     "ativos": 2347164715.08,
     "inativos": 0.0,
     "custeio": 295958916.29,
     "investimento": 91858792.86,
     "outros": 0.0,
-    "intra": 336054074.62
+    "intra": 336054074.62,
+    "soma14": 121290995.11,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 3220150997.38,
     "empenhada": 3645305970.67,
+    "dca14": 133000669.28,
     "ativos": 2624679121.63,
     "inativos": 0.0,
     "custeio": 443132565.67,
     "investimento": 102875318.95,
     "outros": 0.0,
-    "intra": 385451772.44
+    "intra": 385451772.44,
+    "soma14": 132038705.7,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 3520213912.88,
     "empenhada": 3784743576.32,
+    "dca14": 314895924.57,
     "ativos": 2806854555.68,
     "inativos": 0.0,
     "custeio": 610382954.91,
     "investimento": 58855576.92,
     "outros": 0.0,
-    "intra": 425694443.32
+    "intra": 425694443.32,
+    "soma14": 310171897.46,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 3892123071.94,
     "empenhada": 4215702616.99,
+    "dca14": 245498187.86,
     "ativos": 3028896724.63,
     "inativos": 0.0,
     "custeio": 733470752.02,
     "investimento": 63466241.9,
     "outros": 0.0,
-    "intra": 456021063.04
+    "intra": 456021063.04,
+    "soma14": 241293800.16,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 3688730481.8,
     "empenhada": 3916386173,
+    "dca14": 841538442.09,
     "ativos": 2797654805.52,
     "inativos": 0.0,
     "custeio": 788976222.01,
     "investimento": 50238109.45,
     "outros": 0.0,
-    "intra": 365964382.22
+    "intra": 365964382.22,
+    "soma14": 821405428.3,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "52": {
    "2019": {
     "dca": 3643720859.68,
     "empenhada": 3719798731.82,
+    "dca14": 441664003.51,
     "ativos": 3182449530.46,
     "inativos": 4047333.43,
     "custeio": 373153615.34,
     "investimento": 40018440.48,
     "outros": 0.0,
-    "intra": 745843755.21
+    "intra": 745843755.21,
+    "soma14": 393754964.5,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 3135240199.99,
     "empenhada": 3191756073.42,
+    "dca14": 106162591.34,
     "ativos": 2799013030.02,
     "inativos": 3843936.51,
     "custeio": 314764753.47,
     "investimento": 7696321.35,
     "outros": 0.0,
-    "intra": 261136694.48
+    "intra": 261136694.48,
+    "soma14": 105821157.94,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 3179193139.86,
     "empenhada": 3316298906.57,
+    "dca14": 108013553.74,
     "ativos": 2779034613.37,
     "inativos": 3624240.81,
     "custeio": 329963367.09,
     "investimento": 17950401.99,
     "outros": 0.0,
-    "intra": 174401015.47
+    "intra": 174401015.47,
+    "soma14": 107813447.32,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 3451974835.87,
     "empenhada": 3519465640.61,
+    "dca14": 126005861.35,
     "ativos": 3028446009.78,
     "inativos": 3713690.26,
     "custeio": 348365892.44,
     "investimento": 57989734.96,
     "outros": 0.0,
-    "intra": 188541643.67
+    "intra": 188541643.67,
+    "soma14": 125691546.96,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2023": {
     "dca": 3774328033.57,
     "empenhada": 3886868943.23,
+    "dca14": 574386593.68,
     "ativos": 3258277954.9,
     "inativos": 3669972.1,
     "custeio": 467509667.04,
     "investimento": 38503134.58,
     "outros": 0.0,
-    "intra": 192608190.42
+    "intra": 192608190.42,
+    "soma14": 574206735.79,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2024": {
     "dca": 4229186399.3,
     "empenhada": 4307338169.15,
+    "dca14": 663957234.83,
     "ativos": 3613788410.37,
     "inativos": 2996700.8,
     "custeio": 543077710.2,
     "investimento": 60925892.53,
     "outros": 0.0,
-    "intra": 207051414.84
+    "intra": 207051414.84,
+    "soma14": 656468035.0,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2025": {
     "dca": 4914758516.7,
     "empenhada": 5052444307.04,
+    "dca14": 852674380.68,
     "ativos": 4095026865.47,
     "inativos": 0.0,
     "custeio": 601486022.06,
     "investimento": 183400065.38,
     "outros": 0.0,
-    "intra": 232991322.75
+    "intra": 232991322.75,
+    "soma14": 845779058.26,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    }
   },
   "53": {
    "2019": {
     "dca": 825276748.29,
     "empenhada": 902985681.8,
+    "dca14": 510485525.95,
     "ativos": 875612346.49,
     "inativos": 0.0,
     "custeio": 648600297.79,
     "investimento": 56683073.72,
     "outros": 0.0,
-    "intra": 163427521.14
+    "intra": 163427521.14,
+    "soma14": 988161539.14,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2020": {
     "dca": 893254504.76,
     "empenhada": 976512801.87,
+    "dca14": 99445652.7,
     "ativos": 481487972.81,
     "inativos": 0.0,
     "custeio": 307421023.58,
     "investimento": 56709098.6,
     "outros": 0.0,
-    "intra": 82832942.33
+    "intra": 82832942.33,
+    "soma14": 97123535.6,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2021": {
     "dca": 903561520.99,
     "empenhada": 993485763.24,
+    "dca14": 142327500.2,
     "ativos": 463285849.33,
     "inativos": 0.0,
     "custeio": 324405898.13,
     "investimento": 65531651.71,
     "outros": 0.0,
-    "intra": 100161676.51
+    "intra": 100161676.51,
+    "soma14": 135317467.78,
+    "inativos14": 0.0,
+    "custodia_outras": 0.0
    },
    "2022": {
     "dca": 1044983398.47,
     "empenhada": 1146946782.02,
+    "dca14": 164863875.57,
     "ativos": 512650710.67,
     "inativos": 0.0,
     "custeio": 424907345.54,
     "investimento": 53450196.16,
     "outros": 0.0,
-    "intra": 124185669.27
+    "intra": 124185669.27,
+    "soma14": 158593830.16,
+    "inativos14": 0.0,
+    "custodia_outras": 4195.3
    },
    "2023": {
     "dca": 1186519440.38,
     "empenhada": 1291858283.19,
+    "dca14": 182170663.98,
     "ativos": 544236514.12,
     "inativos": 0.0,
     "custeio": 457913884.42,
     "investimento": 121278703.78,
     "outros": 0.0,
-    "intra": 128666761.67
+    "intra": 128666761.67,
+    "soma14": 169451740.98,
+    "inativos14": 0.0,
+    "custodia_outras": 41939.5
    },
    "2024": {
     "dca": 1384000189.28,
     "empenhada": 1482829397.02,
+    "dca14": 286189051.86,
     "ativos": 646138523.31,
     "inativos": 0.0,
     "custeio": 508788036.11,
     "investimento": 153729256.02,
     "outros": 0.0,
-    "intra": 153084242.62
+    "intra": 153084242.62,
+    "soma14": 266360523.73,
+    "inativos14": 0.0,
+    "custodia_outras": 376968.07
    },
    "2025": {
     "dca": 1594483291.07,
     "empenhada": 1707115713.59,
+    "dca14": 306397291.01,
     "ativos": 739066631.3,
     "inativos": 0.0,
     "custeio": 632168055.21,
     "investimento": 142685548.54,
     "outros": 0.0,
-    "intra": 171396650.49
+    "intra": 171396650.49,
+    "soma14": 281177137.51,
+    "inativos14": 0.0,
+    "custodia_outras": 29998.2
    }
   }
  }
