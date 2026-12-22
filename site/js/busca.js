@@ -8,7 +8,8 @@ let indice = null;
 export const carregarIndice = () => indice || (indice = fetch('dados/municipios/indice.json').then((r) => {
   if (!r.ok) throw new Error(`municipios/indice.json: ${r.status}`);
   return r.json();
-}).then((l) => l.map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: semAcento(nome) }))));
+}).then((l) => l.map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: semAcento(nome) })))
+  .catch((erro) => { indice = null; throw erro; })); // sem guardar a falha: a próxima letra tenta de novo
 
 let idBusca = 0;
 // Liga um campo de texto à busca; aoEscolher recebe {nome, uf, cod, pop}
@@ -58,5 +59,6 @@ export function buscaMunicipio(input, aoEscolher) {
       if (!lista.hidden) { fechar(); ev.preventDefault(); }
     }
   });
-  input.addEventListener('blur', () => setTimeout(fechar, 100));
+  // Quem sai do campo e volta logo em seguida continua com a lista aberta
+  input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) fechar(); }, 100));
 }

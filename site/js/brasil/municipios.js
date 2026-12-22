@@ -16,7 +16,7 @@ const cache = {};
 const carregar = (arq) => cache[arq] || (cache[arq] = fetch(`dados/municipios/${arq}.json`).then((r) => {
   if (!r.ok) throw new Error(`municipios/${arq}.json: ${r.status}`);
   return r.json();
-}));
+}).catch((erro) => { delete cache[arq]; throw erro; })); // sem guardar a falha, para poder tentar de novo
 const taxa = (m, k, i) => porCemMil(m.valores[k][i], m.populacao[i]);
 const taxaEstado = (d, k, i) => porCemMil(d.estado.valores[k][i], d.estado.populacao[i]);
 
@@ -43,7 +43,9 @@ export function municipios(E) {
   ligarCopiar($('#mu-copiar'), $('#mu-copiado'), link);
   ligarCopiar($('#mu-ficha-copiar'), $('#mu-ficha-copiado'), () => `${link()}&ver=ficha`);
 
-  let D = null; // dados do estado escolhido (ou dos municípios grandes)
+  // Dados do estado escolhido (ou dos municípios grandes); null enquanto carregam ou se falharem, para
+  // nunca mostrar os números de um lugar com o nome de outro
+  let D = null;
   // Taxa do Brasil para o indicador municipal, a partir da comparação entre estados
   const brasilTaxa = (k, ano) => {
     const i = E.anos.indexOf(ano);
@@ -53,6 +55,7 @@ export function municipios(E) {
   };
 
   const desenhar = () => {
+    $('#municipios').classList.remove('sem-dados');
     const k = estado.ind, IM = D.indicadores, ind = IM[k], anos = D.anos;
     const i = anos.indexOf(estado.ano);
     const noBrasil = estado.uf === 'BR';
@@ -182,7 +185,17 @@ export function municipios(E) {
     // Sem escolha, a ficha começa no município mais populoso (em geral, a capital)
     if (!estado.mun) estado.mun = D.municipios.reduce((a, b) => ((b.populacao.at(-1) || 0) > (a.populacao.at(-1) || 0) ? b : a)).cod;
     desenhar();
-  }).catch((erro) => { $('#mu-leitura').textContent = 'Não foi possível carregar os municípios.'; console.error(erro); });
+  }).catch((erro) => {
+    console.error(erro);
+    if (uf !== estado.uf) return;
+    // Esconde a lista e o gráfico do lugar anterior e oferece outra tentativa
+    D = null;
+    $('#municipios').classList.add('sem-dados');
+    $('#mu-leitura').replaceChildren(`Não foi possível carregar os municípios ${uf === 'BR' ? 'do Brasil' : `deste estado (${nomeUf(E, uf)})`}. Confira a internet. `,
+      el('button', { type: 'button', text: 'Tentar de novo', onclick: () => abrir().then(() => { guardar(); if (D) selUf.focus({ preventScroll: true }); }) }));
+    busca.value = '';
+    textoFicha.textContent = 'Sem os dados do estado, não dá para mostrar o município.';
+  });
 
   // No Brasil todo, o filtro de população não se aplica (já são só os de 100 mil ou mais)
   const filtroAtivo = () => { selMin.closest('label').hidden = estado.uf === 'BR'; };
@@ -190,6 +203,7 @@ export function municipios(E) {
     estado.uf = uf;
     selUf.value = uf;
     estado.mun = mun;
+    D = null;
     filtroAtivo();
     return abrir();
   };
@@ -203,7 +217,7 @@ export function municipios(E) {
   });
   filtroAtivo();
   // Mudanças nesta seção: redesenha e guarda no endereço
-  const mudou = (fn) => () => { fn(); mexeu = true; desenhar(); guardar(); };
+  const mudou = (fn) => () => { fn(); mexeu = true; if (D) { desenhar(); guardar(); } else abrir().then(guardar); };
   // O indicador vale para a seção toda; pode ser trocado no alto ou no cartão do município
   for (const s of [sel, selFicha]) {
     s.addEventListener('change', mudou(() => {

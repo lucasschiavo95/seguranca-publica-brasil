@@ -180,6 +180,10 @@ async function textoSemFalhas(p, nome) {
         await p.fill('#busca-cidade', 'xyzw');
         await p.waitForSelector('#busca-cidade + .sugestoes li.vazio');
         ok(true, 'Brasil: a busca avisa quando não acha nada');
+        // Sair do campo e voltar logo em seguida não fecha a lista
+        await p.evaluate(() => { const c = document.querySelector('#busca-cidade'); c.blur(); c.focus(); });
+        await p.waitForTimeout(250);
+        ok(await p.isVisible('#busca-cidade + .sugestoes li.vazio'), 'Brasil: a lista da busca continua aberta para quem volta logo ao campo');
         await p.press('#busca-cidade', 'Escape');
         // Estados: trocar o estado em destaque muda a leitura e o link
         // Cartão do município: diz qual é o indicador, situa a taxa e deixa trocar o indicador ali mesmo
@@ -317,6 +321,37 @@ async function textoSemFalhas(p, nome) {
       ok(erros.length === 0, `${modo}: nenhum erro de JavaScript${erros.length ? ': ' + erros.slice(0, 3).join(' / ') : ''}`);
       await p.close();
     }
+    // Internet falhando: nunca mostrar os números de um lugar com o nome de outro, e poder tentar de novo
+    const f = await navegador.newPage();
+    let fora = true;
+    await f.route(/municipios\/(BA|indice)\.json/, (r) => (fora ? r.abort() : r.continue()));
+    await f.goto(base + '/');
+    await f.waitForSelector('#mu-barras .barra');
+    await f.type('#busca-cidade', 'salvador');
+    await f.waitForSelector('#busca-cidade + .sugestoes li.vazio');
+    await f.selectOption('#mu-uf', 'BA');
+    await f.waitForSelector('#mu-leitura button');
+    const semLista = async () => !(await f.isVisible('#mu-barras')) && !(await f.isVisible('#mu-grafico')) && (await f.textContent('#mu-leitura')).includes('Bahia');
+    ok(await semLista(), 'falha ao carregar um estado: avisa e esconde os números do lugar anterior');
+    await f.selectOption('#mu-ano', { index: 1 });
+    await f.waitForTimeout(200);
+    ok(await semLista(), 'falha ao carregar um estado: trocar o ano não mostra os números de outro lugar');
+    fora = false;
+    await f.click('#mu-leitura button');
+    await f.waitForSelector('#mu-barras .barra');
+    ok(/Bahia/.test(await f.textContent('#mu-leitura')) && await f.isVisible('#mu-grafico svg') && (await f.textContent('#mu-ficha')).startsWith('Salvador (BA)'), 'falha ao carregar um estado: "Tentar de novo" carrega');
+    await f.fill('#busca-cidade', 'salvador');
+    await f.waitForSelector('#busca-cidade + .sugestoes li[role="option"]');
+    ok(true, 'busca de cidade: volta a funcionar depois de uma falha');
+    await f.close();
+    // Sem JavaScript: explica, em vez de ficar em "Carregando"
+    const sj = await navegador.newContext({ javaScriptEnabled: false });
+    for (const pagina of ['/', '/rj.html']) {
+      const s = await sj.newPage();
+      await s.goto(base + pagina);
+      ok(await s.isVisible('noscript p') && !(await s.isVisible('#lede')) && !(await s.isVisible('#busca-cidade')), `${pagina} sem JavaScript: aviso no lugar de "Carregando"`);
+    }
+    await sj.close();
     const m = await navegador.newPage();
     await m.goto(base + '/metodologia.html');
     ok((await m.locator('h2').count()) >= 10, 'metodologia: página com as seções');
