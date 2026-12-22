@@ -25,7 +25,7 @@ const NOMES_CURTOS = {
   'Mortes violentas (sem as causadas por agentes do Estado)': 'Mortes violentas (exceto pelo Estado)',
   'Mandados de busca e apreensão de adolescentes cumpridos': 'Busca e apreensão de adolescentes',
   'Policiais mortos em serviço (militares e civis)': 'Policiais mortos (militares e civis)',
-  'Todo o Brasil (100 mil habitantes ou mais)': 'Brasil (100 mil hab. ou mais)',
+  'Todo o Brasil (100 mil habitantes ou mais)': 'Grandes cidades',
 };
 // Opções de um <select>: [[valor, rótulo], ...], com uma escolhida
 export function opcao(t, v, escolhido = false) {

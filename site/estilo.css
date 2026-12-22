@@ -355,6 +355,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .ver-mais { width: 100%; min-height: 2.75rem; }
   .recolhe > summary { padding: 0.6rem 0; }
   .grafico { min-height: 240px; }
+  /* Nomes compridos cabem na lista; se ainda faltar espaço, terminam em reticências */
+  .controles select, .painel-topo select { padding-left: 0.4rem; padding-right: 0.3rem; text-overflow: ellipsis; }
   /* Estado e ano na mesma linha */
   .lado-a-lado .campo:first-child { flex: 1 1 9rem; min-width: 0; }
   .lado-a-lado .campo:first-child select { width: 100%; }
