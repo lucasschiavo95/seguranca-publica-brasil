@@ -1,5 +1,5 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
-import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, parteAgentes } from '../util.js';
+import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, primeiroComDado, parteAgentes } from '../util.js';
 import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { avisoBrasilMeses, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
@@ -68,8 +68,15 @@ export function panorama(E, M) {
         ? `O Brasil não tem o total de ${minuscula(ind)}: nem todos os estados informam esse dado ao Sinesp.`
         : `${nome} não informa ${minuscula(ind)} ao Sinesp.`;
       $('#pn-baixar').onclick = null;
+      $('#pn-fonte').textContent = '';
       return;
     }
+    // Fonte e cobertura: do primeiro ao último mês com dado, os meses que faltam no meio e os incompletos
+    const i0 = primeiroComDado(s), faltam = s.slice(i0).filter((x) => x == null).length;
+    const parciais = Object.entries(M.incompletos || {}).filter(([u]) => lugar === 'BR' || u === lugar)
+      .map(([u, ms]) => `${lugar === 'BR' ? `${nomeUf(E, u)} com ` : ''}registros parciais em ${ms.length} ${ms.length > 1 ? 'meses' : 'mês'}`);
+    $('#pn-fonte').textContent = `Fonte: Sinesp, do Ministério da Justiça. Cobertura: ${nomeMes(meses[i0])} a ${nomeMes(meses[meses.length - 1])}${
+      [lugar === 'BR' ? 'soma dos 27 estados' : '', faltam ? `${faltam} ${faltam > 1 ? 'meses' : 'mês'} sem dado` : '', ...parciais].filter(Boolean).map((x) => `, ${x}`).join('')}.`;
     graficoMensal(no, meses, s, { incompletos: incompletos(lugar), descricao: `${ind} por mês, ${nome}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}` });
     const { atual, antes, v: d } = variacao12(s);
     if (atual == null) leitura.textContent = `${nome} não informou todos os meses recentes de ${minuscula(ind)}. O último mês com dado é ${nomeMesLongo(meses[meses.length - 1])}.`;

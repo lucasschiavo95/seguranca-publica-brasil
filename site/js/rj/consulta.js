@@ -109,6 +109,7 @@ function montarConsulta(D) {
 
     const medida = estado.medida, porMes = estado.agrupar === 'mes';
     const fmt = medida === 'taxa' ? (porMes ? f2 : f1) : f0;
+    $('#cs-fonte').textContent = `Fonte: ISP-RJ e população do IBGE. Cobertura: ${nomeMes(INICIO[estado.ind] > meses[0] ? INICIO[estado.ind] : meses[0])} a ${nomeMes(meses[meses.length - 1])}.`;
     $('#cs-desc').textContent = DESCRICOES[estado.ind] || '';
     const series = estado.areas.map((nome, i) => ({
       nome, cor: cor(i), marcadores: !porMes, rotuloFinal: nome,
@@ -290,6 +291,7 @@ function ranking(D, abrirNaConsulta) {
     verMais(box, extras, `Ver as outras ${extras.length / 2} áreas`);
     box.setAttribute('aria-label', `${IND[k]}: áreas com as maiores taxas por 100 mil habitantes, ${periodo}`);
     desenharMapa(todas, filtradas, k);
+    $('#rk-fonte').textContent = `Fonte: ISP-RJ e população do IBGE. Cobertura: ${periodo}, ${filtradas.length} das ${todas.length} áreas nos filtros.`;
 
     // Tabela completa com ordenação
     const cols = [

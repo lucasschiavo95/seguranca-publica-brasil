@@ -383,6 +383,29 @@ async function textoSemFalhas(p, nome) {
       ok(pulo < 0.2, `${pagina} em ${largura} px: a página não pula ao carregar (${pulo.toFixed(3)})`);
       await c.close();
     }
+    // Embaixo de cada gráfico: a fonte, a cobertura e a data da conferência, para qualquer indicador
+    const dataConf = /Gerada em (\S+),/.exec(fs.readFileSync(path.join(SITE, 'conferencia.txt'), 'utf8'))[1];
+    const UFS = JSON.parse(fs.readFileSync(path.join(SITE, 'dados/estados.json'), 'utf8'));
+    for (const [pagina, ids] of [['/', ['pn', 'es', 'mu', 'ge']], ['/rj.html', ['vg', 'cs', 'rk', 'ap', 'gs']]]) {
+      const f = await navegador.newPage({ viewport: { width: 1200, height: 900 } });
+      await f.goto(base + pagina);
+      await f.waitForFunction((l) => l.every((i) => document.querySelector(`#${i}-fonte`).textContent), ids);
+      await f.waitForFunction(() => document.querySelector('.conferido').textContent);
+      const linhas = await f.$$eval('.fonte', (l) => l.map((x) => x.textContent));
+      ok(linhas.length === ids.length && linhas.every((t) => /^Fonte: .+ Cobertura.+\. Dados conferidos em /.test(t) && t.includes(dataConf)),
+        `${pagina}: cada gráfico diz a fonte, a cobertura e a data da conferência`);
+      if (pagina === '/') {
+        const erradas = [];
+        for (const k of Object.keys(UFS.indicadores)) {
+          await f.selectOption('#es-indicador', k);
+          const n = UFS.ufs.filter((u) => u.valores[k][UFS.anos.length - 1] != null).length;
+          if (!(await f.textContent('#es-fonte')).includes(`: ${n} dos 27 estados`)) erradas.push(k);
+        }
+        ok(!erradas.length, `cobertura dos estados igual à dos dados em todos os indicadores ${erradas.join(', ')}`);
+        ok((await f.textContent('#mu-titulo-barras')).includes('sem as mortes causadas por policiais'), 'ranking dos municípios diz que não conta as mortes causadas por policiais');
+      }
+      await f.close();
+    }
     // No celular, tudo o que se toca tem pelo menos 24 px (o mínimo da WCAG 2.2), menos os links no meio de um texto
     for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
       const d = await navegador.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

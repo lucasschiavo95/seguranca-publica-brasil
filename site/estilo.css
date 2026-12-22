@@ -230,7 +230,7 @@ button:hover { border-color: var(--texto-2); }
 /* O arquivo do estado está demorando: o que ainda é do lugar anterior fica apagado */
 .carregando :is(#mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-ficha, #mu-grafico, #mu-legenda, .tabela-detalhe) { opacity: 0.3; pointer-events: none; }
 /* O arquivo do estado não carregou: some o que era do lugar anterior */
-.sem-dados :is(#mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-grafico, #mu-legenda, .tabela-detalhe) { display: none; }
+.sem-dados :is(.fonte, #mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-grafico, #mu-legenda, .tabela-detalhe) { display: none; }
 [data-pagina="rj"] .secao > [inert] { opacity: 0.3; }
 #consulta.sem-dados > :not(h2, .sub, .aviso), #ranking.sem-dados > :not(h2, .sub, .aviso), #gasto.sem-dados > :not(h2, .sub, .aviso) { display: none; }
 .aviso { font-size: 0.88rem; color: var(--texto-2); border-left: 3px solid var(--destaque-2); padding: 0.2rem 0 0.2rem 0.75rem; margin: 0.75rem 0 0; }
@@ -324,6 +324,9 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .destaque-item a { padding: 0.35rem 0; }
   fieldset.campo label { padding: 0.35rem 0; }
 }
+/* Fonte, cobertura e data da conferência, embaixo de cada gráfico */
+.fonte { font-size: 0.82rem; color: var(--texto-2); margin: 0.5rem 0 0; max-width: 46rem; }
+.fonte:has(> span:first-child:empty) { display: none; }
 .instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
 
 /* Mapa e barras lado a lado em telas largas */

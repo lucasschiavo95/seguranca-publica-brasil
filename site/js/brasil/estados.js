@@ -138,6 +138,8 @@ export function estados(E) {
 
     leitura.append(` ${avisoIncompletos(E, ano)}${br.t == null ? '' : avisoBrasil(E, ano)}`);
 
+    $('#es-fonte').textContent = `Fonte: Sinesp e população do IBGE. Cobertura em ${ano}: ${com.length} dos ${E.ufs.length} estados com o ano completo.`;
+
     // Nota dos números com asterisco
     const nota = $('#es-cautela');
     const nomesDe = (tipo) => cuidar.filter(([, m]) => m.some(([t]) => t === tipo)).map(([u]) => u.nome);

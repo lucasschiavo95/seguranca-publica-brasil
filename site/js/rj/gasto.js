@@ -16,6 +16,8 @@ export function gasto(D) {
     `${f0((1 - fim.letalidade_violenta_taxa / pico.letalidade_violenta_taxa) * 100)}% desde o pico, em ${pico.ano}; ` +
     `a queda começou antes do maior aumento do gasto, em 2022.`;
 
+  $('#gs-fonte').textContent = `Fonte: Tesouro Nacional (Siconfi), ISP-RJ e IBGE. Cobertura: ${ini.ano} a ${fim.ano}.`;
+
   const sel = $('#gs-indicador');
   preencherIndicadores(D, sel, 'letalidade_violenta', true);
   const no = $('#gs-grafico');

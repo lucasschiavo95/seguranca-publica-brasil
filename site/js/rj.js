@@ -5,7 +5,7 @@ import {
   f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, chegou, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
+import { $, el, chegou, mostrarConferencia, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -48,6 +48,8 @@ function visaoGeral(D) {
     const ms = meses.slice(i0);
     const serie = ESTADO.serie[k].slice(i0);
     graficoMensal(no, ms, serie, { descricao: `${IND[k]} por mês no estado do Rio de Janeiro, de ${nomeMes(ms[0])} a ${nomeMes(ultimo)}` });
+
+    $('#vg-fonte').textContent = `Fonte: ISP-RJ. Cobertura: ${nomeMes(ms[0])} a ${nomeMes(ultimo)}.`;
 
     // O que o gráfico mostra, em uma frase
     const mov = soma12(serie);
@@ -118,6 +120,7 @@ function destaques(E) {
 
 prepararRecolhidos();
 prepararRolagens();
+mostrarConferencia();
 // Um link de consulta (#consulta?…) já abre na seção, mesmo antes de os dados chegarem
 if (location.hash.startsWith('#consulta?')) $('#consulta').scrollIntoView();
 

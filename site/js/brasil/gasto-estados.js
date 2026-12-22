@@ -64,6 +64,8 @@ export function gastoEstados(E) {
       (semContas.length ? `; ${listaE(semContas)} (ainda sem as contas do ano no Tesouro)` : '') +
       (semMortes.length ? `; ${listaE(semMortes)} (registros de mortes incompletos no ano).` : '.');
 
+    $('#ge-fonte').textContent = `Fonte: Tesouro Nacional (Siconfi), Sinesp e IBGE. Cobertura em ${ano}: ${pts.length} dos ${E.ufs.length} estados.`;
+
     dispersao(pts, i, ano);
 
     // Tabela: todos os estados, do maior gasto por habitante para o menor

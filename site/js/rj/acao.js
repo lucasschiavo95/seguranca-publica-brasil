@@ -32,6 +32,8 @@ export function acaoPolicial(D, AC) {
     $('#ap-desc').textContent = DESCRICOES_ACOES[k] || '';
     graficoMensal(no, meses, serie, { unidade: un, descricao: `${INDA[k].nome} por mês em ${area}, de ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}` });
 
+    $('#ap-fonte').textContent = `Fonte: ISP-RJ. Cobertura: ${nomeMes(meses[0])} a ${nomeMes(meses[meses.length - 1])}.`;
+
     const { atual: a, antes: b, v } = variacao12(serie);
     const periodo = `${nomeMes(meses[meses.length - 12])} a ${nomeMes(meses[meses.length - 1])}`;
     const leitura = $('#ap-leitura');

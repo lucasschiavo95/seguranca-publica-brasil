@@ -406,6 +406,11 @@ export const pegar = (u, opcoes) => fetch(u, opcoes).then((r) => {
 });
 // Solta o espaço guardado para o que ainda não tinha chegado (classe a-chegar, no estilo.css)
 export const chegou = (...seletores) => seletores.forEach((s) => $(s)?.classList.remove('a-chegar'));
+// Data da última conferência dos dados (cabeçalho do relatório), embaixo de cada gráfico. Sem ela, a linha fica só com a fonte
+export const mostrarConferencia = () => fetch('conferencia.txt').then((r) => (r.ok ? r.text() : '')).then((t) => {
+  const data = /Gerada em (\d{2}\/\d{2}\/\d{4})/.exec(t)?.[1];
+  if (data) document.querySelectorAll('.conferido').forEach((s) => { s.textContent = `Dados conferidos em ${data}.`; });
+}).catch(() => {});
 // Cada parte roda separada: um erro numa delas não apaga as outras
 export function rodar(partes, ...args) {
   for (const [nome, parte] of partes) {

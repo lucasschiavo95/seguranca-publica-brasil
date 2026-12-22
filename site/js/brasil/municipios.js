@@ -90,7 +90,7 @@ export function municipios(E) {
     // Barras: as maiores taxas (sem os municípios com zero, que a leitura já conta)
     const top = com.filter((l) => l.t > 0).slice(0, N_BARRAS);
     const titulo = $('#mu-titulo-barras');
-    titulo.textContent = top.length > 1 ? 'Maiores taxas por 100 mil habitantes' : '';
+    titulo.textContent = top.length > 1 ? `Maiores taxas por 100 mil habitantes${k === 'mortes_violentas' ? ', sem as mortes causadas por policiais' : ''}` : '';
     titulo.hidden = top.length <= 1;
     const box = $('#mu-barras');
     box.replaceChildren();
@@ -119,6 +119,8 @@ export function municipios(E) {
     const pequenos = top.filter((l) => l.pop < 20000).length;
     aviso.textContent = pequenos ? `${pequenos} dos municípios acima ${pequenos > 1 ? 'têm' : 'tem'} menos de 20 mil habitantes: poucos casos mudam muito a taxa.` : '';
     aviso.hidden = !pequenos;
+
+    $('#mu-fonte').textContent = `Fonte: Sinesp e população do IBGE. Cobertura em ${estado.ano}: ${f0(com.length)} dos ${f0(lista.length)} municípios${filtro}.`;
 
     // Tabela com todos
     $('#mu-resumo-tabela').textContent = `Ver os ${f0(lista.length)} municípios em tabela`;

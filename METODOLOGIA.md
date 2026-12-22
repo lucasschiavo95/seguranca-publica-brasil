@@ -667,6 +667,10 @@ com a versão anterior. Há duas exceções. Se o ISP-RJ não responder, a pági
 usa a última cópia dos arquivos, guardada em `dados/isp/`, e o resto do site se atualiza. Se a
 planilha de um ano do Sinesp não baixar, vale o que já estava somado.
 
+Embaixo de cada gráfico, uma linha diz a fonte, a cobertura do indicador escolhido (o período, ou
+quantos estados ou municípios têm o dado) e a data da última conferência publicada. Como o site só
+muda quando os dados mudam, essa data pode ser anterior à última segunda-feira.
+
 Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e um ano de crimes só entra
 na série anual quando os 12 meses estão no arquivo do ISP. Os meses já publicados também mudam
 quando o ISP os revisa.
