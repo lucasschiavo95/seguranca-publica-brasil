@@ -183,7 +183,8 @@ select, input[type="text"], input:not([type]), button {
   background: var(--painel); border: 1px solid var(--eixo); border-radius: 7px; padding: 0.4rem 0.6rem;
 }
 ::placeholder { color: var(--texto-2); opacity: 1; }
-select { max-width: 100%; }
+/* Sem o corte, o Safari soma à largura da página a parte da opção que não coube no campo */
+select { max-width: 100%; text-overflow: ellipsis; contain: paint; }
 input:not([type]) { min-width: min(12rem, 80vw); }
 button { cursor: pointer; background: var(--fundo); }
 button:hover { border-color: var(--texto-2); }

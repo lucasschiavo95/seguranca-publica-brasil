@@ -55,6 +55,20 @@ rodar(async (chrome, base) => {
           semErros(p.erros, `${nome}, ${tela}, ${pagina}: nenhum erro de JavaScript`);
           await p.close(); await c.close();
         }
+        // Letra aumentada: nem as listas com opções compridas podem alargar a página
+        const largas = [];
+        for (const pagina of ['/', '/rj.html']) {
+          const p = await abrir(navegador, pagina, opcoes);
+          for (const letra of [20, 24]) for (const width of [320, 390, 1024]) {
+            await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
+            await p.setViewportSize({ width, height: 900 });
+            await p.waitForTimeout(400);
+            const sobra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+            if (sobra > 0) largas.push(`${pagina}, letra de ${letra} px em ${width} px: passa ${sobra} px`);
+          }
+          await p.close();
+        }
+        semErros(largas, `${nome}, ${tela}: com a letra aumentada, nada passa da largura da tela`);
         // Links diretos: a seção fica no alto depois de tudo carregar
         const fora = [];
         for (const [link, alvo] of [['/#gasto', '#gasto'], ['/#municipios?uf=SP&mun=3550308&ver=ficha', '#mu-ficha-painel'], ['/#estados?uf=PE&ind=homicidio', '#estados'], ['/rj.html#ranking', '#ranking'], ['/rj.html#acao-policial', '#acao-policial']]) {
