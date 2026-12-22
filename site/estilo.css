@@ -272,7 +272,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }
 .grafico .rotulo-serie { font-size: 12px; font-weight: 600; fill: var(--texto); }
 /* Instruções de teclado não servem para quem está no celular */
-@media (hover: none) and (pointer: coarse) { .so-teclado { display: none; } }
+@media (pointer: coarse) { .so-teclado { display: none; } }
 .instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
 
 /* Mapa e barras lado a lado em telas largas */
@@ -334,6 +334,20 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   /* Nomes longos ("Rio Grande do Norte") quebram a linha em vez de serem cortados */
   .barras-uf:not(.barras-mu) .nome { white-space: normal; overflow: visible; line-height: 1.2; padding-left: 1.3rem; text-indent: -1.3rem; }
   .barras-uf:not(.barras-mu) .pos { text-indent: 0; }
+}
+
+/* Página mais curta no celular: ver verMais e prepararRecolhidos em componentes.js */
+.ver-mais { display: none; }
+.recolhe > summary { display: none; }
+@media (max-width: 560px) {
+  .cortado > .extra { display: none; }
+  .grafico { min-height: 240px; }
+  /* Estado e ano na mesma linha */
+  .lado-a-lado .campo:first-child { flex: 1 1 9rem; min-width: 0; }
+  .lado-a-lado .campo:first-child select { width: 100%; }
+  .ver-mais:not([hidden]) { display: block; width: 100%; margin-top: 0.75rem; min-height: 2.75rem; }
+  .recolhe { margin-top: 0.75rem; }
+  .recolhe > summary { display: list-item; cursor: pointer; font-weight: 600; font-size: 0.92rem; padding: 0.6rem 0; }
 }
 
 @media print {

@@ -1,7 +1,7 @@
 /* Municípios: ranking das taxas num estado (ou nos maiores do país) e a ficha de um município. */
 import { f0, fTaxa, minuscula, porCemMil } from '../util.js';
 import {
-  $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte,
+  $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { buscaMunicipio } from '../busca.js';
@@ -104,6 +104,9 @@ export function municipios(E) {
         { texto: `${f0(l.pop)} habitantes` }]));
       box.append(nome, tr);
     }
+    // No celular, só os 10 primeiros; o botão abre os outros
+    const extras = top.length > 12 ? [...box.children].slice(-2 * (top.length - 10)) : [];
+    verMais(box, extras, `Ver os outros ${extras.length / 2} municípios`);
     box.setAttribute('role', 'list');
     box.setAttribute('aria-label', `${ind.nome} por 100 mil habitantes em ${estado.ano}, os ${top.length} municípios ${lugar}${filtro} com as maiores taxas` +
       (ref == null ? '' : `. A linha tracejada marca a taxa ${deQuem}, ${fTaxa(ref)}`));

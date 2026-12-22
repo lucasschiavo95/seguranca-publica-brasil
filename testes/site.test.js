@@ -282,6 +282,21 @@ async function textoSemFalhas(p, nome) {
       }
       const imagem = await p.$eval('meta[property="og:image"]', (m) => m.content);
       ok(imagem.startsWith('https://') && (await p.request.get(base + new URL(imagem).pathname)).ok(), `${modo}: imagem de compartilhamento com endereço completo e arquivo no site`);
+      // Página curta no celular: listas cortadas com botão e explicações fechadas; no computador, tudo aberto
+      const cel = modo.includes('celular');
+      const lista = await p.$('#es-barras') ? '#es-barras' : '#rk-barras';
+      const visiveis = () => p.$$eval(`${lista} .nome`, (ns) => ns.filter((n) => n.getClientRects().length).length);
+      const antesDe = await visiveis(), total = await p.locator(`${lista} .nome`).count();
+      ok(cel ? antesDe < total : antesDe === total, `${modo}: a lista mostra ${antesDe} de ${total}`);
+      ok(await p.$$eval('.recolhe', (ds, c) => ds.length > 0 && ds.every((d) => d.open !== c), cel), `${modo}: explicações ${cel ? 'fechadas' : 'abertas'}`);
+      const botao = p.locator(`${lista} + .ver-mais`);
+      ok(await botao.isVisible() === cel, `${modo}: botão de ver mais ${cel ? 'aparece' : 'não aparece'}`);
+      if (cel) {
+        await botao.click();
+        ok(await visiveis() === total && await botao.getAttribute('aria-expanded') === 'true', `${modo}: o botão abre a lista toda`);
+        await botao.click();
+        ok(await visiveis() === antesDe && await botao.getAttribute('aria-expanded') === 'false', `${modo}: o botão fecha a lista de novo`);
+      }
       ok((await p.textContent('.independente')).includes('sem vínculo com o governo'), `${modo}: o topo avisa que o site não é oficial`);
       await axe(p, modo);
       ok(erros.length === 0, `${modo}: nenhum erro de JavaScript${erros.length ? ': ' + erros.slice(0, 3).join(' / ') : ''}`);

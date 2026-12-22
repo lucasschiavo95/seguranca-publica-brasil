@@ -2,7 +2,7 @@
 import { f0, f2, f1, cor, listaE, maiorF, posicao, porCemMil, fVar, minuscula } from '../util.js';
 import {
   $, el, opcoes, anunciar, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela,
-  lerLink, montarLink, guardarLink, ligarCopiar,
+  lerLink, montarLink, guardarLink, ligarCopiar, verMais,
 } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { avisoAnosEmBranco, avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
@@ -72,6 +72,7 @@ export function estados(E) {
         titulo: 'Brasil', itens: [{ texto: porCem(br.t) }, { texto: `${f0(br.n)} ${ind.unidade} em ${ano}` }, { texto: 'Soma dos 27 estados' }],
       });
     }
+    const extras = [];
     for (const l of [...com, ...sem]) {
       const classe = l.u.sigla === foco ? 'destaque' : '';
       const nome = el('div', { class: `nome ${classe}`, title: l.u.nome }, el('span', { class: 'pos', text: l.pos ? String(l.pos) : '' }), l.u.nome);
@@ -86,7 +87,10 @@ export function estados(E) {
         ...motivos(l.u).map(([, texto]) => ({ texto: `* ${texto}` })),
       ]));
       box.append(nome, tr);
+      // No celular, só os 10 primeiros e o estado em destaque; o botão abre os outros
+      if ((!l.pos || l.pos > 10) && l.u.sigla !== foco) extras.push(nome, tr);
     }
+    verMais(box, extras, `Ver os outros ${extras.length / 2} estados`);
     box.setAttribute('aria-label', `${ind.nome} por 100 mil habitantes em ${ano}, do maior para o menor` +
       (br.t == null ? '' : `. A linha tracejada marca a taxa do Brasil, ${fmt(br.t)}`));
 

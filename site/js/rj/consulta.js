@@ -1,7 +1,7 @@
 /* Consulta (até cinco áreas do RJ lado a lado) e o mapa com o ranking das áreas. */
 import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, porCemMil, fVar, semAcento } from '../util.js';
 import {
-  $, el, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte,
+  $, el, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { DESCRICOES } from '../textos.js';
@@ -285,6 +285,9 @@ function ranking(D, abrirNaConsulta) {
         el('div', { class: 'nome' }, nome, el('small', { text: `${r.regiao} · ${f0(r.populacao)} hab.` })),
         el('div', { class: 'trilho' }, barra, el('span', { class: 'valor' }, el('b', { text: f1(r.taxa) }), ` (${f0(r.registros)})`)));
     }
+    // No celular, só as 8 primeiras; o botão abre as outras
+    const extras = top.length > 10 ? [...box.children].slice(-2 * (top.length - 8)) : [];
+    verMais(box, extras, `Ver as outras ${extras.length / 2} áreas`);
     box.setAttribute('aria-label', `${IND[k]}: áreas com as maiores taxas por 100 mil habitantes, ${periodo}`);
     desenharMapa(todas, filtradas, k);
 

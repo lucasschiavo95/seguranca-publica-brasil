@@ -147,7 +147,7 @@ export function ligarCopiar(botao, saida, link) {
    os valores, e um leitor de tela ouve cada um. */
 export function graficoLinhas(no, series, opc) {
   const W = Math.max(280, no.clientWidth);
-  const H = opc.altura || 360;
+  const H = alturaGrafico(opc.altura || 360);
   const mt = 14, mb = 30;
   no.replaceChildren();
   const todos = series.flatMap((s) => s.pontos.filter((p) => p.y != null));
@@ -329,6 +329,46 @@ export function cartao12(titulo, s, meses, opc = {}) {
       b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`),
     minigrafico(mov.slice(Math.max(0, iMov))),
     el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} ${opc.ate ? `até ${nomeMes(opc.ate)}` : 'agora'}` }));
+}
+
+/* ---------- página mais curta no celular ----------
+   Até 560px de largura (o mesmo corte do CSS), listas longas mostram só o começo, com um botão para
+   ver o resto, e as explicações compridas ficam fechadas. Em telas maiores nada muda. */
+const CELULAR = matchMedia('(max-width: 560px)');
+// Altura de um gráfico: um quinto menor no celular
+export const alturaGrafico = (h) => (CELULAR.matches ? Math.round(h * 0.8) : h);
+
+// Esconde os itens extras de uma lista no celular; chamar de novo quando a lista é refeita
+export function verMais(no, extras, textoMais) {
+  for (const n of extras) n.classList.add('extra');
+  let b = no.nextElementSibling;
+  if (!b?.classList.contains('ver-mais')) {
+    b = el('button', { type: 'button', class: 'ver-mais', 'aria-controls': no.id });
+    b.addEventListener('click', () => {
+      const cortado = no.classList.toggle('cortado');
+      rotular();
+      // Ao fechar, a lista encolhe para cima: volta ao começo dela
+      if (cortado) rolarAte(no, { block: 'nearest' });
+    });
+    no.classList.add('cortado');
+    no.after(b);
+  }
+  const rotular = () => {
+    const cortado = no.classList.contains('cortado');
+    b.textContent = cortado ? b.dataset.mais : 'Mostrar menos';
+    b.setAttribute('aria-expanded', String(!cortado));
+  };
+  b.dataset.mais = textoMais;
+  b.hidden = !extras.length;
+  rotular();
+}
+
+// Explicações em <details class="recolhe">: abertas no computador, fechadas no celular e abertas na impressão
+export function prepararRecolhidos() {
+  const abrir = (v) => { for (const d of document.querySelectorAll('.recolhe')) d.open = v; };
+  abrir(!CELULAR.matches);
+  CELULAR.addEventListener('change', () => abrir(!CELULAR.matches));
+  addEventListener('beforeprint', () => abrir(true));
 }
 
 // Tabela simples: cabeçalho e linhas de textos

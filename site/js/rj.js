@@ -5,7 +5,7 @@ import {
   f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens } from './componentes.js';
+import { $, el, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -28,6 +28,7 @@ function visaoGeral(D) {
   const ultimo = meses[meses.length - 1];
   $('#ultimo-mes').textContent = nomeMesLongo(ultimo);
   $('#cartoes').replaceChildren(...CARTOES.map(([k, titulo]) => cartao12(titulo, ESTADO.serie[k], meses)));
+  verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores');
 
   const { atual: a, v } = variacao12(ESTADO.serie.letalidade_violenta);
   $('#lede').replaceChildren(
@@ -115,6 +116,7 @@ function destaques(E) {
   $('#destaques-nota').hidden = !itens.length;
 }
 
+prepararRecolhidos();
 prepararRolagens();
 Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json', 'dados/mapa.json'].map(pegar))
   .then(([areas, estado, gastoDados, mapa]) => {

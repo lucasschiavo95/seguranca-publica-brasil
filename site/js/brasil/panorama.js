@@ -1,6 +1,6 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
 import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
-import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal } from '../componentes.js';
+import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
@@ -49,6 +49,9 @@ export function panorama(E, M) {
       return cartao12(t, r.s, r.meses, { ate, incompleto: semComparar(lugar, r.meses), ...(unidade ? { neutro: true, unidade } : {}) });
     };
     $('#pn-cartoes').replaceChildren(...[...CARTOES, ...NEUTROS].filter(([c]) => IUF[c]).map(cartao));
+    const cartoes = $('#pn-cartoes');
+    const outros = [...cartoes.children].slice(4);
+    verMais(cartoes, outros, `Ver os outros ${outros.length} indicadores`);
 
     const { meses, s } = ateUltimo(M.meses, serie(lugar, k));
     $('#pn-titulo').textContent = `${ind} por mês: ${nome}`;

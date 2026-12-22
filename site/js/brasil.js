@@ -1,7 +1,7 @@
 /* Página do Brasil (index.html). Lê dados/estados.json e dados/estados_mensal.json, gerados por
    scripts/montar_estados.py, e os arquivos de dados/municipios/, de scripts/montar_municipios.py. */
 import { f0, f1, nomeMesLongo, porCemMil } from './util.js';
-import { $, el, pegar, rodar, rolarAte, prepararRolagens } from './componentes.js';
+import { $, el, pegar, rodar, rolarAte, prepararRolagens, prepararRecolhidos } from './componentes.js';
 import { panorama } from './brasil/panorama.js';
 import { estados } from './brasil/estados.js';
 import { municipios } from './brasil/municipios.js';
@@ -42,6 +42,7 @@ function destaques(E) {
   ul.hidden = !itens.length;
 }
 
+prepararRecolhidos();
 prepararRolagens();
 Promise.all([pegar('dados/estados.json'), pegar('dados/estados_mensal.json')]).then(([E, M]) => {
   rodar([['panorama', (e) => panorama(e, M)], ['estados', estados], ['destaques', destaques],
