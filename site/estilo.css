@@ -97,7 +97,7 @@ body {
   margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -133,9 +133,9 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .lede { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 50rem; margin: 0 0 0.75rem; }
 .lede b { font-variant-numeric: tabular-nums; }
 .trilha { margin: 0 0 0.25rem; font-size: 0.9rem; color: var(--texto-2); }
-#pn-lugar { min-width: 14rem; }
-#mu-busca { min-width: 16rem; font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--linha-forte, var(--eixo)); border-radius: 6px; background: var(--painel); color: var(--texto); }
-.destaques { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.85rem; }
+#pn-lugar { min-width: min(14rem, 80vw); }
+#mu-busca { min-width: min(16rem, 80vw); font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--linha-forte, var(--eixo)); border-radius: 6px; background: var(--painel); color: var(--texto); }
+.destaques { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.85rem; }
 .destaque-item { background: var(--painel); border: 1px solid var(--linha); border-left: 3px solid var(--destaque); border-radius: var(--raio); padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .destaque-item p { margin: 0; }
 .destaque-num { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -159,7 +159,9 @@ h3 { font-size: 1.05rem; margin: 0; }
 }
 .painel-topo { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: flex-end; justify-content: space-between; margin-bottom: 0.75rem; }
 
-.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
+/* Com a letra muito aumentada, os cartões estreitam e as palavras compridas quebram, em vez de alargar a página */
+.cartao, .destaque-item { min-width: 0; overflow-wrap: break-word; }
 .cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; }
 .cartao h3 { font-size: 0.85rem; font-weight: 600; color: var(--texto-2); }
 /* A unidade ("mandados") desce para a linha de baixo quando não cabe ao lado do número */
@@ -180,7 +182,7 @@ select, input[type="text"], input:not([type]), button {
   background: var(--painel); border: 1px solid var(--eixo); border-radius: 7px; padding: 0.4rem 0.6rem;
 }
 select { max-width: 100%; }
-input:not([type]) { min-width: 12rem; }
+input:not([type]) { min-width: min(12rem, 80vw); }
 button { cursor: pointer; background: var(--fundo); }
 button:hover { border-color: var(--texto-2); }
 :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
@@ -256,13 +258,13 @@ button:hover { border-color: var(--texto-2); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; }
 
-.barras { display: grid; grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
+.barras { display: grid; grid-template-columns: minmax(min(7rem, 45%), 14rem) minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
 .barras .nome small { display: block; color: var(--texto-2); font-size: 0.78rem; }
 .barras .trilho { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .barras .barra { height: 16px; border-radius: 3px; background: var(--destaque); flex: none; }
 .barras .valor { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--texto-2); }
 .barras .valor b { color: var(--texto); }
-.barras-uf { grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); gap: 0.2rem 0.8rem; font-size: 0.86rem; }
+.barras-uf { grid-template-columns: minmax(min(8rem, 45%), 13rem) minmax(0, 1fr); gap: 0.2rem 0.8rem; font-size: 0.86rem; }
 .barras-uf .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barras-uf .pos { display: inline-block; width: 1.6rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .barras-uf .barra { height: 13px; background: var(--apagado); opacity: 0.55; }
@@ -379,8 +381,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .topo.com-menu.aberto nav { display: flex; flex-direction: column; flex-basis: 100%; gap: 0; padding-bottom: 0.3rem; }
   .topo.com-menu.aberto nav a { padding: 0.6rem 0; border-top: 1px solid var(--linha); font-size: 1rem; color: var(--texto); }
   .painel { padding: 1rem 0.8rem; }
-  /* Cartões em duas colunas: oito números cabem em quatro linhas, não em oito */
-  .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  /* Cartões em duas colunas: oito números cabem em quatro linhas, não em oito. Com a letra muito aumentada, uma só */
+  .cartoes { grid-template-columns: repeat(auto-fit, minmax(min(max(8rem, 40%), 100%), 1fr)); gap: 0.6rem; }
   .cartao { padding: 0.75rem 0.8rem; }
   .cartao .numero { font-size: 1.45rem; }
   /* Campo de texto e botão "Adicionar" na mesma linha */
@@ -472,3 +474,13 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .erro-campo:empty { display: none; }
 /* O atributo hidden vale mesmo em elementos com display próprio */
 [hidden] { display: none !important; }
+
+/* Letra muito aumentada no celular: quando o quadro tem menos de 13 letras de largura, o nome fica
+   em cima e a barra embaixo, na linha inteira */
+.painel:has(> .barras-uf) { container-type: inline-size; }
+@container (max-width: 13rem) {
+  .barras-uf, .barras-mu { grid-template-columns: minmax(0, 1fr); }
+  .barras-uf .trilho { margin-bottom: 0.4rem; }
+  .barras-uf .ref-topo { margin-bottom: 0; }
+  .barras-uf .ref-rotulo { white-space: normal; }
+}

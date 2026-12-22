@@ -200,11 +200,15 @@ rodar(async (navegador, base) => {
       await p.setViewportSize({ width: 844, height: 390 });
       await p.waitForTimeout(400);
       ok(await sobra(p) <= 0, `${pagina} com o celular deitado: nada passa da largura da tela`);
-      await p.setViewportSize({ width: 1280, height: 900 });
-      await p.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-      await p.setViewportSize({ width: 1279, height: 900 });
-      await p.waitForTimeout(400);
-      ok(await sobra(p) <= 0, `${pagina} com o texto a 200%: nada passa da largura da tela`);
+      // Letra aumentada, com a fonte do sistema e com uma larga: a fonte muda de um aparelho para outro
+      await p.addStyleTag({ content: 'html { font-size: 200% !important; } .larga * { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
+      for (const [fonte, larga] of [['fonte do sistema', false], ['fonte larga', true]]) for (const width of [390, 1280]) {
+        await p.evaluate((l) => document.documentElement.classList.toggle('larga', l), larga);
+        await p.setViewportSize({ width, height: 900 });
+        await p.waitForTimeout(400);
+        const s = await sobra(p);
+        ok(s <= 0, `${pagina} com o texto a 200%, ${fonte}, ${width} px: nada passa da largura da tela${s > 0 ? ` (sobram ${s} px)` : ''}`);
+      }
     }
   });
 
