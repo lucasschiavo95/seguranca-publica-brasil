@@ -20,6 +20,20 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23245c86'/%3E%3Cpath d='M7 23V15M13 23V9M19 23V12M25 23V6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="icone-180.png">
   <link rel="stylesheet" href="estilo.css">
+  <!-- O que a página vai pedir, para o navegador baixar em paralelo -->
+  <link rel="modulepreload" href="js/brasil.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/componentes.js">
+  <link rel="modulepreload" href="js/brasil/panorama.js">
+  <link rel="modulepreload" href="js/textos.js">
+  <link rel="modulepreload" href="js/brasil/escolha.js">
+  <link rel="modulepreload" href="js/brasil/estados.js">
+  <link rel="modulepreload" href="js/brasil/barras.js">
+  <link rel="modulepreload" href="js/brasil/municipios.js">
+  <link rel="modulepreload" href="js/busca.js">
+  <link rel="modulepreload" href="js/brasil/gasto-estados.js">
+  <link rel="preload" href="dados/estados.json" as="fetch" type="application/json" crossorigin>
+  <link rel="preload" href="dados/estados_mensal.json" as="fetch" type="application/json" crossorigin>
 </head>
 <body data-pagina="brasil">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -40,14 +54,14 @@
     <section class="intro">
       <h1>Segurança pública no Brasil</h1>
       <p class="independente">Projeto independente, sem vínculo com o governo. Os dados são de fontes oficiais. <a href="#projeto">Sobre o projeto</a></p>
-      <p class="lede" id="lede">Carregando os dados…</p>
+      <p class="lede a-chegar" id="lede">Carregando os dados…</p>
       <noscript><p class="aviso">Os números e gráficos precisam de JavaScript, que está desligado neste navegador. Ligue o JavaScript ou veja os dados no <a href="https://github.com/lucasschiavo95/seguranca-publica-brasil">repositório do projeto</a>.</p></noscript>
       <div class="busca-topo" role="search">
         <label class="campo" for="busca-cidade">Veja os números da sua cidade</label>
         <input id="busca-cidade" type="text" placeholder="Digite o nome do município">
       </div>
-      <ul class="destaques" id="destaques" aria-label="Destaques" hidden></ul>
-      <p class="nota" id="nota-brasil" hidden></p>
+      <ul class="destaques a-chegar" id="destaques" aria-label="Destaques" hidden></ul>
+      <p class="nota a-chegar" id="nota-brasil" hidden></p>
       <p class="nota">Os números contam o que foi registrado pela polícia, não tudo o que aconteceu. Dados do Ministério da Justiça até <span id="ultimo-mes">…</span>; os meses mais recentes ainda podem mudar. <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
 
@@ -59,7 +73,7 @@
           <select id="pn-lugar"></select>
         </label>
       </div>
-      <div class="cartoes" id="pn-cartoes"></div>
+      <div class="cartoes a-chegar" id="pn-cartoes"></div>
       <div class="painel">
         <div class="painel-topo">
           <div>

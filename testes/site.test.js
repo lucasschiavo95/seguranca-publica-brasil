@@ -356,6 +356,51 @@ async function textoSemFalhas(p, nome) {
     await f.waitForSelector('#municipios:not(.carregando)');
     ok((await f.textContent('#mu-leitura')).includes('Pará: entre os'), 'internet lenta: o estado aparece quando chega');
     await f.close();
+    // A lista do que baixar em paralelo, no <head>, tem todos os módulos que a página importa
+    const modulos = (arq, vistos = new Set()) => {
+      if (vistos.has(arq)) return vistos;
+      vistos.add(arq);
+      for (const [, m] of fs.readFileSync(path.join(SITE, arq), 'utf8').matchAll(/from '(\.[^']+)'/g)) modulos(path.posix.join(path.posix.dirname(arq), m), vistos);
+      return vistos;
+    };
+    for (const [pagina, inicio] of [['index.html', 'js/brasil.js'], ['rj.html', 'js/rj.js']]) {
+      const lista = [...fs.readFileSync(path.join(SITE, pagina), 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((x) => x[1]);
+      ok(lista.sort().join() === [...modulos(inicio)].sort().join(), `${pagina}: a lista de módulos no <head> está completa`);
+    }
+    // A página não pula enquanto carrega: o espaço da abertura e dos destaques fica guardado.
+    // O limite tem folga (sem o espaço guardado passa de 0,5 no celular): os textos mudam com os dados
+    for (const pagina of ['/', '/rj.html']) for (const [largura, altura] of [[390, 844], [820, 1100], [1100, 1200], [1366, 768]]) {
+      const c = await navegador.newPage({ viewport: { width: largura, height: altura } });
+      await c.addInitScript(() => {
+        window.pulo = 0;
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.pulo += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await c.route(/dados\/estado/, async (r) => { await new Promise((z) => setTimeout(z, 300)); await r.continue(); });
+      await c.goto(base + pagina);
+      await c.waitForSelector('#destaques li');
+      await c.waitForTimeout(400);
+      const pulo = await c.evaluate(() => window.pulo);
+      ok(pulo < 0.2, `${pagina} em ${largura} px: a página não pula ao carregar (${pulo.toFixed(3)})`);
+      await c.close();
+    }
+    // RJ: a visão geral não espera o arquivo das áreas, e uma parte que falha não derruba as outras
+    const r = await navegador.newPage();
+    let soltar;
+    const espera = new Promise((z) => { soltar = z; });
+    await r.route(/areas\.json/, async (x) => { await espera; await x.continue(); });
+    await r.goto(base + '/rj.html');
+    await r.waitForSelector('#vg-grafico svg path', { state: 'attached' });
+    ok((await r.textContent('#consulta > .aviso')) === 'Carregando…' && await r.$eval('#cs-indicador', (e) => !!e.closest('[inert]')), 'RJ: a visão geral aparece antes, e a consulta avisa que está carregando');
+    soltar();
+    await r.waitForSelector('#cs-grafico svg path', { state: 'attached' });
+    ok(!(await r.$('#consulta > .aviso')) && !(await r.$('.secao > [inert]')), 'RJ: a consulta fica pronta quando os dados chegam');
+    await r.route(/(areas|gasto)\.json/, (x) => x.abort());
+    await r.reload();
+    await r.waitForSelector('#vg-grafico svg path', { state: 'attached' });
+    await r.waitForSelector('#gasto.sem-dados', { state: 'attached' });
+    await r.waitForSelector('#ranking.sem-dados', { state: 'attached' });
+    ok((await r.textContent('#ranking > .aviso')).includes('Não foi possível') && !(await r.isVisible('#cs-indicador')) && (await r.textContent('#ap-cartoes')).includes('Não foi possível'), 'RJ: a parte que falha avisa e some, e a visão geral continua');
+    await r.close();
     // Sem JavaScript: explica, em vez de ficar em "Carregando"
     const sj = await navegador.newContext({ javaScriptEnabled: false });
     for (const pagina of ['/', '/rj.html']) {

@@ -400,10 +400,12 @@ export function prepararRolagens() {
 }
 
 // ---------- carregar e montar ----------
-export const pegar = (u) => fetch(u).then((r) => {
+export const pegar = (u, opcoes) => fetch(u, opcoes).then((r) => {
   if (!r.ok) throw new Error(`${u}: ${r.status}`);
   return r.json();
 });
+// Solta o espaço guardado para o que ainda não tinha chegado (classe a-chegar, no estilo.css)
+export const chegou = (...seletores) => seletores.forEach((s) => $(s)?.classList.remove('a-chegar'));
 // Cada parte roda separada: um erro numa delas não apaga as outras
 export function rodar(partes, ...args) {
   for (const [nome, parte] of partes) {

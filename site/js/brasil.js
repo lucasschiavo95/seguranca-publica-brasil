@@ -1,7 +1,7 @@
 /* Página do Brasil (index.html). Lê dados/estados.json e dados/estados_mensal.json, gerados por
    scripts/montar_estados.py, e os arquivos de dados/municipios/, de scripts/montar_municipios.py. */
 import { f0, f1, nomeMesLongo, porCemMil } from './util.js';
-import { $, el, pegar, rodar, rolarAte, prepararRolagens, prepararRecolhidos } from './componentes.js';
+import { $, el, chegou, pegar, rodar, rolarAte, prepararRolagens, prepararRecolhidos } from './componentes.js';
 import { panorama } from './brasil/panorama.js';
 import { estados } from './brasil/estados.js';
 import { municipios } from './brasil/municipios.js';
@@ -49,7 +49,7 @@ Promise.all([pegar('dados/estados.json'), pegar('dados/estados_mensal.json')]).t
     ['municípios', municipios], ['gasto dos estados', gastoEstados]], E);
   const ultimoGasto = E.anos.filter((a, i) => E.ufs.some((u) => u.gasto.total[i] != null)).pop();
   $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(M.meses[M.meses.length - 1])}. Gasto até ${ultimoGasto}.`;
-}).catch((erro) => {
+}).finally(() => chegou('#lede', '#destaques', '#nota-brasil', '#pn-cartoes')).catch((erro) => {
   $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
   console.error(erro);
 });

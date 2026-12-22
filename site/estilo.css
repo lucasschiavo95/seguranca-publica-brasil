@@ -194,12 +194,43 @@ button:hover { border-color: var(--texto-2); }
 .fichas button { border: 0; background: none; padding: 0 0.35rem; font-size: 1.05rem; line-height: 1; color: var(--texto-2); }
 
 /* Sem JavaScript, o aviso em <noscript> toma o lugar de "Carregando os dados…" */
+/* Enquanto os dados não chegam, a página guarda o espaço da frase de abertura, dos destaques e dos
+   cartões (as alturas são as que eles costumam ter em cada largura), para não pular na leitura */
+@media (scripting: enabled) {
+  body { --lede: 11.9rem; --destaques: 22.2rem; --cartoes: 35rem; }
+  [data-pagina="rj"] { --lede: 10.2rem; --destaques: 35.3rem; --cartoes: 34rem; }
+  @media (min-width: 561px) {
+    body { --lede: 6.8rem; --destaques: 12rem; --cartoes: 31.5rem; }
+    [data-pagina="rj"] { --lede: 5.2rem; --destaques: 25.3rem; --cartoes: 40rem; }
+  }
+  @media (min-width: 760px) {
+    body { --lede: 5.2rem; --destaques: 10.6rem; --cartoes: 28rem; }
+    [data-pagina="rj"] { --destaques: 23.8rem; --cartoes: 31.5rem; }
+  }
+  @media (min-width: 800px) { [data-pagina="rj"] { --destaques: 17.4rem; } }
+  @media (min-width: 880px) {
+    body { --destaques: 9.1rem; --cartoes: 18rem; }
+    [data-pagina="rj"] { --destaques: 15.9rem; --cartoes: 31.5rem; }
+  }
+  @media (min-width: 1000px) {
+    body { --lede: 7.75rem; --cartoes: 17.4rem; }
+    [data-pagina="rj"] { --lede: 6.2rem; --destaques: 12.3rem; --cartoes: 30.5rem; }
+  }
+  @media (min-width: 1024px) { body { --lede: 8.4rem; --cartoes: 16rem; } }
+  #lede.a-chegar { min-height: var(--lede); }
+  #destaques.a-chegar { display: grid !important; min-height: var(--destaques); }
+  .cartoes.a-chegar { min-height: var(--cartoes); }
+  .nota.a-chegar { display: block !important; visibility: hidden; }
+  #nota-brasil.a-chegar { min-height: 2.9rem; }
+}
 @media (scripting: none) { #lede, .intro .busca-topo { display: none; } }
 #mu-leitura button { display: block; margin-top: 0.5rem; }
 /* O arquivo do estado está demorando: o que ainda é do lugar anterior fica apagado */
 .carregando :is(#mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-ficha, #mu-grafico, #mu-legenda, .tabela-detalhe) { opacity: 0.3; pointer-events: none; }
 /* O arquivo do estado não carregou: some o que era do lugar anterior */
 .sem-dados :is(#mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-grafico, #mu-legenda, .tabela-detalhe) { display: none; }
+[data-pagina="rj"] .secao > [inert] { opacity: 0.3; }
+#consulta.sem-dados > :not(h2, .sub, .aviso), #ranking.sem-dados > :not(h2, .sub, .aviso), #gasto.sem-dados > :not(h2, .sub, .aviso) { display: none; }
 .aviso { font-size: 0.88rem; color: var(--texto-2); border-left: 3px solid var(--destaque-2); padding: 0.2rem 0 0.2rem 0.75rem; margin: 0.75rem 0 0; }
 
 .grafico { position: relative; min-height: 340px; margin-top: 0.75rem; }
@@ -325,6 +356,11 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .topo nav { gap: 0.3rem 1rem; }
   .menu-botao { display: inline-block; }
   .topo.com-menu nav { display: none; }
+  /* O menu já começa fechado, para o topo não encolher quando menu.js carrega */
+  @media (scripting: enabled) {
+    .topo:not(.com-menu) nav { display: none; }
+    .topo:not(.com-menu) .topo-dentro { min-height: 3.25rem; }
+  }
   .topo.com-menu.aberto nav { display: flex; flex-direction: column; flex-basis: 100%; gap: 0; padding-bottom: 0.3rem; }
   .topo.com-menu.aberto nav a { padding: 0.6rem 0; border-top: 1px solid var(--linha); font-size: 1rem; color: var(--texto); }
   .painel { padding: 1rem 0.8rem; }

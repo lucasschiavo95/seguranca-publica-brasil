@@ -5,7 +5,7 @@ import {
   f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
+import { $, el, chegou, pegar, rodar, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -118,24 +118,62 @@ function destaques(E) {
 
 prepararRecolhidos();
 prepararRolagens();
-Promise.all(['dados/areas.json', 'dados/estado_mensal.json', 'dados/gasto.json', 'dados/mapa.json'].map(pegar))
-  .then(([areas, estado, gastoDados, mapa]) => {
-    const D = { areas, estado, gasto: gastoDados, mapa, ind: areas.indicadores, inicio: areas.inicio || {} };
-    const revisar = estado.meses_sem_errata || [];
-    if (revisar.length) {
-      // "outubro e novembro de 2026" quando os meses são do mesmo ano
-      const mesmoAno = new Set(revisar.map((m) => m.slice(0, 4))).size === 1;
-      const nomes = revisar.map((m, i) => (mesmoAno && i < revisar.length - 1 ? MESES_LONGOS[+m.slice(5) - 1] : nomeMesLongo(m)));
-      $('#revisao').textContent = `Os números de ${listaE(nomes)} ainda podem ser revistos pelo ISP.`;
-    }
-    rodar([['visão geral', visaoGeral], ['consulta e ranking', consultaERanking], ['gasto', gasto]], D);
-    $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(estado.meses[estado.meses.length - 1])}. Gasto até ${gastoDados.anos[gastoDados.anos.length - 1].ano}.`;
-    // O RJ entre os estados (destaques do topo) vem à parte
-    pegar('dados/estados.json').then((E) => rodar([['destaques', destaques]], E)).catch((erro) => console.error(erro));
-    // A ação policial vem num arquivo à parte, carregado depois, para não atrasar o resto
-    pegar('dados/acoes.json').then((AC) => acaoPolicial(D, AC))
-      .catch((erro) => { $('#ap-cartoes').replaceChildren(el('p', { class: 'sub', text: 'Não foi possível carregar a ação policial.' })); console.error(erro); });
+// Um link de consulta (#consulta?…) já abre na seção, mesmo antes de os dados chegarem
+if (location.hash.startsWith('#consulta?')) $('#consulta').scrollIntoView();
+
+// A visão geral aparece assim que o arquivo do estado chega. O das áreas é bem maior: as seções que
+// dependem dele avisam que estão carregando.
+const base = pegar('dados/estado_mensal.json').then((estado) => {
+  const D = { estado, ind: estado.indicadores, grupos: estado.grupos, inicio: estado.inicio || {} };
+  const revisar = estado.meses_sem_errata || [];
+  if (revisar.length) {
+    // "outubro e novembro de 2026" quando os meses são do mesmo ano
+    const mesmoAno = new Set(revisar.map((m) => m.slice(0, 4))).size === 1;
+    const nomes = revisar.map((m, i) => (mesmoAno && i < revisar.length - 1 ? MESES_LONGOS[+m.slice(5) - 1] : nomeMesLongo(m)));
+    $('#revisao').textContent = `Os números de ${listaE(nomes)} ainda podem ser revistos pelo ISP.`;
+  }
+  rodar([['visão geral', visaoGeral]], D);
+  $('#atualizado').textContent = `Dados de crimes até ${nomeMesLongo(estado.meses[estado.meses.length - 1])}.`;
+  return D;
+});
+base.finally(() => chegou('#lede', '#cartoes')).catch((erro) => {
+  $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
+  console.error(erro);
+});
+
+// Monta uma parte da página quando os arquivos dela chegam; até lá, e se falhar, avisa nas seções.
+// Enquanto carrega, os campos ficam apagados e sem uso (inert)
+function quandoChegar(secoes, arquivos, montar) {
+  const avisos = secoes.map((s) => {
+    const aviso = el('p', { class: 'aviso', text: 'Carregando…' });
+    $(`${s} > .sub`).after(aviso);
+    return aviso;
+  });
+  const campos = secoes.flatMap((s) => [...$(s).children].filter((x) => !x.matches('h2, .sub, .aviso')));
+  campos.forEach((x) => { x.inert = true; });
+  return Promise.all([base, ...arquivos]).then(([D, ...dados]) => {
+    avisos.forEach((a) => a.remove());
+    campos.forEach((x) => { x.inert = false; });
+    montar(D, ...dados);
   }).catch((erro) => {
-    $('#lede').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
+    secoes.forEach((s, i) => {
+      $(s).classList.add('sem-dados');
+      avisos[i].textContent = 'Não foi possível carregar esta parte. Tente recarregar a página.';
+    });
     console.error(erro);
   });
+}
+const depois = { priority: 'low' };
+pegar('dados/estados.json').then((E) => rodar([['destaques', destaques]], E))
+  .finally(() => chegou('#destaques', '#destaques-nota')).catch((erro) => console.error(erro));
+quandoChegar(['#gasto'], [pegar('dados/gasto.json')], (D, dados) => {
+  rodar([['gasto', gasto]], { ...D, gasto: dados });
+  $('#atualizado').append(` Gasto até ${dados.anos[dados.anos.length - 1].ano}.`);
+});
+const areas = pegar('dados/areas.json', depois);
+quandoChegar(['#consulta', '#ranking'], [areas, pegar('dados/mapa.json', depois)], (D, dados, mapa) => {
+  rodar([['consulta e ranking', consultaERanking]], { ...D, areas: dados, mapa });
+});
+// A ação policial é a última a ser pedida, para não atrasar o resto
+Promise.all([base, areas]).then(async ([D, dados]) => acaoPolicial({ ...D, areas: dados }, await pegar('dados/acoes.json')))
+  .catch((erro) => { $('#ap-cartoes').replaceChildren(el('p', { class: 'sub', text: 'Não foi possível carregar a ação policial.' })); console.error(erro); });

@@ -20,6 +20,17 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23245c86'/%3E%3Cpath d='M7 23V15M13 23V9M19 23V12M25 23V6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="icone-180.png">
   <link rel="stylesheet" href="estilo.css">
+  <!-- O que a página vai pedir, para o navegador baixar em paralelo -->
+  <link rel="modulepreload" href="js/rj.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/componentes.js">
+  <link rel="modulepreload" href="js/textos.js">
+  <link rel="modulepreload" href="js/rj/indicadores.js">
+  <link rel="modulepreload" href="js/rj/consulta.js">
+  <link rel="modulepreload" href="js/rj/acao.js">
+  <link rel="modulepreload" href="js/rj/gasto.js">
+  <link rel="preload" href="dados/estado_mensal.json" as="fetch" type="application/json" crossorigin>
+  <link rel="preload" href="dados/estados.json" as="fetch" type="application/json" crossorigin>
 </head>
 <body data-pagina="rj">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -43,10 +54,10 @@
       <p class="trilha"><a href="index.html">Brasil</a> › Rio de Janeiro</p>
       <h1>Crimes registrados no estado do Rio de Janeiro</h1>
       <p class="independente">Projeto independente, sem vínculo com o governo. Os dados são de fontes oficiais. <a href="index.html#projeto">Sobre o projeto</a></p>
-      <p class="lede" id="lede">Carregando os dados…</p>
+      <p class="lede a-chegar" id="lede">Carregando os dados…</p>
       <noscript><p class="aviso">Os números e gráficos precisam de JavaScript, que está desligado neste navegador. Ligue o JavaScript ou veja os dados no <a href="https://github.com/lucasschiavo95/seguranca-publica-brasil">repositório do projeto</a>.</p></noscript>
-      <ul class="destaques" id="destaques" aria-label="O RJ entre os estados" hidden></ul>
-      <p class="nota" id="destaques-nota" hidden>Estes três números vêm do Sinesp e do Tesouro Nacional. O Sinesp conta também os corpos e ossadas encontrados no RJ, por isso a taxa fica acima da do ISP. <a href="metodologia.html#comparacao-com-os-outros-estados">Detalhes</a>.</p>
+      <ul class="destaques a-chegar" id="destaques" aria-label="O RJ entre os estados" hidden></ul>
+      <p class="nota a-chegar" id="destaques-nota" hidden>Estes três números vêm do Sinesp e do Tesouro Nacional. O Sinesp conta também os corpos e ossadas encontrados no RJ, por isso a taxa fica acima da do ISP. <a href="metodologia.html#comparacao-com-os-outros-estados">Detalhes</a>.</p>
       <p class="nota">O RJ tem página própria porque o ISP-RJ publica dados mais detalhados que o Sinesp. <a href="index.html">Os outros estados estão na página principal</a>.</p>
       <p class="nota">Os números contam o que foi registrado nas delegacias, não tudo o que aconteceu. Dados do Instituto de Segurança Pública (ISP-RJ) até <span id="ultimo-mes">…</span>. <span id="revisao"></span> <a href="metodologia.html">Como cada número é calculado</a>.</p>
     </section>
@@ -54,7 +65,7 @@
     <section id="visao-geral" class="secao">
       <h2>Visão geral do estado</h2>
       <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores.</p>
-      <div class="cartoes" id="cartoes"></div>
+      <div class="cartoes a-chegar" id="cartoes"></div>
 
       <div class="painel">
         <div class="painel-topo">
