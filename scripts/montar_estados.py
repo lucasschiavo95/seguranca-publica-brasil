@@ -209,21 +209,25 @@ def meses_da_serie(serie: dict, primeiro: int) -> list[str]:
 
 MSC_TOLERANCIA = 0.10
 LIMITE_CAUTELA = 0.15
+# Os estados publicam as contas do ano aos poucos, até 30 de abril do ano seguinte: o ano só entra
+# na comparação do gasto quando pelo menos estes já publicaram
+MINIMO_ESTADOS_GASTO = 25
 
 
 def gasto_uf(anos: list[int]) -> tuple[dict[str, dict], str]:
     """Gasto de cada estado com segurança, em reais do último mês do IPCA: o total da função 06
     (DCA) e, dele, as aposentadorias e pensões (MSC); e o mesmo para a função 14 (cidadania), em
-    que muitos estados pagam os presídios, e a custódia lançada em outras funções. Ano sem dado ou sem os 12 meses de IPCA
-    fica None. Vem de gasto_estados.py."""
+    que muitos estados pagam os presídios, e a custódia lançada em outras funções. Ano sem dado, sem os 12 meses de IPCA
+    ou com poucos estados fica None. Vem de gasto_estados.py."""
     fator, mes_base = fatores_ipca(anos)
     dados = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
+    publicados = {a for a in anos if sum(str(a) in v for v in dados.values()) >= MINIMO_ESTADOS_GASTO}
     saida = {}
     for cod, por_ano in dados.items():
         total, inativos, cidadania, inativos14, custodia = [], [], [], [], []
         for a in anos:
             g = por_ano.get(str(a))
-            ok = g is not None and a in fator
+            ok = g is not None and a in fator and a in publicados
             total.append(round(g["dca"] * fator[a]) if ok else None)
             # A separação só vale se a MSC estiver completa: a soma dela a até 10% da DCA
             completa = ok and abs(sum(g[k] for k in PARTES_MSC) / g["dca"] - 1) <= MSC_TOLERANCIA

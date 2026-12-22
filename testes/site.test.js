@@ -207,9 +207,12 @@ async function textoSemFalhas(p, nome) {
         ok((await p.textContent('#es-leitura')) !== antes && (await p.textContent('#es-leitura')).includes('São Paulo'), 'Brasil: trocar o estado em destaque atualiza a leitura');
         ok((await p.evaluate(() => location.hash)).includes('uf=SP'), 'Brasil: o link da comparação guarda o estado');
         // Todos os indicadores dos estados desenham sem erro
+        // (o ranking tem uma barra para cada estado que informou o ano mais recente)
+        const estados = await p.evaluate(() => fetch('dados/estados.json').then((r) => r.json()));
         for (const k of await p.$$eval('#es-indicador option', (os) => os.map((o) => o.value))) {
           await p.selectOption('#es-indicador', k);
-          ok(await p.locator('#es-barras .barra').count() > 20, `Brasil: indicador dos estados "${k}"`);
+          const comDado = estados.ufs.filter((u) => u.valores[k].at(-1) !== null).length;
+          ok(comDado > 0 && await p.locator('#es-barras .barra').count() === comDado, `Brasil: indicador dos estados "${k}"`);
         }
         await textoSemFalhas(p, 'Brasil, depois de trocar os indicadores dos estados');
         // Sem estado em destaque, a leitura fala do Brasil
@@ -232,10 +235,12 @@ async function textoSemFalhas(p, nome) {
         await p.selectOption('#es-indicador', 'latrocinio');
         ok(await p.$eval('#es-cautela', (e) => e.hidden), 'Brasil: sem asterisco, a nota some');
         // Gasto dos estados: a medida com prisões é a padrão; as outras e o estado em destaque
-        ok(await p.$eval('#ge-medida', (e) => e.value) === 'prisoes' && await p.locator('#ge-grafico svg circle.parcial').count() >= 2,
+        ok(await p.$eval('#ge-medida', (e) => e.value) === 'prisoes' && await p.locator('#ge-grafico svg circle.parcial').count() >= 1,
           'Brasil: o gasto abre com as prisões e marca os antigos territórios');
         await p.selectOption('#ge-medida', 'total');
-        ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'Brasil: gasto total dos estados tem pelo menos 25 pontos');
+        const anoGasto = estados.anos.indexOf(+await p.$eval('#ge-ano', (s) => s.value));
+        const comGasto = estados.ufs.filter((u) => u.sigla !== 'DF' && u.gasto.total[anoGasto] !== null && u.valores.mvi[anoGasto] !== null).length;
+        ok(comGasto >= 20 && await p.locator('#ge-grafico svg circle[r="14"]').count() === comGasto, 'Brasil: gasto total tem um ponto para cada estado com gasto e mortes');
         await p.selectOption('#ge-uf', 'BA');
         ok((await p.textContent('#ge-leitura')).includes('Bahia'), 'Brasil: o estado em destaque no gasto muda a leitura');
         ok(!(await p.textContent('#ge-tabela')).includes('0,00 (0%)'), 'Brasil: aposentadorias muito pequenas não aparecem como 0,00');

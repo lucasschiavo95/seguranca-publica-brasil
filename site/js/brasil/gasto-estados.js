@@ -28,7 +28,9 @@ export function gastoEstados(E) {
     const pts = E.ufs.filter((u) => u.sigla !== FORA)
       .map((u) => ({ u, g: gastoPorHabitante(u, i, med), t: taxaMvi(u, i) }))
       .filter((p) => p.g != null && p.t != null);
-    const semDado = E.ufs.filter((u) => u.sigla !== FORA && gastoPorHabitante(u, i, med) == null).map((u) => u.nome);
+    // Sem as contas do ano, ou com as contas mas sem a separação das aposentadorias
+    const semContas = E.ufs.filter((u) => u.sigla !== FORA && u.gasto.total[i] == null).map((u) => u.nome);
+    const semSeparar = E.ufs.filter((u) => u.sigla !== FORA && u.gasto.total[i] != null && gastoPorHabitante(u, i, med) == null).map((u) => u.nome);
     const semMortes = E.ufs.filter((u) => u.sigla !== FORA && taxaMvi(u, i) == null).map((u) => u.nome);
     const posG = (p) => pts.filter((q) => q.g > p.g).length + 1;
     const posT = (p) => pts.filter((q) => q.t > p.t).length + 1;
@@ -48,8 +50,8 @@ export function gastoEstados(E) {
     } else if (foco === FORA) {
       leitura.textContent = 'O Distrito Federal fica fora do gráfico: a maior parte das suas polícias e dos bombeiros é paga pela União, e esse gasto não aparece nas contas do DF.';
     } else if (!d) {
-      const g = gastoPorHabitante(E.ufs.find((u) => u.sigla === foco), i, med);
-      leitura.textContent = g == null ? `${nomeUf(E, foco)}: sem o gasto ${med !== 'total' ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`
+      const u = E.ufs.find((x) => x.sigla === foco), g = gastoPorHabitante(u, i, med);
+      leitura.textContent = g == null ? `${nomeUf(E, foco)}: sem o gasto ${u.gasto.total[i] != null ? 'separado das aposentadorias ' : ''}em ${ano}. ${extremos}`
         : `Em ${ano}, ${nomeUf(E, foco)}: R$ ${f0(g)} por habitante com segurança, ${oQue}. Fica fora do gráfico porque os registros de mortes do ano estão incompletos. ${extremos}`;
     } else {
       leitura.replaceChildren(`Em ${ano}, ${d.u.nome}: `, el('b', { text: `R$ ${f0(d.g)} por habitante` }),
@@ -58,7 +60,8 @@ export function gastoEstados(E) {
         UF_PARTE_UNIAO.includes(foco) ? ` A União paga parte dos policiais de ${d.u.nome}, e esse gasto não aparece aqui.` : '');
     }
     $('#ge-fora').textContent = 'Fora do gráfico: Distrito Federal (pago em grande parte pela União)' +
-      (semDado.length ? `; ${listaE(semDado)} (${med !== 'total' ? 'a matriz contábil do ano está incompleta e não dá para separar as aposentadorias' : 'sem dado no ano'})` : '') +
+      (semSeparar.length ? `; ${listaE(semSeparar)} (a matriz contábil do ano está incompleta e não dá para separar as aposentadorias)` : '') +
+      (semContas.length ? `; ${listaE(semContas)} (ainda sem as contas do ano no Tesouro)` : '') +
       (semMortes.length ? `; ${listaE(semMortes)} (registros de mortes incompletos no ano).` : '.');
 
     dispersao(pts, i, ano);

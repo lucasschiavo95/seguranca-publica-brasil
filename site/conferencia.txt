@@ -302,6 +302,8 @@ OK      RJ no Sinesp = ISP: Roubo de veículo
         iguais de 2018 a 2025
 OK      RJ no Sinesp = ISP: Furto de veículo
         iguais de 2018 a 2025
+OK      RJ, homicídio em 2024: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada
+        Sinesp 3,345; ISP 2,938; ISP + cadáver e ossada 3,374
 OK      RJ, homicídio em 2025: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada
         Sinesp 3,447; ISP 2,949; ISP + cadáver e ossada 3,446
 OK      população do RJ na comparação = a do resto do site (diferença até 0,1%)
@@ -313,8 +315,12 @@ OK      RJ, fuzis apreendidos: Sinesp = ISP (diferença até 1% ou 3 fuzis)
 
 OK      gasto de todos os 27 estados
         27 estados
-OK      todos os estados com gasto de 2019 a 2025
+OK      todos os estados com gasto de 2019 a 2024
         completo
+OK      todos os estados com gasto de 2025
+        completo
+OK      o gasto só compara anos com pelo menos 25 estados
+        com menos: nenhum
 OK      gasto do RJ na comparação = gasto da série do RJ
         iguais
 AVISO   matriz de saldos soma até 10% longe do total oficial (onde não soma, as aposentadorias não são separadas)

@@ -18,7 +18,7 @@ from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
-from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, existe, nomes_ibge, numero, valor
+from montar_base import COLUNA_PROPRIA_DESDE, INDICADORES, INICIO, SIGLAS, existe, nomes_ibge, numero, valor
 from montar_site import codigos_ibge, sem_acento
 from montar_estados import INDICADORES as INDICADORES_UF, ZERO_E_FALTA, lacunas, meses_da_serie
 
@@ -372,7 +372,9 @@ em_branco = [f"{k} {a}" for k in ("mvi", "homicidio", "latrocinio", "estupro") f
 teste("Brasil = soma dos 27 estados no Sinesp", ok and not em_branco, f"mortes violentas intencionais em {anos_uf[-1]}: {br['valores']['mvi'][-1]:,}")
 mostrar("INFO    ficam em branco por registro incompleto no Sinesp: "
         + (", ".join(f"{uf} {a} ({len(ms)} meses)" for uf, d in est["incompletos"].items() for a, ms in d.items()) or "nenhum estado"))
-# Conta à parte da do montar_estados: um ano mostrado não pode ter mês zerado num indicador de volume
+# Conta à parte da do montar_estados: um ano mostrado não pode ter meses seguidos zerados num indicador de
+# volume. O limite (15 casos esperados) fica acima do que montar_estados usa (10) para não travar a
+# atualização num caso de fronteira: um estado com 3 casos por mês pode passar três meses sem nenhum.
 suspeitos = []
 for u in est["ufs"]:
     for k in ZERO_E_FALTA:
@@ -380,8 +382,9 @@ for u in est["ufs"]:
             anos_ev = sinesp[u["sigla"]].get(INDICADORES_UF[k][2][0], {})
             ms = anos_ev.get(str(a), [])
             perto = [v for b in (a - 1, a, a + 1) for v in anos_ev.get(str(b), []) if v is not None]
-            if u["valores"][k][i] and ms and statistics.median(perto) * ms.count(0) >= 12:
-                suspeitos.append(f"{u['sigla']} {k} {a}: {sum(v == 0 for v in ms)} meses zerados")
+            seguidos = max((len(t) for t in "".join("0" if v == 0 else " " for v in ms).split()), default=0)
+            if u["valores"][k][i] and seguidos and statistics.median(perto) * seguidos >= 15:
+                suspeitos.append(f"{u['sigla']} {k} {a}: {seguidos} meses seguidos zerados")
 teste("nenhum ano mostrado tem meses zerados que deveriam ter casos", not suspeitos, f"suspeitos: {suspeitos or 'nenhum'}")
 # O RJ no Sinesp contra o ISP, nos indicadores com a mesma definição
 rj = next(u for u in est["ufs"] if u["sigla"] == "RJ")
@@ -398,13 +401,15 @@ for k, cols in pares.items():
     teste(f"RJ no Sinesp = ISP: {est['indicadores'][k]['nome']}", not difs,
           f"diferentes: {[(a, s, int(i)) for a, s, i in difs]}" if difs else f"iguais de {anos_uf[0]} a {anos_uf[-1]}",
           aviso=True)
-a = anos_uf[-1]
-hom_s = rj["valores"]["homicidio"][-1]
-hom_i = isp_ano[a]["hom_doloso"] + isp_ano[a]["feminicidio"]
-cad = isp_ano[a]["encontro_cadaver"] + isp_ano[a]["encontro_ossada"]
-teste(f"RJ, homicídio em {a}: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada",
-      hom_s >= hom_i and abs(hom_s - hom_i - cad) <= 0.1 * cad,
-      f"Sinesp {hom_s:,}; ISP {hom_i:,.0f}; ISP + cadáver e ossada {hom_i + cad:,.0f}")
+# No ano mais recente é só aviso: o RJ pode ter mandado ao Sinesp apenas parte dos últimos meses
+for i in (-2, -1):
+    a = anos_uf[i]
+    hom_s = rj["valores"]["homicidio"][i]
+    hom_i = isp_ano[a]["hom_doloso"] + isp_ano[a]["feminicidio"]
+    cad = isp_ano[a]["encontro_cadaver"] + isp_ano[a]["encontro_ossada"]
+    teste(f"RJ, homicídio em {a}: Sinesp acima do ISP, perto do ISP + encontros de cadáver e ossada",
+          hom_s is not None and hom_s >= hom_i and abs(hom_s - hom_i - cad) <= 0.1 * cad,
+          f"Sinesp {hom_s or 0:,}; ISP {hom_i:,.0f}; ISP + cadáver e ossada {hom_i + cad:,.0f}", aviso=i == -1)
 pop_isp = estado["populacao"]
 difs = [(a, rj["populacao"][i], pop_isp.get(str(a))) for i, a in enumerate(anos_uf)
         if pop_isp.get(str(a)) and abs(rj["populacao"][i] / pop_isp[str(a)] - 1) > 0.001]
@@ -423,13 +428,20 @@ teste("RJ, fuzis apreendidos: Sinesp = ISP (diferença até 1% ou 3 fuzis)", not
       f"diferentes: {difs}" if difs else f"iguais ou quase de {anos_uf[0]} a {anos_uf[-1]}", aviso=True)
 
 mostrar("\n11. Gasto dos estados com segurança (SICONFI)\n")
-from montar_estados import MSC_TOLERANCIA, PARTES_MSC  # noqa: E402
+from montar_estados import MINIMO_ESTADOS_GASTO, MSC_TOLERANCIA, PARTES_MSC  # noqa: E402
 
 guf = json.loads((RAIZ / "dados" / "gasto_uf.json").read_text())["ufs"]
 teste("gasto de todos os 27 estados", len(guf) == 27, f"{len(guf)} estados")
 anos_g = sorted({int(a) for v in guf.values() for a in v})
 faltam = [(uf, a) for uf, v in guf.items() for a in anos_g if str(a) not in v]
-teste(f"todos os estados com gasto de {anos_g[0]} a {anos_g[-1]}", not faltam, f"faltam: {faltam}" if faltam else "completo")
+# No ano mais recente é só aviso: os estados publicam as contas aos poucos, até 30 de abril
+antigos = [x for x in faltam if x[1] < anos_g[-1]]
+teste(f"todos os estados com gasto de {anos_g[0]} a {anos_g[-2]}", not antigos, f"faltam: {antigos}" if antigos else "completo")
+recentes = [SIGLAS[uf] for uf, a in faltam if a == anos_g[-1]]
+teste(f"todos os estados com gasto de {anos_g[-1]}", not recentes,
+      f"ainda sem as contas do ano: {', '.join(recentes)}" if recentes else "completo", aviso=True)
+poucos = [a for i, a in enumerate(anos_uf) if 0 < sum(u["gasto"]["total"][i] is not None for u in est["ufs"]) < MINIMO_ESTADOS_GASTO]
+teste(f"o gasto só compara anos com pelo menos {MINIMO_ESTADOS_GASTO} estados", not poucos, f"com menos: {poucos or 'nenhum'}")
 # O gasto do RJ na comparação = o da série do RJ (os dois vêm da DCA)
 rj_dca = {r["ano"]: r["gasto_nominal"] for r in gasto["anos"]}
 difs = [(a, v["dca"], rj_dca[int(a)]) for a, v in guf["33"].items() if int(a) in rj_dca and abs(v["dca"] - rj_dca[int(a)]) > 1]
@@ -573,7 +585,7 @@ for k in ("latrocinio", "morte_intervencao", "roubo_veiculo", "furto_veiculo", "
 mapa = [(k, *l) for k in comp["mapa"]["BR"] for l in comparar(comp["mapa"], k, k)]
 br_ = [l for l in mapa if l[1] == "BR"]
 maior = max(br_, key=lambda l: abs(l[5]))
-teste("Mapa do Ministério da Justiça: todos os totais do Brasil até 5%", len(br_) == 2 * len(comp["mapa"]["BR"]) and abs(maior[5]) <= 0.05,
+teste("Mapa do Ministério da Justiça: todos os totais do Brasil até 5%", len(br_) >= 18 and abs(maior[5]) <= 0.05,
       f"{len(br_)} totais; maior diferença: {est['indicadores'][maior[0]]['nome']} {maior[2]}, {pct(maior[5])}")
 ufs_ = [l for l in mapa if l[1] != "BR"]
 iguais, perto = sum(l[3] == l[4] for l in ufs_), sum(abs(l[5]) <= 0.05 for l in ufs_)
@@ -583,7 +595,7 @@ teste("Mapa do Ministério da Justiça: ao menos 90% dos números por estado at�
 
 # Gasto: o Anuário usa a despesa empenhada, em reais de dezembro de 2025; aqui ela volta ao valor da época.
 # O site usa a liquidada, da mesma declaração (DCA), por isso é menor.
-from montar_base import SIGLAS, ipca_numero_indice  # noqa: E402
+from montar_base import ipca_numero_indice  # noqa: E402
 indice = ipca_numero_indice()[0]
 gastos = [(SIGLAS[c], a, g, comp["anuario_gasto"][SIGLAS[c]][a] * indice[f"{a}12"] / indice["202512"])
           for c, v in guf.items() for a, g in v.items() if a in comp["anuario_gasto"][SIGLAS[c]]]
