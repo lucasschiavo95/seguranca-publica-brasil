@@ -55,7 +55,7 @@ export function municipios(E) {
   };
 
   const desenhar = () => {
-    $('#municipios').classList.remove('sem-dados');
+    $('#municipios').classList.remove('sem-dados', 'carregando');
     const k = estado.ind, IM = D.indicadores, ind = IM[k], anos = D.anos;
     const i = anos.indexOf(estado.ano);
     const noBrasil = estado.uf === 'BR';
@@ -174,7 +174,13 @@ export function municipios(E) {
   };
   aoRedimensionar(noG, () => { if (D && estado.mun) ficha(); });
 
-  const abrir = (uf = estado.uf) => carregar(uf === 'BR' ? 'grandes' : uf).then((dados) => {
+  // Internet lenta: avisa que o novo lugar está carregando e apaga um pouco o que ainda é do anterior
+  const avisarEspera = (uf) => setTimeout(() => {
+    if (D || uf !== estado.uf) return;
+    $('#municipios').classList.add('carregando');
+    $('#mu-leitura').textContent = `Carregando os municípios (${nomeUf(E, uf)})…`;
+  }, 250);
+  const abrir = (uf = estado.uf, espera = avisarEspera(uf)) => carregar(uf === 'BR' ? 'grandes' : uf).finally(() => clearTimeout(espera)).then((dados) => {
     if (uf !== estado.uf) return; // o visitante já trocou de estado enquanto este carregava
     D = dados;
     for (const s of [sel, selFicha]) opcoes(s, Object.entries(D.indicadores).map(([k, v]) => [k, v.nome]), estado.ind);
@@ -190,6 +196,7 @@ export function municipios(E) {
     if (uf !== estado.uf) return;
     // Esconde a lista e o gráfico do lugar anterior e oferece outra tentativa
     D = null;
+    $('#municipios').classList.remove('carregando');
     $('#municipios').classList.add('sem-dados');
     $('#mu-leitura').replaceChildren(`Não foi possível carregar os municípios ${uf === 'BR' ? 'do Brasil' : `deste estado (${nomeUf(E, uf)})`}. Confira a internet. `,
       el('button', { type: 'button', text: 'Tentar de novo', onclick: () => abrir().then(() => { guardar(); if (D) selUf.focus({ preventScroll: true }); }) }));

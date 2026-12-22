@@ -343,6 +343,13 @@ async function textoSemFalhas(p, nome) {
     await f.fill('#busca-cidade', 'salvador');
     await f.waitForSelector('#busca-cidade + .sugestoes li[role="option"]');
     ok(true, 'busca de cidade: volta a funcionar depois de uma falha');
+    // Internet lenta: diz que está carregando, em vez de deixar o lugar anterior sem aviso
+    await f.route(/municipios\/PA\.json/, async (r) => { await new Promise((z) => setTimeout(z, 1200)); await r.continue(); });
+    await f.selectOption('#mu-uf', 'PA');
+    await f.waitForSelector('#municipios.carregando');
+    ok((await f.textContent('#mu-leitura')).includes('Carregando os municípios (Pará)'), 'internet lenta: avisa que o estado está carregando');
+    await f.waitForSelector('#municipios:not(.carregando)');
+    ok((await f.textContent('#mu-leitura')).includes('Pará: entre os'), 'internet lenta: o estado aparece quando chega');
     await f.close();
     // Sem JavaScript: explica, em vez de ficar em "Carregando"
     const sj = await navegador.newContext({ javaScriptEnabled: false });

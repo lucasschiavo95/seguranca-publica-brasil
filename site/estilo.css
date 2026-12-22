@@ -196,6 +196,8 @@ button:hover { border-color: var(--texto-2); }
 /* Sem JavaScript, o aviso em <noscript> toma o lugar de "Carregando os dados…" */
 @media (scripting: none) { #lede, .intro .busca-topo { display: none; } }
 #mu-leitura button { display: block; margin-top: 0.5rem; }
+/* O arquivo do estado está demorando: o que ainda é do lugar anterior fica apagado */
+.carregando :is(#mu-titulo-barras, #mu-barras, #mu-aviso, .acoes, #mu-ficha, #mu-grafico, #mu-legenda, .tabela-detalhe) { opacity: 0.3; pointer-events: none; }
 /* O arquivo do estado não carregou: some o que era do lugar anterior */
 .sem-dados :is(#mu-titulo-barras, #mu-barras, .ver-mais, #mu-aviso, .acoes, #mu-grafico, #mu-legenda, .tabela-detalhe) { display: none; }
 .aviso { font-size: 0.88rem; color: var(--texto-2); border-left: 3px solid var(--destaque-2); padding: 0.2rem 0 0.2rem 0.75rem; margin: 0.75rem 0 0; }
