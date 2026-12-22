@@ -228,6 +228,8 @@ async function textoSemFalhas(p, nome) {
         await p.goto(base + '/');
         await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
       }
+      const imagem = await p.$eval('meta[property="og:image"]', (m) => m.content);
+      ok(imagem.startsWith('https://') && (await p.request.get(base + new URL(imagem).pathname)).ok(), `${modo}: imagem de compartilhamento com endereço completo e arquivo no site`);
       ok((await p.textContent('.independente')).includes('sem vínculo com o governo'), `${modo}: o topo avisa que o site não é oficial`);
       await axe(p, modo);
       ok(erros.length === 0, `${modo}: nenhum erro de JavaScript${erros.length ? ': ' + erros.slice(0, 3).join(' / ') : ''}`);

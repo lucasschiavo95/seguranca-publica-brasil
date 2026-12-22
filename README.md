@@ -1,5 +1,7 @@
 # Segurança pública no Brasil
 
+**Acesse: <https://segurancapublicabr.vercel.app/>**
+
 Dashboard gratuito e de código aberto com os dados da violência no Brasil, em cada estado e
 em cada município, e o gasto dos governos estaduais com segurança. O Rio de Janeiro tem uma
 página própria, com os dados mais detalhados do ISP-RJ. O objetivo é
@@ -64,9 +66,9 @@ pasta `site/` sem build. Cada push no `main` publica de novo.
 - **Netlify:** em app.netlify.com, *Add new site → Import an existing project*, escolha este
   repositório e clique em *Deploy*.
 
-Depois de publicar, troque `compartilhar.png` e `compartilhar-rj.png` pelo endereço completo
-da imagem na tag `og:image` de `site/index.html` e `site/rj.html` (por exemplo
-`https://seu-site.vercel.app/compartilhar.png`): o WhatsApp e o Facebook só mostram a imagem
+O site está em <https://segurancapublicabr.vercel.app/>. Quem publicar uma cópia em outro endereço
+deve trocar esse endereço nas tags `canonical`, `og:url` e `og:image` de `site/index.html` e
+`site/rj.html` e em `scripts/gerar_metodologia.py`: o WhatsApp e o Facebook só mostram a imagem
 com o endereço completo.
 
 Para testar no computador:
