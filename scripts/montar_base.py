@@ -31,7 +31,7 @@ def sem_acento(texto: str) -> str:
     """Texto sem acentos, em minúsculas: para casar nomes de municípios entre fontes."""
     return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower().strip()
 
-# Indicadores do ISP-RJ usados no painel: coluna -> nome para exibir
+# Indicadores do ISP-RJ usados na série anual: coluna -> nome para exibir
 INDICADORES = {
     # Mortes violentas
     "letalidade_violenta": "Letalidade violenta",
@@ -266,18 +266,6 @@ def main() -> None:
         escritor = csv.DictWriter(f, fieldnames=list(linhas[0]))
         escritor.writeheader()
         escritor.writerows(linhas)
-    # Arquivo do painel: as linhas e o código que as gerou, para conferência
-    scripts = RAIZ / "scripts"
-    painel = {
-        "rows": linhas,
-        "meta": [
-            {"label": "montar_base.py", "value": Path(__file__).read_text(), "type": "code", "lang": "python"},
-            {"label": "baixar.sh", "value": (scripts / "baixar.sh").read_text(), "type": "code", "lang": "bash"},
-            {"label": "Base do IPCA", "value": f"{mes_base[:4]}-{mes_base[4:]}"},
-        ]
-        + [{"label": f"Fonte: {k}", "value": v} for k, v in saida["fontes"].items()],
-    }
-    (RAIZ / "dados" / "painel.json").write_text(json.dumps(painel, ensure_ascii=False))
     print(f"{len(linhas)} anos, IPCA base {mes_base}")
 
 

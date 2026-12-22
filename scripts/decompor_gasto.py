@@ -18,7 +18,7 @@ MSC = RAIZ / "dados" / "brutos" / "msc"
 ANOS = (2021, 2022, 2023)
 LIQUIDADA = {"622130300", "622130400"}
 
-# Grupos na ordem em que aparecem no painel
+# Grupos na ordem em que aparecem no site
 GRUPOS = [
     "Folha dos militares (PM e Bombeiros)",
     "Folha dos civis (Polícia Civil e outros)",

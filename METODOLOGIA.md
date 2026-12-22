@@ -247,6 +247,7 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Pessoas desaparecidas | Pessoa desaparecida |
 | Armas de fogo apreendidas | Arma de fogo apreendida |
 | Fuzis apreendidos | Arma de fogo apreendida, só as do tipo fuzil |
+| Mandados de prisão cumpridos | Mandado de prisão cumprido |
 
 - **Três medidas de mortes violentas:** a principal é a de mortes violentas intencionais, com a mesma
   soma do Anuário do Fórum. A segunda deixa de fora as mortes causadas por agentes do Estado: é um
@@ -380,8 +381,8 @@ violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o ú
   Social), mas Minas Gerais põe cerca de 40% do seu gasto com segurança nessas despesas, e
   Rondônia, cerca de 18%. O Rio Grande do Norte (2023 e 2024) e Sergipe (2021) também as
   puseram por um tempo. Com elas, Minas gasta por habitante tanto quanto o RJ (em 2025,
-  R$ 1.041 e R$ 1.037); sem elas, R$ 637, contra R$ 1.016 do RJ. O site tira da DCA o que a Matriz de Saldos Contábeis (MSC) de
-  dezembro registra na função 06 como pessoal (grupo 1) nos elementos 01 (aposentadorias,
+  R$ 1.041 e R$ 1.037); sem elas, R$ 637, contra R$ 1.016 do RJ. O site tira da DCA o que a
+  Matriz de Saldos Contábeis (MSC) de dezembro registra na função 06 como pessoal (grupo 1) nos elementos 01 (aposentadorias,
   reserva remunerada e reformas), 03 (pensões) e 05 (outros benefícios previdenciários). A
   despesa liquidada é o saldo das contas 6.2.2.1.3.03 e 6.2.2.1.3.04, sem a despesa
   intraorçamentária (modalidade 91), como na DCA.
@@ -396,6 +397,8 @@ violentas intencionais do Sinesp (a mesma da seção Estados), de 2019 até o ú
     (R$ 1,1 bilhão em São Paulo), direitos humanos e defesa do consumidor. O site soma a função
     inteira porque muitos estados põem os presídios em "administração geral" (Santa Catarina,
     Pernambuco e Espírito Santo, por exemplo), e aí não dá para separar.
+- **Ano novo:** os estados publicam as contas de um ano aos poucos, até 30 de abril do ano seguinte.
+  O ano só entra na comparação quando pelo menos 25 dos 27 já publicaram; o site diz quais faltam.
 - **MSC incompleta:** em alguns estados e anos a soma da MSC fica a mais de 10% da DCA
   (Ceará de 2019 a 2021, Maranhão e Distrito Federal em 2019, Roraima em 2022, Amapá em 2022 e
   2025). Ali as aposentadorias não são separadas, e o estado só aparece na medida "total declarado".
@@ -460,8 +463,8 @@ principal do ISP.
 
 `scripts/testar_dados.py` refaz estas conferências a cada atualização, e o resultado da última
 fica em [conferencia.txt](conferencia.txt). Os números abaixo são da primeira conferência, em
-dezembro de 2026, com dados até novembro de 2026: nenhuma falha, e dois avisos sobre
-inconsistências do próprio ISP.
+dezembro de 2026, com dados até novembro de 2026: nenhuma falha. Um "aviso" aponta uma
+inconsistência da própria fonte: aparece no resultado, mas não impede a atualização.
 
 1. **Somas do ISP:** em todas as 38.684 linhas do arquivo por delegacia, a letalidade
    violenta é igual à soma das suas partes, e o mesmo vale para os roubos de rua e o total de
@@ -500,12 +503,16 @@ inconsistências do próprio ISP.
    - Nos anos mostrados, todos os estados têm os 12 meses de homicídio, nenhum zerado.
    - Nos indicadores em que zero quer dizer "não informado", nenhum estado fica com zero no ano.
    - O RJ no Sinesp é igual ao ISP em latrocínio, morte por intervenção de agente do Estado,
-     roubo e furto de veículo.
+     roubo e furto de veículo. Uma diferença é só aviso, porque o estado pode demorar a mandar ao
+     Sinesp os últimos meses.
+   - O homicídio do RJ no Sinesp fica acima do ISP e perto da soma com os encontros de cadáver e
+     ossada. No ano mais recente, uma diferença também é só aviso.
    - A população do RJ na comparação é a mesma do resto do site.
    - Os fuzis apreendidos do RJ no Sinesp são iguais aos do ISP, com diferença de até 1%.
 9. **Gasto dos estados:**
    - O gasto do RJ na comparação é igual ao da série do RJ, em reais e por habitante.
-   - Os 27 estados têm gasto em todos os anos da comparação.
+   - Os 27 estados têm gasto em todos os anos da comparação. No ano mais recente, um estado que
+     ainda não publicou as contas é só aviso, e o ano só entra com pelo menos 25 estados.
    - A MSC de cada estado e ano soma até 10% longe da DCA; onde não soma, o caso aparece como
      aviso e as aposentadorias não são separadas.
    - As aposentadorias e pensões ficam entre zero e o total em cada estado e ano.
@@ -638,7 +645,7 @@ scripts/baixar.sh
 ```
 
 ```bash
-cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 testar_dados.py
+cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 decompor_gasto.py && python3 montar_site.py && python3 somar_sinesp.py && python3 gasto_estados.py && python3 montar_estados.py && python3 montar_municipios.py && python3 testar_dados.py
 ```
 
 ## Como o site se atualiza
@@ -658,9 +665,11 @@ repositório. Ela:
 Se uma conferência falhar ou uma fonte estiver fora do ar, nada é publicado e o site continua
 com a versão anterior. Há duas exceções. Se o ISP-RJ não responder, a página do Rio de Janeiro
 usa a última cópia dos arquivos, guardada em `dados/isp/`, e o resto do site se atualiza. Se a
-planilha de um ano do Sinesp não baixar, vale o que já estava somado. Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e
-um ano de crimes só entra na série anual quando os 12 meses estão no arquivo do ISP. Os meses
-já publicados também mudam quando o ISP os revisa.
+planilha de um ano do Sinesp não baixar, vale o que já estava somado.
+
+Um ano de gasto só entra quando o SICONFI publica a DCA daquele ano, e um ano de crimes só entra
+na série anual quando os 12 meses estão no arquivo do ISP. Os meses já publicados também mudam
+quando o ISP os revisa.
 
 ## Limitações
 

@@ -85,8 +85,8 @@ e pode ser disparado à mão em *Actions → Atualizar dados → Run workflow*. 
 refaz os dados, roda `testar_dados.py` e, se os dados mudaram e nenhum teste falhou, grava um
 commit no `main`. A Vercel ou a Netlify publicam esse commit. Se algo falhar, nada é publicado
 e o GitHub avisa por e-mail. Se só o ISP-RJ não responder, a página do RJ usa a última cópia
-dos arquivos (`dados/isp/`, feita por `scripts/baixar_isp.sh`) e o resto se atualiza. O resultado da última conferência fica em
-`site/conferencia.txt`.
+dos arquivos (`dados/isp/`, feita por `scripts/baixar_isp.sh`) e o resto se atualiza. O
+resultado da última conferência fica em `site/conferencia.txt`.
 
 ## Fontes
 
@@ -101,7 +101,7 @@ dos arquivos (`dados/isp/`, feita por `scripts/baixar_isp.sh`) e o resto se atua
 | Armas apreendidas, policiais mortos e taxa de elucidação | ISP-RJ, `ArmasApreendidasEvolucaoCisp.csv`, `PoliciaisMortos.csv` e `base_elucidacao..csv` |
 | Os 27 estados | [Sinesp VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/base-de-dados-e-notas-metodologicas-dos-gestores-estaduais-sinesp-vde-2022-e-2023), Ministério da Justiça; população dos estados do IBGE (SIDRA 6579) |
 | Gasto dos 27 estados com segurança | SICONFI, DCA Anexo I-E e MSC de dezembro de cada estado |
-| Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios |
+| Conferência | ISP-RJ, arquivos oficiais do estado e dos municípios; Anuário Brasileiro de Segurança Pública e Atlas da Violência (registros de óbito do Ministério da Saúde), do Fórum Brasileiro de Segurança Pública; Mapa da Segurança Pública, do Ministério da Justiça |
 
 ## Como rodar
 
@@ -117,7 +117,8 @@ cd scripts && python3 montar_base.py && python3 montar_crimes.py && python3 deco
 ```
 
 `testar_dados.py` confere os dados do site contra os arquivos oficiais do ISP, as estimativas
-do IBGE e a DCA, e termina com erro se algum teste falhar. O que cada teste confere está em
+do IBGE e a DCA, compara os totais com os do Anuário do Fórum, do Ministério da Saúde e do Mapa
+do Ministério da Justiça, e termina com erro se algum teste falhar. O que cada teste confere está em
 [METODOLOGIA.md](METODOLOGIA.md#como-os-dados-foram-conferidos).
 
 Os testes do site ficam em `testes/`. `util.test.mjs` confere os cálculos (somas de 12 meses,
@@ -137,7 +138,6 @@ antes de publicar cada atualização semanal dos dados.
 | Arquivo | Conteúdo |
 |---|---|
 | `serie_anual.json` / `.csv` | Gasto e crimes por ano, desde 2014 (anos completos) |
-| `painel.json` | A série anual no formato do painel, com o código que a gerou |
 | `crimes_mensal.json` | Crimes do estado por mês, desde 2003 |
 | `crimes_municipios.json` | Últimos 12 meses e os 12 anteriores, por área |
 | `decomposicao.json` | Gasto com segurança por tipo de despesa, 2021 a 2023 |
@@ -145,8 +145,8 @@ antes de publicar cada atualização semanal dos dados.
 | `sinesp_mun.json` | Ocorrências do Sinesp por município e ano (os crimes que o Sinesp traz por município) |
 | `gasto_uf.json` | Gasto de cada estado com segurança, da DCA |
 | `marcos.json` | Acontecimentos que dão contexto ao gráfico (escritos à mão) |
-
-`painel/index.html` é a página do painel.
+| `comparacao.json` | Números do Anuário do Fórum, do Ministério da Saúde e do Mapa do Ministério da Justiça, para a conferência (copiados à mão) |
+| `isp/` | Última cópia dos arquivos do ISP-RJ, para quando o servidor deles não responde |
 
 `site/compartilhar.png` (página do Brasil) e `site/compartilhar-rj.png` (página do RJ) são as
 imagens que aparecem quando o link é compartilhado. Elas não mudam
