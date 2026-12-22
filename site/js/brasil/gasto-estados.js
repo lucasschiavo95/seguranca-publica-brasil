@@ -9,6 +9,7 @@ const OQUE = {
   sem: 'sem contar prisões pagas em outra conta nem aposentadorias e pensões',
   total: 'contando tudo o que o estado declara na função segurança pública',
 };
+const MINIMO = 5e6; // aposentadorias abaixo disso apareceriam como R$ 0,00 bi
 const COLUNA = { prisoes: 'com prisões, sem aposentadorias', sem: 'só segurança, sem aposentadorias', total: 'total declarado' };
 
 export function gastoEstados(E) {
@@ -73,7 +74,7 @@ export function gastoEstados(E) {
           classe: l.u.sigla === foco ? 'destaque' : '',
           celulas: [l.u.sigla === FORA ? `${l.u.nome} (fora do gráfico)` : l.u.nome,
             tot == null ? '—' : f2(tot / 1e9),
-            tot == null ? '—' : ina == null ? 'não separável' : ina === 0 ? 'nenhuma' : `${f2(ina / 1e9)} (${f0(ina / tot * 100)}%)`,
+            tot == null ? '—' : ina == null ? 'não separável' : ina < MINIMO ? (ina > 0 ? 'quase nada' : 'nenhuma') : `${f2(ina / 1e9)} (${f0(ina / tot * 100)}%)`,
             gt.cidadania[i] == null || gt.custodia_outras[i] == null ? '—' : f2((gt.cidadania[i] + gt.custodia_outras[i]) / 1e9),
             l.g == null ? '—' : `R$ ${f0(l.g)}`,
             l.t == null ? '—' : f1(l.t)],
@@ -147,7 +148,7 @@ export function gastoEstados(E) {
           { texto: `Segurança pública: R$ ${f2(gt.total[i] / 1e9)} bi` },
         ];
         if (selMed.value === 'prisoes') itens.push({ texto: `Prisões e cidadania, em outras contas: R$ ${f2((gt.cidadania[i] + gt.custodia_outras[i]) / 1e9)} bi` });
-        if (gt.inativos[i]) itens.push({ texto: `Aposentadorias e pensões: R$ ${f2(gt.inativos[i] / 1e9)} bi (${f0(gt.inativos[i] / gt.total[i] * 100)}%)` });
+        if (gt.inativos[i] >= MINIMO) itens.push({ texto: `Aposentadorias e pensões${selMed.value === 'total' ? '' : ', fora da conta'}: R$ ${f2(gt.inativos[i] / 1e9)} bi` });
         itens.push({ texto: `Mortes violentas: ${f1(p.t)} por 100 mil (${f0(p.u.valores.mvi[i])})` });
         if (UF_PARTE_UNIAO.includes(p.u.sigla)) itens.push({ texto: 'A União paga parte dos policiais' });
         mostrarDica(ev, p.u.nome, itens);

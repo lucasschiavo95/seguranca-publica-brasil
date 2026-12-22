@@ -1,5 +1,5 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
-import { f0, f1, intervaloMeses, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
+import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo } from '../util.js';
 import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
@@ -75,6 +75,8 @@ export function panorama(E, M) {
           : lugar === 'BR' ? ' Os meses seguintes ficam de fora porque nem todos os estados já informaram.'
             : ' Os meses seguintes ainda não foram informados pelo estado.');
     }
+    const semInt = (k === 'mvi' && E.sem_intervencao?.[lugar]) || [];
+    if (semInt.length) leitura.append(` O gráfico fica em branco em ${listaE(semInt.map(String))}, porque o estado não informou as mortes causadas por policiais.`);
     $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', ind, 'registro_incompleto'],
       meses.map((m, i) => [m, s[i] ?? '', incompletos(lugar).includes(m) ? 'sim' : 'não']));
   };

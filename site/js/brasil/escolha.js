@@ -1,6 +1,6 @@
 /* Estado escolhido na página do Brasil: escolher um estado numa seção leva as outras para ele.
    '' quer dizer o Brasil todo. Cada seção ouve as mudanças das outras, sem avisar de volta. */
-import { intervaloMeses } from '../util.js';
+import { intervaloMeses, listaE } from '../util.js';
 
 const ouvintes = [];
 export const estadoEscolhido = {
@@ -21,6 +21,20 @@ export const nomeUf = (E, s) => (s === 'BR' ? 'Brasil' : E.ufs.find((u) => u.sig
 export function avisoIncompletos(E, ano, so = null) {
   return Object.entries(E.incompletos || {}).filter(([uf, anos]) => anos[ano] && (!so || uf === so))
     .map(([uf, anos]) => `${nomeUf(E, uf)} fica sem dado em ${ano}: de ${intervaloMeses(anos[ano])}, o Sinesp tem só parte dos registros do estado.`).join(' ');
+}
+// Anos em branco de um estado num indicador: a frase que explica por que a linha do gráfico falha
+export function avisoAnosEmBranco(E, u, k) {
+  const vazios = E.anos.filter((a, i) => u.valores[k][i] == null);
+  if (!vazios.length) return '';
+  const semInt = k === 'mvi' ? vazios.filter((a) => (E.sem_intervencao?.[u.sigla] || []).includes(a)) : [];
+  const parciais = vazios.filter((a) => E.incompletos?.[u.sigla]?.[a]);
+  const resto = vazios.filter((a) => !semInt.includes(a) && !parciais.includes(a));
+  const anos = (as) => listaE(as.map(String));
+  return `${u.nome} fica sem dado ${[
+    semInt.length && `em ${anos(semInt)}, porque não informou as mortes causadas por policiais`,
+    parciais.length && `em ${anos(parciais)}, porque o Sinesp tem só parte dos registros`,
+    resto.length && (resto.length === E.anos.length ? 'em todos os anos, porque não informou esse dado ao Sinesp' : `em ${anos(resto)}, porque não informou todos os meses`),
+  ].filter(Boolean).join('; e ')}.`;
 }
 // Opções de estado de um <select>, com uma primeira opção à parte (Brasil, nenhum...)
 export const opcoesUf = (E, primeira) => [...(primeira ? [primeira] : []), ...E.ufs.map((u) => [u.sigla, u.nome])];

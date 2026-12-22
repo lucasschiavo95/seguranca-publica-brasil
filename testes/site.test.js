@@ -145,6 +145,9 @@ async function textoSemFalhas(p, nome) {
         ok((await p.textContent('#pn-leitura')).startsWith('Bahia'), 'Brasil: o panorama troca para o estado escolhido');
         // O estado escolhido numa seção vale para as outras
         await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('Bahia'));
+        // Os anos em branco das mortes violentas têm explicação nos dois gráficos
+        ok((await p.textContent('#pn-leitura')).includes('em branco em 2018 e 2019') && (await p.textContent('#es-falhas')).startsWith('Bahia fica sem dado em 2018 e 2019'),
+          'Brasil: os gráficos explicam os anos em branco da Bahia');
         ok(await p.$eval('#es-uf', (x) => x.value) === 'BA' && await p.$eval('#ge-uf', (x) => x.value) === 'BA' && await p.$eval('#mu-uf', (x) => x.value) === 'BA',
           'Brasil: o estado escolhido no panorama vale para estados, municípios e gasto');
         for (const k of await p.$$eval('#pn-indicador option', (os) => os.map((o) => o.value))) {
@@ -223,6 +226,7 @@ async function textoSemFalhas(p, nome) {
         ok(await p.locator('#ge-grafico svg circle').count() >= 25, 'Brasil: gasto total dos estados tem pelo menos 25 pontos');
         await p.selectOption('#ge-uf', 'BA');
         ok((await p.textContent('#ge-leitura')).includes('Bahia'), 'Brasil: o estado em destaque no gasto muda a leitura');
+        ok(!(await p.textContent('#ge-tabela')).includes('0,00 (0%)'), 'Brasil: aposentadorias muito pequenas não aparecem como 0,00');
         // Estado e ano sem dado por município: aviso, sem barras nem título
         await p.selectOption('#mu-uf', 'DF');
         await p.waitForFunction(() => document.querySelector('#mu-ano option'));

@@ -5,7 +5,7 @@ import {
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
-import { avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
+import { avisoAnosEmBranco, avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 export function estados(E) {
@@ -185,6 +185,9 @@ export function estados(E) {
       tipoX: 'ano', altura: 320, fmtY: fmt, fmtDica: (p) => `${fmt(p.y)} por 100 mil`,
       descricao: `${IUF[k].nome} por 100 mil habitantes, ${anos[0]} a ${anos[anos.length - 1]}, em ${linhas.map((u) => u.nome).join(', ')}`,
     });
+    const falhas = linhas.filter((u) => u !== E.brasil).map((u) => avisoAnosEmBranco(E, u, k)).filter(Boolean).join(' ');
+    $('#es-falhas').hidden = !falhas;
+    $('#es-falhas').textContent = falhas;
   }
   $('#es-adicionar').addEventListener('click', () => {
     if (!selAdd.value) return;
