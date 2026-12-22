@@ -313,8 +313,8 @@ difs = []
 for u in est["ufs"]:
     for k, ind in est["indicadores"].items():
         for i, a in enumerate(anos_uf):
-            meses = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in INDICADORES_UF[k][2]]
-            esperado = None if any(m is None or None in m for m in meses) else sum(sum(m) for m in meses)
+            partes_ano = [sinesp[u["sigla"]].get(ev, {}).get(str(a)) for ev in INDICADORES_UF[k][2]]
+            esperado = None if any(m is None or None in m for m in partes_ano) else sum(sum(m) for m in partes_ano)
             if k in ZERO_E_FALTA and esperado == 0:
                 esperado = None  # zero no ano inteiro: o estado não informou
             if u["valores"][k][i] != esperado:
