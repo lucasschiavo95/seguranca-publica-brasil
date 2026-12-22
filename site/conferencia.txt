@@ -344,7 +344,7 @@ OK      índice da busca = todos os municípios, cada um uma vez
         5571 no índice, 5571 nos arquivos
 INFO    capital do RJ, homicídio doloso no Sinesp: {2018: 1480, 2019: 1331, 2020: 1068, 2021: 906, 2022: 970, 2023: 1165, 2024: 1107, 2025: 1202}
 
-13. Comparação com fontes independentes
+13. Comparação com outras fontes
 
 OK      mortes violentas no Brasil: site perto do Anuário do Fórum
         2018: +0,3%; 2019: +1,6%; 2020: +2,3%; 2021: +1,9%; 2022: +0,8%; 2023: +0,8%; 2024: +0,9%; 2025: +1,1%
@@ -368,6 +368,10 @@ OK      Pessoas desaparecidas: Brasil até 10% do Anuário
         2024: +0,7%; 2025: +0,9%. Estados a mais de 15%: MS 2024 (-69,2%)
 OK      Armas de fogo apreendidas: Brasil até 10% do Anuário
         2024: +0,3%; 2025: -0,8%. Estados a mais de 15%: TO 2025 (-21,0%)
+OK      Mapa do Ministério da Justiça: todos os totais do Brasil até 5%
+        24 totais; maior diferença: Latrocínio 2025, +1,1%
+OK      Mapa do Ministério da Justiça: ao menos 90% dos números por estado até 5%
+        625 comparações; 504 iguais; 607 até 5%. A mais de 15%: Mortes no trânsito RR 2025 (70 x 93), Roubo de veículo SC 2024 (779 x 1289), Roubo de carga PR 2024 (239 x 184), Estupro (inclui estupro de vulnerável) TO 2025 (1126 x 863)
 OK      gasto dos estados com segurança: despesa empenhada na declaração ao Tesouro = Anuário (até 0,1%, menos MG)
         130 estados e anos iguais, de 2021 a 2025
 OK      gasto de MG: o que o Anuário tira como previdência = aposentadorias separadas pelo site (até 10%)

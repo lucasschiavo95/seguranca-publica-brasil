@@ -520,8 +520,8 @@ inconsistências do próprio ISP.
    - A lista dos municípios de 100 mil habitantes ou mais tem todos e só esses.
    - O índice da busca de municípios tem cada município do IBGE uma vez, com o mesmo nome e o
      mesmo estado dos arquivos por estado.
-11. **Fontes independentes:** os totais do site são comparados com o Anuário do Fórum e com os
-   registros de óbito do Ministério da Saúde (veja a seção seguinte).
+11. **Outras publicações:** os totais do site são comparados com o Anuário do Fórum, com os registros
+   de óbito do Ministério da Saúde e com o Mapa do Ministério da Justiça (veja a seção seguinte).
 12. **Comparação com o que foi divulgado:** a conferência principal é contra os arquivos do
    próprio ISP (item 1). Como checagem extra, os números abaixo foram comparados com notícias
    feitas a partir dos dados do ISP; elas são fonte secundária e servem só para mostrar que o
@@ -538,7 +538,8 @@ inconsistências do próprio ISP.
 
 ## Comparação com outras fontes
 
-O Sinesp é a fonte do site, mas não a única contagem que existe. Duas outras servem de prova:
+O Sinesp é a fonte do site, mas não a única contagem que existe. Duas outras servem de prova.
+A seção seguinte compara o site com o Mapa do Ministério da Justiça, que usa a mesma base.
 
 - **Anuário Brasileiro de Segurança Pública 2026**, do Fórum Brasileiro de Segurança Pública. O
   Fórum pede os dados direto às secretarias estaduais
@@ -590,8 +591,45 @@ Mortes violentas no Brasil:
   no Piauí, no Rio Grande do Norte e em Tocantins; desaparecidos em Mato Grosso do Sul em 2024 (391
   no Sinesp e 1.270 no Anuário). Nesses casos, vale consultar também a secretaria do estado.
 
-Os números das duas fontes estão em `dados/comparacao.json`, e a comparação é refeita a cada
-atualização.
+## Comparação com o Mapa do Ministério da Justiça
+
+O [Mapa da Segurança Pública 2026](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/mapa-de-seguranca-publica-2026.pdf)
+é a publicação oficial feita com a mesma base do site, o Sinesp. Por isso ele não é uma prova
+independente: mostra que o site leu e somou a base corretamente, mas não que os estados registraram
+tudo certo.
+
+Totais do Brasil, na comparação feita em dezembro de 2026:
+
+| Indicador | Site 2024 | Mapa 2024 | Diferença | Site 2025 | Mapa 2025 | Diferença |
+|---|---|---|---|---|---|---|
+| Mortes violentas intencionais | 44.610 | 44.606 | 0,0% | 41.223 | 41.020 | +0,5% |
+| Homicídio doloso | 36.637 | 36.632 | 0,0% | 33.183 | 32.996 | +0,6% |
+| Tentativa de homicídio | 40.836 | 40.795 | +0,1% | 38.073 | 38.012 | +0,2% |
+| Latrocínio | 967 | 967 | 0,0% | 806 | 797 | +1,1% |
+| Morte por intervenção de agente do Estado | 6.236 | 6.237 | 0,0% | 6.589 | 6.583 | +0,1% |
+| Mortes no trânsito | 26.219 | 26.200 | +0,1% | 25.074 | 25.030 | +0,2% |
+| Furto de veículo | 215.809 | 215.124 | +0,3% | 201.923 | 201.699 | +0,1% |
+| Roubo de veículo | 126.255 | 126.681 | −0,3% | 104.543 | 104.409 | +0,1% |
+| Roubo de carga | 10.344 | 10.288 | +0,5% | 8.565 | 8.570 | −0,1% |
+| Estupro | 89.186 | 88.929 | +0,3% | 83.599 | 83.388 | +0,3% |
+| Mandados de prisão cumpridos | 278.192 | 278.192 | 0,0% | 294.560 | 294.568 | 0,0% |
+| Pessoas desaparecidas | 81.580 | 81.580 | 0,0% | 85.066 | 85.233 | −0,2% |
+
+- **As diferenças têm explicação provável nas revisões.** O Mapa usou dados extraídos em 25 de fevereiro
+  de 2026, e o site usa uma versão mais recente. Os estados podem corrigir os números a qualquer
+  momento, e o próprio Mapa avisa isso.
+- **Nos estados:** de 625 números comparados, 504 (81%) são iguais e 607 (97%) ficam a até 5%.
+- **Diferenças de mais de 15%, e de mais de 10 casos:** são quatro. Mortes no trânsito em Roraima
+  em 2025 (70 no site e 93 no Mapa), roubo de veículo em Santa Catarina em 2024 (779 e 1.289), roubo
+  de carga no Paraná em 2024 (239 e 184) e estupro no Tocantins em 2025 (1.126 e 863). Em Santa
+  Catarina, os 510 roubos a menos aparecem como 510 furtos de veículo a mais.
+- **Mato Grosso do Sul em 2025:** o Mapa traz um número parcial (5 latrocínios, contra 22 em 2024). O
+  site deixa o estado sem dado, porque faltam registros de agosto a dezembro.
+- **Mortes violentas:** o Mapa não publica esse total. Ele foi somado aqui a partir das tabelas de
+  cada tipo de morte. Homicídio e estupro também juntam as tabelas que o Mapa separa.
+
+Os números do Anuário, da Saúde e do Mapa estão em `dados/comparacao.json`, e a comparação é
+refeita a cada atualização (veja a [última conferência](conferencia.txt)).
 
 ## Para rodar
 

@@ -537,7 +537,7 @@ rio = next(m for m in arquivos_mun["RJ"]["municipios"] if m["cod"] == "3304557")
 mostrar(f"INFO    capital do RJ, homicídio doloso no Sinesp: "
         f"{dict(zip(arquivos_mun['RJ']['anos'], rio['valores']['homicidio']))}")
 
-mostrar("\n13. Comparação com fontes independentes\n")
+mostrar("\n13. Comparação com outras fontes\n")
 comp = json.loads((RAIZ / "dados" / "comparacao.json").read_text())
 val = {u["sigla"]: u["valores"] for u in [*est["ufs"], est["brasil"]]}
 
@@ -567,6 +567,19 @@ for k in ("latrocinio", "morte_intervencao", "roubo_veiculo", "furto_veiculo", "
     longe = [f"{u} {a} ({pct(d)})" for u, a, v, f, d in ls if u != "BR" and abs(d) > 0.15 and abs(v - f) > 10]
     teste(f"{est['indicadores'][k]['nome']}: Brasil até 10% do Anuário", all(abs(l[4]) <= 0.10 for l in br_),
           "; ".join(f"{a}: {pct(d)}" for _, a, _, _, d in br_) + f". Estados a mais de 15%: {', '.join(longe) or 'nenhum'}")
+
+# Mapa da Segurança Pública, do Ministério da Justiça: mesma base do site (Sinesp), extraída em 25/02/2026.
+# Mostra se o site leu e somou certo; as diferenças são revisões que os estados fizeram depois.
+mapa = [(k, *l) for k in comp["mapa"]["BR"] for l in comparar(comp["mapa"], k, k)]
+br_ = [l for l in mapa if l[1] == "BR"]
+maior = max(br_, key=lambda l: abs(l[5]))
+teste("Mapa do Ministério da Justiça: todos os totais do Brasil até 5%", len(br_) == 2 * len(comp["mapa"]["BR"]) and abs(maior[5]) <= 0.05,
+      f"{len(br_)} totais; maior diferença: {est['indicadores'][maior[0]]['nome']} {maior[2]}, {pct(maior[5])}")
+ufs_ = [l for l in mapa if l[1] != "BR"]
+iguais, perto = sum(l[3] == l[4] for l in ufs_), sum(abs(l[5]) <= 0.05 for l in ufs_)
+longe = [f"{est['indicadores'][k]['nome']} {u} {a} ({v} x {f})" for k, u, a, v, f, d in ufs_ if abs(d) > 0.15 and abs(v - f) > 10]
+teste("Mapa do Ministério da Justiça: ao menos 90% dos números por estado até 5%", perto >= 0.9 * len(ufs_),
+      f"{len(ufs_)} comparações; {iguais} iguais; {perto} até 5%. A mais de 15%: {', '.join(longe) or 'nenhum'}")
 
 # Gasto: o Anuário usa a despesa empenhada, em reais de dezembro de 2025; aqui ela volta ao valor da época.
 # O site usa a liquidada, da mesma declaração (DCA), por isso é menor.
