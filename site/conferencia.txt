@@ -279,6 +279,12 @@ OK      todos os estados têm os 12 meses de homicídio, nenhum zerado, nos anos
         incompletos: nenhum
 OK      cada indicador de cada estado = soma dos meses dos eventos do Sinesp
         diferentes: nenhum
+OK      série mensal de cada estado = Sinesp, mês a mês
+        diferentes: nenhum
+OK      nenhum mês atrasado aparece como zero
+        meses ainda não informados, em branco: AM mortes_esclarecer desde 2026-01, AP desaparecidos desde 2026-11, BA desaparecidos desde 2026-10, ES mortes_esclarecer desde 2026-09, MG morte_intervencao desde 2026-11, PB mortes_esclarecer desde 2026-05
+OK      série mensal do Brasil = soma dos estados
+        diferentes: nenhum
 OK      estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas
         {'BA': [2018, 2019], 'MT': [2018], 'RO': [2018, 2019, 2021]}
 OK      Brasil = soma dos 27 estados

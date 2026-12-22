@@ -1,5 +1,5 @@
 /* Municípios: ranking das taxas num estado (ou nos maiores do país) e a ficha de um município. */
-import { f0, fTaxa, porCemMil } from '../util.js';
+import { f0, fTaxa, minuscula, porCemMil } from '../util.js';
 import {
   $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte,
   lerLink, montarLink, guardarLink, ligarCopiar,
@@ -74,7 +74,7 @@ export function municipios(E) {
     // Leitura
     const leitura = $('#mu-leitura');
     if (com.length && !com[0].t) leitura.textContent = `${ind.nome} em ${estado.ano}, ${nomeLugar}: nenhum dos ${f0(com.length)} municípios${filtro} registrou caso.`;
-    else if (!com.length) leitura.textContent = `${nomeLugar} não tem ${ind.nome.toLowerCase()} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
+    else if (!com.length) leitura.textContent = `${nomeLugar} não tem ${minuscula(ind.nome)} por município em ${estado.ano}: o estado não informou esse dado completo ao Sinesp ou deixou muitos casos sem município.`;
     else {
       const zero = com.filter((l) => l.n === 0).length;
       leitura.replaceChildren(`${ind.nome} em ${estado.ano}, ${nomeLugar}: entre os ${f0(com.length)} municípios${filtro}, a maior taxa foi a de `,
@@ -151,7 +151,7 @@ export function municipios(E) {
       legendaLinhas($('#mu-legenda'), series);
       const j = anos.indexOf(estado.ano), t = taxa(m, k, j);
       textoFicha.replaceChildren(`${m.nome} (${ufM}), ${f0(m.populacao[j])} habitantes em ${estado.ano}: `,
-        ...(t == null ? [`sem dado de ${ind.nome.toLowerCase()} neste ano.`]
+        ...(t == null ? [`sem dado de ${minuscula(ind.nome)} neste ano.`]
           : [el('b', { text: `${f0(m.valores[k][j])} ${ind.unidade}` }), ', ', el('b', { text: `${fTaxa(t)} por 100 mil habitantes` }), '.']));
     };
     // No Brasil, a linha do estado vem do arquivo do estado do município
@@ -160,7 +160,8 @@ export function municipios(E) {
   };
   aoRedimensionar(noG, () => { if (D && estado.mun) ficha(); });
 
-  const abrir = () => carregar(estado.uf === 'BR' ? 'grandes' : estado.uf).then((dados) => {
+  const abrir = (uf = estado.uf) => carregar(uf === 'BR' ? 'grandes' : uf).then((dados) => {
+    if (uf !== estado.uf) return; // o visitante já trocou de estado enquanto este carregava
     D = dados;
     opcoes(sel, Object.entries(D.indicadores).map(([k, v]) => [k, v.nome]), estado.ind);
     $('#mu-desc').textContent = DESCRICOES_MUN[estado.ind] || '';
@@ -218,5 +219,6 @@ export function municipios(E) {
       textoFicha.focus({ preventScroll: true });
     }));
   }
+  if (q && estado.uf !== 'BR') setTimeout(() => estadoEscolhido.mudar(estado.uf, aplicar), 0);
   abrir().then(() => { if (q) setTimeout(() => $('#municipios').scrollIntoView(), 50); });
 }

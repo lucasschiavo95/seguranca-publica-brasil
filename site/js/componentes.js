@@ -1,5 +1,5 @@
 /* Peças de página usadas pelas duas páginas: elementos, dica, gráficos, cartões, tabelas, CSV e links. */
-import { f0, f1, nomeMes, parseMes, soma12, variacao12, fVar, totaisAnuais } from './util.js';
+import { f0, f1, nomeMes, parseMes, semVariacao, soma12, variacao12, fVar, totaisAnuais } from './util.js';
 
 export const $ = (sel) => document.querySelector(sel);
 export const texto = (t) => document.createTextNode(t);
@@ -299,10 +299,12 @@ export function minigrafico(valores) {
 }
 
 /* Cartão com a soma dos últimos 12 meses, a variação sobre os 12 anteriores e um minigráfico
-   da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim. */
+   da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim.
+   ate: último mês com dado, quando a série para antes das outras. */
 export function cartao12(titulo, s, meses, opc = {}) {
   const { atual: a, antes: b, v } = variacao12(s);
-  const cai = v != null && v < 0, sobe = v != null && v > 0;
+  const igual = semVariacao(v);
+  const cai = v != null && !igual && v < 0, sobe = v != null && !igual && v > 0;
   const i0 = Math.max(0, meses.length - 7 * 12);
   const mov = soma12(s).slice(i0);
   const iMov = mov.findIndex((x) => x != null);
@@ -316,7 +318,7 @@ export function cartao12(titulo, s, meses, opc = {}) {
         v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
       b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`),
     minigrafico(mov.slice(Math.max(0, iMov))),
-    el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} agora` }));
+    el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} ${opc.ate ? `até ${nomeMes(opc.ate)}` : 'agora'}` }));
 }
 
 // Tabela simples: cabeçalho e linhas de textos

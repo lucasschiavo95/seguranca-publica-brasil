@@ -16,6 +16,10 @@ export const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 
 export const parseMes = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1));
 export const nomeMes = (m) => `${MESES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
 export const nomeMesLongo = (m) => `${MESES_LONGOS[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`;
+// Nome no meio da frase: só a primeira letra fica minúscula ("agente do Estado" continua igual)
+export const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+// Variação que, arredondada, dá 0,0%
+export const semVariacao = (v) => v != null && Math.abs(v) < 0.05;
 export const anoDe = (m) => +m.slice(0, 4);
 // Mês-base do IPCA ("202510") por extenso: "outubro de 2025"
 export const mesBase = (aaaamm) => nomeMesLongo(`${aaaamm.slice(0, 4)}-${aaaamm.slice(4, 6)}`);

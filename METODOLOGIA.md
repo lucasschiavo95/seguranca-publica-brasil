@@ -274,6 +274,13 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   2018 e 2019, Minas Gerais e Santa Catarina não usam "mortes a esclarecer", e o Ceará não tem
   mandados de 2018 a 2020. Latrocínio, roubo de carga e fuzis ficam com o zero, porque um
   estado pequeno pode passar um ano sem nenhum.
+- **Meses recentes ainda não informados:** o Sinesp também mostra zero quando um estado atrasa o
+  envio de um evento. Nesses mesmos indicadores, os zeros do fim da série mensal ficam em branco
+  quando, pela média dos 12 meses anteriores, eram esperados pelo menos 10 casos nesses meses. O
+  panorama então soma os 12 meses até o último mês informado e avisa. O total do Brasil daquele
+  indicador para no mesmo mês. As mortes violentas de um estado param junto com as mortes por
+  intervenção dele; as do Brasil continuam, porque falta só uma parte de um estado. `scripts/montar_estados.py`
+  lista esses casos, e a conferência também.
 - **Mortes violentas sem as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso
   (2018) e em Rondônia (2018, 2019 e 2021), as mortes violentas intencionais somam zero mortes
   por intervenção de agentes do Estado, porque elas não foram informadas. O site mostra esses

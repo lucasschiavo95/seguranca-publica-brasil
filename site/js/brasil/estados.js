@@ -1,5 +1,5 @@
 /* Comparação entre os estados: ranking das taxas num ano e a evolução de alguns estados. */
-import { f0, f2, f1, cor, listaE, maiorF, posicao, porCemMil, fVar } from '../util.js';
+import { f0, f2, f1, cor, listaE, maiorF, posicao, porCemMil, fVar, minuscula } from '../util.js';
 import {
   $, el, opcoes, anunciar, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela,
   lerLink, montarLink, guardarLink, ligarCopiar,
@@ -89,7 +89,7 @@ export function estados(E) {
       }
       const b0 = taxa(E.brasil, k, 0);
       if (i > 0 && b0 != null && br.t != null) leitura.append(` Em ${anos[0]}, a taxa do Brasil era ${fmt(b0)}.`);
-    } else if (!d) leitura.textContent = `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${ind.nome.toLowerCase()} em ${ano}.`;
+    } else if (!d) leitura.textContent = `${uf(foco).nome} não informou ao Sinesp os 12 meses de ${minuscula(ind.nome)} em ${ano}.`;
     else {
       const empate = com.filter((l) => l.t === d.t).length - 1;
       leitura.replaceChildren(`${ind.nome} em ${ano}, ${d.u.nome}: `, el('b', { text: porCem(d.t) }),
@@ -201,5 +201,9 @@ export function estados(E) {
   });
   aoRedimensionar(noEv, desenharEvolucao);
   desenharRanking();
-  if (q) setTimeout(() => $('#estados').scrollIntoView(), 50);
+  if (q) {
+    // O estado do link vale para as outras seções, que já estão montadas quando isto roda
+    if (foco) setTimeout(() => estadoEscolhido.mudar(foco, aplicar), 0);
+    setTimeout(() => $('#estados').scrollIntoView(), 50);
+  }
 }

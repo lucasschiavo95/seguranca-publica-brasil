@@ -48,6 +48,11 @@ INDICADORES = {
 ZERO_E_FALTA = {"morte_intervencao", "tentativa_homicidio", "roubo_veiculo", "furto_veiculo",
                 "mortes_esclarecer", "transito", "desaparecidos", "armas", "mandados"}
 
+# Nos meses mais recentes, zero nesses indicadores também pode ser atraso do estado. O fim da série
+# só com zeros vira "não informado" quando, pela média dos 12 meses anteriores, eram esperados pelo
+# menos estes casos (com 10 esperados, a chance de dar zero de verdade é de 1 em 20 mil).
+ESPERADOS_NO_ATRASO = 10
+
 REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
 
 
@@ -157,6 +162,15 @@ def main() -> None:
     mensal(serie, anos[0])
 
 
+def meses_em_atraso(serie: list) -> int:
+    """Quantos meses do fim da série estão zerados porque o estado ainda não os informou."""
+    n = 0
+    while n < len(serie) and serie[-1 - n] == 0:
+        n += 1
+    antes = [v for v in serie[:len(serie) - n] if v is not None][-12:]
+    return n if n and len(antes) == 12 and sum(antes) / 12 * n >= ESPERADOS_NO_ATRASO else 0
+
+
 def mensal(serie: dict, primeiro: int) -> None:
     """Série mensal de cada indicador, por estado e no Brasil, desde janeiro do primeiro ano da
     comparação. Mês sem dado de algum evento fica null; o Brasil só tem o mês em que os 27
@@ -185,6 +199,18 @@ def mensal(serie: dict, primeiro: int) -> None:
         for d in [brasil, *ufs.values()]:
             for k in d:
                 d[k].pop()
+    # Meses recentes que o estado ainda não informou: ficam nulos nele e no total do Brasil. As mortes
+    # violentas do estado param junto com as mortes por intervenção; as do Brasil não, porque falta
+    # só uma parte de um estado
+    for uf, d in ufs.items():
+        for k in ZERO_E_FALTA:
+            n = meses_em_atraso(d[k])
+            for i in range(len(meses) - n, len(meses)):
+                d[k][i] = brasil[k][i] = None
+                if k == "morte_intervencao":
+                    d["mvi"][i] = None
+            if n:
+                print(f"{uf} ainda não informou {INDICADORES[k][0]}: {', '.join(meses[len(meses) - n:])}")
     destino = SAIDA.with_name("estados_mensal.json")
     destino.write_text(json.dumps({"meses": meses, "brasil": brasil, "ufs": ufs}, ensure_ascii=False, separators=(",", ":")))
     completos = [m for i, m in enumerate(meses) if brasil["mvi"][i] is not None]

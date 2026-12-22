@@ -320,6 +320,35 @@ for u in est["ufs"]:
             if u["valores"][k][i] != esperado:
                 difs.append((u["sigla"], k, a))
 teste("cada indicador de cada estado = soma dos meses dos eventos do Sinesp", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+# Série mensal: igual ao Sinesp, e o que está em branco é só o que o estado não informou
+mensal = json.loads((SITE / "estados_mensal.json").read_text())
+mm = mensal["meses"]
+difs, atrasos = [], []
+for uf, d in mensal["ufs"].items():
+    for k, (_, _, evs) in INDICADORES_UF.items():
+        bruto = []
+        for m in mm:
+            vs = [(sinesp[uf].get(ev, {}).get(m[:4]) or [None] * 12)[int(m[5:]) - 1] for ev in evs]
+            bruto.append(None if None in vs else sum(vs))
+        for m, b, v in zip(mm, bruto, d[k]):
+            if v is None and b:  # número escondido: só vale nas mortes violentas, junto com as por intervenção
+                if not (k == "mvi" and d["morte_intervencao"][mm.index(m)] is None):
+                    difs.append(f"{uf} {k} {m}")
+            elif v is not None and v != b:
+                difs.append(f"{uf} {k} {m}")
+        fim = len(mm)
+        while fim and d[k][fim - 1] is None and bruto[fim - 1] == 0:
+            fim -= 1
+        if fim < len(mm) and any(d[k]):
+            atrasos.append(f"{uf} {k} desde {mm[fim]}")
+teste("série mensal de cada estado = Sinesp, mês a mês", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
+paradas = [f"{uf} {k}" for uf, d in mensal["ufs"].items() for k in ZERO_E_FALTA
+           if d[k][-1] == 0 and sum(v or 0 for v in d[k][-13:-1]) >= 120]
+teste("nenhum mês atrasado aparece como zero", not paradas,
+      f"zerados: {paradas}" if paradas else f"meses ainda não informados, em branco: {', '.join(atrasos) or 'nenhum'}")
+difs = [f"{k} {m}" for k in INDICADORES_UF for i, m in enumerate(mm) if mensal["brasil"][k][i] is not None
+        and k != "mvi" and mensal["brasil"][k][i] != sum(d[k][i] or 0 for d in mensal["ufs"].values())]
+teste("série mensal do Brasil = soma dos estados", not difs, f"diferentes: {difs[:5] or 'nenhum'}")
 sem_int = {u["sigla"]: [a for a, v in zip(anos_uf, u["valores"]["morte_intervencao"]) if v is None] for u in est["ufs"]}
 sem_int = {s: a for s, a in sem_int.items() if a}
 teste("estados sem as mortes por intervenção informadas têm o aviso nas mortes violentas",

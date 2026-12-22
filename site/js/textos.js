@@ -50,7 +50,7 @@ export const AVISOS = {
 };
 // Página do Brasil: indicadores do Sinesp por estado
 export const DESCRICOES_UF = {
-  mvi: 'Homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. É o que mais se parece com a letalidade violenta do ISP. Conta vítimas.',
+  mvi: 'Homicídio doloso, latrocínio, lesão corporal seguida de morte e morte por intervenção de agente do Estado: o mesmo conjunto que o Anuário do Fórum Brasileiro de Segurança Pública chama de mortes violentas intencionais. Conta vítimas.',
   homicidio: 'Assassinatos intencionais, de todas as vítimas. Conta vítimas.',
   morte_intervencao: 'Mortes causadas por policiais e outros agentes do Estado, informadas pela secretaria estadual. Conta vítimas.',
   latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',

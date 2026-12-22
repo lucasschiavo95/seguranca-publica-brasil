@@ -101,3 +101,9 @@ test('busca de municípios: sem acento, com sigla e pelos mais populosos', () =>
   assert.deepEqual(u.procurarMun(lista, 'xyzw'), []);
   assert.equal(u.procurarMun(lista, 'sao', 2).length, 2);
 });
+
+test('nome no meio da frase e variação que arredonda para zero', () => {
+  assert.equal(u.minuscula('Morte por intervenção de agente do Estado'), 'morte por intervenção de agente do Estado');
+  assert.ok(u.semVariacao(0) && u.semVariacao(-0.04));
+  assert.ok(!u.semVariacao(0.1) && !u.semVariacao(null));
+});

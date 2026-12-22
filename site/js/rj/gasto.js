@@ -22,7 +22,7 @@ export function gasto(D) {
   const desenhar = () => {
     const k = sel.value;
     const W = Math.max(280, no.clientWidth);
-    const mt = 26, h1 = 150, gap = 50, h2 = 170, mb = 28, mr = 10;
+    const mt = 42, h1 = 150, gap = 50, h2 = 170, mb = 28, mr = 10;
     const H = mt + h1 + gap + h2 + mb;
     no.replaceChildren();
     const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
@@ -34,8 +34,7 @@ export function gasto(D) {
     const x = d3.scaleBand().domain(anos.map((r) => r.ano)).range([ml, W - mr]).padding(0.45);
     const curto = x.step() < 40;
     const rot = (a) => (curto ? "'" + String(a).slice(2) : String(a));
-    svg.append('text').attr('class', 'titulo-eixo').attr('x', 0).attr('y', mt - 12).text(`Gasto por habitante (R$ de ${base})`);
-    svg.append('text').attr('class', 'titulo-eixo').attr('x', 0).attr('y', mt + h1 + gap - 12).text(`${IND[k]} por 100 mil hab.`);
+    svg.append('text').attr('class', 'titulo-eixo').attr('x', 0).attr('y', 12).text(`Gasto por habitante (R$ de ${base})`);
     for (const [yy, tt, fmt] of [[y1, t1, (v) => 'R$ ' + f0(v)], [y2, t2, f1]]) {
       svg.append('g').attr('transform', `translate(${ml},0)`)
         .call(d3.axisLeft(yy).tickValues(tt).tickSize(-(W - ml - mr)).tickFormat(fmt))
@@ -51,6 +50,9 @@ export function gasto(D) {
       svg.append('circle').attr('cx', cx).attr('cy', mt - 9).attr('r', 7.5).style('fill', 'var(--painel)').style('stroke', 'var(--eixo)');
       svg.append('text').attr('class', 'rotulo').attr('x', cx).attr('y', mt - 5).attr('text-anchor', 'middle').text(i + 1);
     });
+    // Depois das linhas tracejadas, com contorno da cor do fundo, para elas não cortarem o texto
+    svg.append('text').attr('class', 'titulo-eixo').attr('x', 0).attr('y', mt + h1 + gap - 12).text(`${IND[k]} por 100 mil hab.`)
+      .style('paint-order', 'stroke').style('stroke', 'var(--painel)').style('stroke-width', '5px');
     svg.append('g').selectAll('rect').data(anos).join('rect')
       .attr('x', (r) => x(r.ano)).attr('width', x.bandwidth())
       .attr('y', (r) => y1(r.gasto_real_por_habitante)).attr('height', (r) => y1(0) - y1(r.gasto_real_por_habitante))

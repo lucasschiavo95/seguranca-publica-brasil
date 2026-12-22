@@ -141,7 +141,9 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .destaque-item a { margin-top: auto; font-size: 0.92rem; }
 .nota, .sub { color: var(--texto-2); font-size: 0.92rem; max-width: 52rem; }
 .sub { margin: 0.25rem 0 0; }
-.secao > .sub + .controles { margin-top: 1rem; }
+.sub + .controles { margin-top: 1rem; }
+h3 + .controles { margin-top: 0.6rem; }
+.controles + .leitura { margin-top: 0.75rem; }
 
 .secao { padding-top: 2.5rem; scroll-margin-top: 4rem; }
 #mu-ficha-painel { scroll-margin-top: 4.5rem; }
@@ -254,7 +256,10 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .cartao .tendencia { font-size: 0.75rem; color: var(--texto-2); margin: 0.15rem 0 0; }
 /* Ação policial: variação sem juízo de bom ou ruim */
 .neutro { color: var(--texto); font-weight: 600; }
-@media (min-width: 52rem) { #ap-cartoes, #cartoes { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 52rem) {
+  #ap-cartoes, #cartoes { grid-template-columns: repeat(3, 1fr); }
+  #pn-cartoes { grid-template-columns: repeat(4, 1fr); } /* oito cartões: duas linhas cheias */
+}
 .legenda-linhas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; }
 .legenda-linhas li { display: flex; align-items: center; gap: 0.4rem; }
 .amostra-linha { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
@@ -263,6 +268,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .grafico svg:focus { outline: none; }
 .grafico svg:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 4px; }
 .grafico .rotulo-serie { font-size: 12px; font-weight: 600; fill: var(--texto); }
+/* Instruções de teclado não servem para quem está no celular */
+@media (hover: none) and (pointer: coarse) { .so-teclado { display: none; } }
 .instrucao { font-size: 0.78rem; color: var(--texto-2); margin: 0.35rem 0 0; }
 
 /* Mapa e barras lado a lado em telas largas */

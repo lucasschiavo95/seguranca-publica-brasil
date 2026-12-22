@@ -212,6 +212,19 @@ async function textoSemFalhas(p, nome) {
         await p.waitForSelector('#es-barras .ref-linha', { state: 'attached' });
         ok(await p.$eval('#es-uf', (s) => s.value) === 'MG' && await p.$eval('#es-indicador', (s) => s.value) === 'fuzis' && await p.$eval('#es-ano', (s) => s.value) === '2024',
           'Brasil: o link #estados?uf=MG&ind=fuzis&ano=2024 abre essa comparação');
+        await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('Minas Gerais'));
+        ok(await p.$eval('#pn-lugar', (s) => s.value) === 'MG' && await p.$eval('#mu-uf', (s) => s.value) === 'MG', 'Brasil: o estado do link vale para as outras seções');
+        // Quem ainda não informou os meses recentes não aparece com queda: a série para antes, com aviso
+        const atrasada = await p.evaluate(async () => {
+          const M = await (await fetch('dados/estados_mensal.json')).json();
+          for (const [uf, d] of Object.entries(M.ufs)) for (const [k, s] of Object.entries(d)) if (s.at(-1) == null && s.at(-13) != null && s.at(-14) != null) return [uf, k];
+          return null;
+        });
+        if (atrasada) {
+          await p.selectOption('#pn-lugar', atrasada[0]);
+          await p.selectOption('#pn-indicador', atrasada[1]);
+          ok((await p.textContent('#pn-leitura')).includes('ainda não foram informados'), `Brasil: aviso de meses não informados (${atrasada.join(' ')})`);
+        }
         await p.goto(base + '/');
         await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
       }
