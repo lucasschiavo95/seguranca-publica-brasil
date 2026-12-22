@@ -304,6 +304,12 @@ async function textoSemFalhas(p, nome) {
       ok(await visiveis() === total && await botao.getAttribute('aria-expanded') === 'true', `${modo}: o botão abre a lista toda`);
       await botao.click();
       ok(await visiveis() === antesDe && await botao.getAttribute('aria-expanded') === 'false', `${modo}: o botão fecha a lista de novo`);
+      // Impressão: a lista sai inteira, sem o botão, e as barras mantêm a cor
+      await p.emulateMedia({ media: 'print' });
+      ok(await visiveis() === total && !(await botao.isVisible()), `${modo}: na impressão, a lista sai inteira`);
+      ok(await p.$eval(`${lista} .barra`, (e) => getComputedStyle(e).printColorAdjust) === 'exact', `${modo}: na impressão, as barras mantêm a cor`);
+      ok(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme) !== 'dark' && await p.$eval('h1', (e) => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).every((c) => +c < 100)), `${modo}: na impressão, o texto é escuro`);
+      await p.emulateMedia({ media: 'screen' });
       // O caminho para a página do RJ não pode ficar só dentro de uma explicação fechada
       if (lista === '#es-barras') ok(await p.locator('#estados > .sub a[href="rj.html"]').isVisible(), `${modo}: link para a página do RJ à vista`);
       ok((await p.textContent('.independente')).includes('sem vínculo com o governo'), `${modo}: o topo avisa que o site não é oficial`);

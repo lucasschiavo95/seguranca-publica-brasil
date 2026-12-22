@@ -152,7 +152,7 @@ export function graficoLinhas(no, series, opc) {
   no.replaceChildren();
   const todos = series.flatMap((s) => s.pontos.filter((p) => p.y != null));
   if (!todos.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }
-  const svg = d3.select(no).append('svg').attr('width', W).attr('height', H)
+  const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
     .attr('role', 'img').attr('tabindex', 0)
     .attr('aria-label', `${opc.descricao}. Use as setas para percorrer os valores.`);
   const curto = (t) => (t.length > 24 ? `${t.slice(0, 23)}…` : t);

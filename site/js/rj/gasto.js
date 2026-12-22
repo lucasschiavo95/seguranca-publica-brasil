@@ -25,7 +25,7 @@ export function gasto(D) {
     const mt = 42, h1 = 150, gap = 50, h2 = 170, mb = 28, mr = 10;
     const H = mt + h1 + gap + h2 + mb;
     no.replaceChildren();
-    const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', `Gasto com segurança por habitante e taxa de ${IND[k]} por 100 mil habitantes, ${ini.ano} a ${fim.ano}`);
     const y1 = d3.scaleLinear().domain([0, d3.max(anos, (r) => r.gasto_real_por_habitante)]).nice().range([mt + h1, mt]);
     const y2 = d3.scaleLinear().domain([0, d3.max(anos, (r) => r[k + '_taxa'])]).nice().range([mt + h1 + gap + h2, mt + h1 + gap]);

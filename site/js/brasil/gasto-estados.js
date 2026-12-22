@@ -89,7 +89,7 @@ export function gastoEstados(E) {
     const H = estreito ? 360 : 420, mt = 14, mr = 16, mb = 46;
     no.replaceChildren();
     if (!pts.length) { no.append(el('p', { class: 'sub', text: 'Sem dados para esta escolha.' })); return; }
-    const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    const svg = d3.select(no).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', `Gasto com segurança por habitante e taxa de mortes violentas por 100 mil habitantes nos estados em ${ano}`);
     const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.t)]).nice().range([H - mb, mt]);
     const ty = y.ticks(5);
