@@ -2,7 +2,7 @@
 import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, parteAgentes } from '../util.js';
 import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
-import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+import { avisoBrasilMeses, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
 const ORDEM = ['mvi', 'mvi_sem_intervencao', 'morte_intervencao', 'homicidio', 'latrocinio', 'tentativa_homicidio', 'estupro',
   'roubo_veiculo', 'furto_veiculo', 'roubo_carga', 'mortes_esclarecer', 'transito', 'desaparecidos', 'armas', 'fuzis', 'mandados'];
@@ -36,6 +36,11 @@ export function panorama(E, M) {
     ' mortes violentas intencionais (homicídios, latrocínios, mortes causadas por policiais e outras), ',
     el('b', { text: `${f1(Math.abs(v))}%` }),
     `${v < 0 ? ' a menos' : ' a mais'} que nos 12 meses anteriores: cerca de ${f1(a / pop * 1e5)} por 100 mil habitantes.`);
+
+  // Estado com registros incompletos nesse período: o aviso fica junto dos números do Brasil
+  const falta = avisoBrasilMeses(E, M, mBr.slice(-24));
+  $('#nota-brasil').textContent = falta;
+  $('#nota-brasil').hidden = !falta;
 
   const no = $('#pn-grafico');
   const desenhar = () => {
@@ -78,6 +83,7 @@ export function panorama(E, M) {
           : lugar === 'BR' ? ' Os meses seguintes ficam de fora porque nem todos os estados já informaram.'
             : ' Os meses seguintes ainda não foram informados pelo estado.');
     }
+    if (lugar === 'BR' && atual != null) leitura.append(` ${avisoBrasilMeses(E, M, meses.slice(-24))}`);
     // Parte no total das mortes violentas, nos mesmos 12 meses
     if (k === 'morte_intervencao' && atual != null) {
       const parte = parteAgentes(atual, variacao12(serie(lugar, 'mvi').slice(0, meses.length)).atual);

@@ -273,6 +273,9 @@ async function textoSemFalhas(p, nome) {
           await p.goto('about:blank');
           await p.goto(base + `/#estados?uf=${falho.uf}&ind=mvi&ano=${falho.ano}`);
           await p.waitForFunction(() => document.querySelector('#mu-leitura').textContent.includes('só parte dos registros'));
+          // O número do Brasil leva o aviso de que soma só os registros disponíveis
+          ok((await p.textContent('#es-leitura')).includes('total do Brasil fica um pouco abaixo do real'), 'Brasil: o número nacional do ano avisa dos registros incompletos');
+          ok(!falho.recente || (await p.isVisible('#nota-brasil') && (await p.textContent('#nota-brasil')).includes('abaixo do real')), 'Brasil: o topo da página avisa dos registros incompletos');
           ok((await p.textContent('#es-leitura')).includes('só parte dos registros') && (await p.textContent('#es-barras')).includes('registros incompletos'),
             `Brasil: ${falho.uf} ${falho.ano} fica fora das posições, com o motivo`);
           const cartoes = await p.$$eval('#pn-cartoes .variacao', (xs) => xs.map((x) => x.textContent));

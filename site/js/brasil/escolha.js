@@ -22,6 +22,14 @@ export function avisoIncompletos(E, ano, so = null) {
   return Object.entries(E.incompletos || {}).filter(([uf, anos]) => anos[ano] && (!so || uf === so))
     .map(([uf, anos]) => `${nomeUf(E, uf)} fica sem dado em ${ano}: de ${intervaloMeses(anos[ano])}, o Sinesp tem só parte dos registros do estado.`).join(' ');
 }
+// O total do Brasil soma só os registros disponíveis: a frase para pôr junto do número nacional do ano
+export const avisoBrasil = (E, ano) => (Object.values(E.incompletos || {}).some((anos) => anos[ano])
+  ? ' Por isso o total do Brasil fica um pouco abaixo do real.' : '');
+// O mesmo para um período de meses (os 24 meses que os totais de 12 meses comparam)
+export function avisoBrasilMeses(E, M, meses) {
+  return Object.entries(M.incompletos || {}).filter(([, ms]) => ms.some((m) => meses.includes(m)))
+    .map(([uf, ms]) => `${nomeUf(E, uf)} enviou só parte dos registros de ${intervaloMeses(ms)}, e o total do Brasil fica um pouco abaixo do real.`).join(' ');
+}
 // Anos em branco de um estado num indicador: a frase que explica por que a linha do gráfico falha
 export function avisoAnosEmBranco(E, u, k) {
   const vazios = E.anos.filter((a, i) => u.valores[k][i] == null);

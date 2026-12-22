@@ -298,7 +298,8 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   incompleto do estado inteiro aparecem sombreados, sem a comparação com os 12 meses anteriores.
   Se o estado corrigir os dados no Sinesp, os números voltam sozinhos na atualização seguinte.
 - **E no total do Brasil:** ele soma tudo o que está no Sinesp, porque o que falta desses estados é
-  pouco (se passar de 2% do total, o ano do Brasil também fica em branco). Se o atraso é nos meses
+  pouco (se passar de 2% do total, o ano do Brasil também fica em branco). Quando um estado tem
+  registros incompletos, um aviso junto do número diz que o total do país fica um pouco abaixo do real. Se o atraso é nos meses
   mais recentes, o total daquele indicador para no último mês que todos informaram. As mortes
   violentas de um estado param junto com as mortes por intervenção dele; as do Brasil continuam.
 - **Estados que não informaram as mortes por intervenção:** na Bahia (2018 e 2019), em Mato Grosso

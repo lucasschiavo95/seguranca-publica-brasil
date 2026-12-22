@@ -6,7 +6,7 @@ import {
 } from '../componentes.js';
 import { buscaMunicipio } from '../busca.js';
 import { DESCRICOES_MUN } from '../textos.js';
-import { avisoIncompletos, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+import { avisoBrasil, avisoIncompletos, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 const N_BARRAS = 20;
@@ -82,7 +82,7 @@ export function municipios(E) {
         zero ? ` ${f0(zero)} ${zero > 1 ? 'municípios não registraram nenhum caso' : 'município não registrou nenhum caso'}.` : '');
     }
 
-    if (noBrasil) leitura.append(` ${avisoIncompletos(E, estado.ano)}`);
+    if (noBrasil) leitura.append(` ${avisoIncompletos(E, estado.ano)}${ref == null ? '' : avisoBrasil(E, estado.ano)}`);
 
     // Barras: as maiores taxas (sem os municípios com zero, que a leitura já conta)
     const top = com.filter((l) => l.t > 0).slice(0, N_BARRAS);

@@ -5,7 +5,7 @@ import {
   lerLink, montarLink, guardarLink, ligarCopiar, verMais,
 } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
-import { avisoAnosEmBranco, avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
+import { avisoAnosEmBranco, avisoBrasil, avisoIncompletos, estadoEscolhido, opcoesUf } from './escolha.js';
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 export function estados(E) {
@@ -71,7 +71,8 @@ export function estados(E) {
     const posBr = br.t == null ? null : largura(br.t / max);
     if (posBr) {
       linhaReferencia(box, `Brasil: ${fmt(br.t)}`, br.t, max, {
-        titulo: 'Brasil', itens: [{ texto: porCem(br.t) }, { texto: `${f0(br.n)} ${ind.unidade} em ${ano}` }, { texto: 'Soma dos 27 estados' }],
+        titulo: 'Brasil', itens: [{ texto: porCem(br.t) }, { texto: `${f0(br.n)} ${ind.unidade} em ${ano}` }, { texto: 'Soma dos 27 estados' },
+          ...(avisoBrasil(E, ano) ? [{ texto: 'Um pouco abaixo do real: há estado com registros incompletos' }] : [])],
       });
     }
     const extras = [];
@@ -135,7 +136,7 @@ export function estados(E) {
       leitura.append(` ${listaE(semInt)} não ${varios ? 'informaram' : 'informou'} ao Sinesp as mortes por intervenção de agentes do Estado em ${ano}: ${varios ? 'ficam' : 'fica'} fora das posições, e a taxa do Brasil fica um pouco abaixo da real.`);
     }
 
-    leitura.append(` ${avisoIncompletos(E, ano)}`);
+    leitura.append(` ${avisoIncompletos(E, ano)}${br.t == null ? '' : avisoBrasil(E, ano)}`);
 
     // Nota dos números com asterisco
     const nota = $('#es-cautela');
