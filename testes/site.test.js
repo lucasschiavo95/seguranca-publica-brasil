@@ -179,6 +179,15 @@ async function textoSemFalhas(p, nome) {
         ok(true, 'Brasil: a busca avisa quando não acha nada');
         await p.press('#busca-cidade', 'Escape');
         // Estados: trocar o estado em destaque muda a leitura e o link
+        // O gráfico de evolução abre sem estados marcados, e só entram os que a pessoa adiciona
+        const fichas = () => p.$$eval('#es-fichas li', (xs) => xs.map((x) => x.querySelector('span:not(.cor)').textContent).join());
+        const abertura = await p.evaluate(() => document.querySelector('#es-uf').value) || '';
+        ok(!(await p.$('#es-fichas button')), 'Brasil: a evolução dos estados abre sem estados de comparação marcados');
+        await p.selectOption('#es-add', 'CE');
+        await p.click('#es-adicionar');
+        ok((await fichas()).endsWith('Brasil,Ceará'), 'Brasil: adicionar um estado põe a linha dele na evolução');
+        await p.click('#es-fichas button');
+        ok((await fichas()).endsWith('Brasil') && await p.$eval('#es-uf', (s) => s.value) === abertura, 'Brasil: tirar o estado deixa só o Brasil');
         const antes = await p.textContent('#es-leitura');
         await p.selectOption('#es-uf', 'SP');
         ok((await p.textContent('#es-leitura')) !== antes && (await p.textContent('#es-leitura')).includes('São Paulo'), 'Brasil: trocar o estado em destaque atualiza a leitura');

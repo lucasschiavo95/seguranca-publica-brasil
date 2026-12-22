@@ -17,9 +17,10 @@ export function estados(E) {
   const taxa = (u, k, i) => porCemMil(u.valores[k][i], u.populacao[i]);
   const uf = (s) => E.ufs.find((u) => u.sigla === s);
 
-  // Estado em destaque ('' = nenhum) e até três estados de comparação no gráfico de evolução
+  // Estado em destaque ('' = nenhum) e até três estados de comparação no gráfico de evolução.
+  // Nenhum vem marcado: só entram os que o visitante adiciona
   let foco = '';
-  let escolhidos = ['SP', 'MG', 'RJ'];
+  let escolhidos = [];
   // Link compartilhável: #estados?uf=SP&ind=mvi&ano=2025&com=RJ|MG
   const q = lerLink('estados');
   if (q) {
@@ -27,7 +28,7 @@ export function estados(E) {
     if (IUF[q.get('ind')]) sel.value = q.get('ind');
     if (anos.includes(+q.get('ano'))) selAno.value = q.get('ano');
     const com = (q.get('com') || '').split('|').filter((s) => uf(s) && s !== foco);
-    if (com.length || q.has('com')) escolhidos = com.slice(0, 3);
+    escolhidos = com.slice(0, 3);
   }
   opcoes(selUf, opcoesUf(E, ['', 'Nenhum']), foco);
   const link = () => montarLink('estados', { uf: foco, ind: sel.value, ano: selAno.value, com: escolhidos.join('|') });
@@ -172,13 +173,11 @@ export function estados(E) {
   });
   opcoesAdd();
 
-  // Trocar o destaque: o anterior vira uma das linhas de comparação (não some do gráfico)
   const trocarFoco = (novo) => {
     if (novo === foco) return;
-    const antes = foco;
     foco = novo;
     selUf.value = foco;
-    escolhidos = [antes, ...escolhidos.filter((s) => s !== foco && s !== antes)].filter(Boolean).slice(0, 3);
+    escolhidos = escolhidos.filter((s) => s !== foco);
     opcoesAdd();
     desenharRanking();
   };
