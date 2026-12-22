@@ -293,6 +293,8 @@ async function textoSemFalhas(p, nome) {
       ok(await visiveis() === total && await botao.getAttribute('aria-expanded') === 'true', `${modo}: o botão abre a lista toda`);
       await botao.click();
       ok(await visiveis() === antesDe && await botao.getAttribute('aria-expanded') === 'false', `${modo}: o botão fecha a lista de novo`);
+      // O caminho para a página do RJ não pode ficar só dentro de uma explicação fechada
+      if (lista === '#es-barras') ok(await p.locator('#estados > .sub a[href="rj.html"]').isVisible(), `${modo}: link para a página do RJ à vista`);
       ok((await p.textContent('.independente')).includes('sem vínculo com o governo'), `${modo}: o topo avisa que o site não é oficial`);
       await axe(p, modo);
       ok(erros.length === 0, `${modo}: nenhum erro de JavaScript${erros.length ? ': ' + erros.slice(0, 3).join(' / ') : ''}`);
