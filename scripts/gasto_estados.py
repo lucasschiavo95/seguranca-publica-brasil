@@ -130,9 +130,8 @@ def main() -> None:
         for (uf, ano), r in ex.map(tarefa, pedidos):
             if r == "erro":
                 continue  # fica o valor que já havia, se havia
-            if r is None:
-                dados.get(uf, {}).pop(str(ano), None)
-            else:
+            # Resposta vazia: o estado ainda não publicou o ano (ou o servidor falhou, e fica o que já havia)
+            if r is not None:
                 dados.setdefault(uf, {})[str(ano)] = r
 
     dados = {uf: dict(sorted(dados[uf].items())) for uf in UFS if uf in dados}

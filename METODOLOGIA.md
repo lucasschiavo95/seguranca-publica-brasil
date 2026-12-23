@@ -683,9 +683,11 @@ repositório. Ela:
    publicado (Vercel ou Netlify) se refaz a partir desse commit.
 
 Se uma conferência falhar ou uma fonte estiver fora do ar, nada é publicado e o site continua
-com a versão anterior. Há duas exceções. Se o ISP-RJ não responder, a página do Rio de Janeiro
+com a versão anterior. Há três exceções. Se o ISP-RJ não responder, a página do Rio de Janeiro
 usa a última cópia dos arquivos, guardada em `dados/isp/`, e o resto do site se atualiza. Se a
-planilha de um ano do Sinesp não baixar, vale o que já estava somado.
+planilha de um ano do Sinesp não baixar, vale o que já estava somado. Se o Tesouro ou o IBGE
+recusarem o download, valem os arquivos da última atualização: gasto, população e inflação mudam
+pouco e não devem segurar os crimes do mês.
 
 Embaixo de cada gráfico, uma linha diz a fonte, a cobertura do indicador escolhido (o período, ou
 quantos estados ou municípios têm o dado) e a data da última conferência publicada. Como o site só

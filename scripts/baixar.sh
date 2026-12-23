@@ -8,8 +8,25 @@ cd "$scripts/../dados/brutos"
 # Arquivos do ISP-RJ (com cópia guardada para quando o servidor deles não responde)
 "$scripts/baixar_isp.sh"
 
-# Falha se o servidor responder com erro; tenta de novo quando a conexão cai
-baixar() { curl -sSf --connect-timeout 30 --retry 4 --retry-delay 20 --retry-all-errors --max-time 600 "$@"; }
+# baixar ENDEREÇO -o ARQUIVO: tenta de novo quando o servidor recusa ou a conexão cai. Se não der, fica o
+# arquivo da última vez, se houver (no GitHub, ele vem do cache da tarefa); sem ele, falha. Esses dados
+# (gasto, população, inflação) mudam pouco e não devem segurar os crimes do mês. Depois que um servidor
+# falha, os outros arquivos dele saem direto da cópia, para não esperar de novo por cada um.
+fora=" "
+baixar() {
+  local url="$1" arq="$3" servidor
+  servidor="$(cut -d/ -f3 <<< "$url")"
+  if [[ "$fora" != *" $servidor "* || ! -s "$arq" ]]; then
+    if curl -sSf --connect-timeout 30 --retry 4 --retry-delay "${ESPERA:-20}" --retry-all-errors --max-time 600 "$url" -o "$arq.novo"; then
+      mv "$arq.novo" "$arq"
+      return 0
+    fi
+    rm -f "$arq.novo"
+  fi
+  [ -s "$arq" ] || { echo "$servidor não respondeu, e não há cópia de $arq" >&2; return 1; }
+  [[ "$fora" == *" $servidor "* ]] || echo "::warning::$servidor não respondeu: ficam os arquivos da última vez."
+  fora="$fora$servidor "
+}
 
 # DCA até o ano passado (a do ano corrente ainda não existe; a do ano passado sai até abril)
 for ano in $(seq 2014 $(( $(date +%Y) - 1 ))); do
