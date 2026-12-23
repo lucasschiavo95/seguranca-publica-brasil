@@ -5,7 +5,7 @@
 # se tudo passar e se a série não tiver recuado. A publicação é um commit no main, que a Vercel ou a Netlify transformam numa
 # nova versão do site. Se algo falhar, nada é publicado e o GitHub avisa por e-mail.
 # Se só o ISP-RJ não responder, a página do RJ usa a última cópia guardada em dados/isp/. O mesmo vale
-# para o Tesouro e o IBGE, com a cópia que fica no cache desta tarefa.
+# para o Tesouro e o IBGE, com a cópia em dados/copias/.
 #
 # Para rodar na hora: aba Actions > Atualizar dados > Run workflow.
 name: Atualizar dados
@@ -36,18 +36,6 @@ jobs:
 
       - name: Instalar o leitor de planilhas (Sinesp)
         run: python3 -m pip install --user openpyxl==3.1.5
-
-      # A última cópia dos arquivos do Tesouro e do IBGE, para quando um deles recusar o download
-      - uses: actions/cache@v4
-        with:
-          path: |
-            dados/brutos/dca_*.json
-            dados/brutos/msc
-            dados/brutos/pop_*.json
-            dados/brutos/ipca_indice.json
-            dados/brutos/geojs-33-mun.json
-          key: bases-${{ github.run_id }}
-          restore-keys: bases-
 
       - name: Baixar as bases
         run: scripts/baixar.sh
@@ -97,8 +85,8 @@ jobs:
             tail -n 2 site/conferencia.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          # A data do relatório muda a cada execução; só ela não justifica publicar
-          if git diff --quiet -- . ':!site/conferencia.txt'; then
+          # A data do relatório muda a cada execução, e as cópias podem só mudar de ordem: não justificam publicar
+          if git diff --quiet -- . ':!site/conferencia.txt' ':!dados/copias'; then
             echo "Nenhum dado mudou." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

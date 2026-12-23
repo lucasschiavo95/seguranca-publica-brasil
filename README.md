@@ -86,7 +86,7 @@ refaz os dados, roda `testar_dados.py` e, se os dados mudaram e nenhum teste fal
 commit no `main`. A Vercel ou a Netlify publicam esse commit. Se algo falhar, nada é publicado
 e o GitHub avisa por e-mail. Se só o ISP-RJ não responder, a página do RJ usa a última cópia
 dos arquivos (`dados/isp/`, feita por `scripts/baixar_isp.sh`) e o resto se atualiza. O Tesouro e o IBGE
-também têm uma última cópia, no cache da tarefa. O
+também têm uma última cópia, em `dados/copias/`. O
 resultado da última conferência fica em `site/conferencia.txt`.
 
 ## Fontes
@@ -155,6 +155,7 @@ antes de publicar cada atualização semanal dos dados.
 | `marcos.json` | Acontecimentos que dão contexto ao gráfico (escritos à mão) |
 | `comparacao.json` | Números do Anuário do Fórum, do Ministério da Saúde e do Mapa do Ministério da Justiça, para a conferência (copiados à mão) |
 | `isp/` | Última cópia dos arquivos do ISP-RJ, para quando o servidor deles não responde |
+| `copias/` | O mesmo para os arquivos do Tesouro e do IBGE |
 
 `site/compartilhar.png` (página do Brasil) e `site/compartilhar-rj.png` (página do RJ) são as
 imagens que aparecem quando o link é compartilhado. Elas não mudam

@@ -8,23 +8,28 @@ cd "$scripts/../dados/brutos"
 # Arquivos do ISP-RJ (com cópia guardada para quando o servidor deles não responde)
 "$scripts/baixar_isp.sh"
 
-# baixar ENDEREÇO -o ARQUIVO: tenta de novo quando o servidor recusa ou a conexão cai. Se não der, fica o
-# arquivo da última vez, se houver (no GitHub, ele vem do cache da tarefa); sem ele, falha. Esses dados
-# (gasto, população, inflação) mudam pouco e não devem segurar os crimes do mês. Depois que um servidor
-# falha, os outros arquivos dele saem direto da cópia, para não esperar de novo por cada um.
+# baixar ENDEREÇO -o ARQUIVO: tenta de novo quando o servidor recusa ou a conexão cai. Se não der, usa a
+# última cópia, guardada em dados/copias/; sem cópia, falha. Esses dados (gasto, população, inflação)
+# mudam pouco e não devem segurar os crimes do mês. Depois que um servidor falha, os outros arquivos
+# dele saem direto da cópia, para não esperar de novo por cada um.
+copias="${COPIAS:-$scripts/../dados/copias}"
 fora=" "
 baixar() {
-  local url="$1" arq="$3" servidor
+  local url="$1" arq="$3" servidor copia="$copias/$3.gz"
   servidor="$(cut -d/ -f3 <<< "$url")"
-  if [[ "$fora" != *" $servidor "* || ! -s "$arq" ]]; then
-    if curl -sSf --connect-timeout 30 --retry 4 --retry-delay "${ESPERA:-20}" --retry-all-errors --max-time 600 "$url" -o "$arq.novo"; then
-      mv "$arq.novo" "$arq"
+  if [[ "$fora" != *" $servidor "* || ! -s "$copia" ]]; then
+    if curl -sSf --connect-timeout 30 --retry 4 --retry-delay "${ESPERA:-20}" --retry-all-errors --max-time 600 "$url" -o "$arq"; then
+      # Só regrava a cópia quando o conteúdo mudou
+      if ! gzip -dc "$copia" 2>/dev/null | cmp -s - "$arq"; then
+        mkdir -p "$(dirname "$copia")"
+        gzip -9nc "$arq" > "$copia"
+      fi
       return 0
     fi
-    rm -f "$arq.novo"
   fi
-  [ -s "$arq" ] || { echo "$servidor não respondeu, e não há cópia de $arq" >&2; return 1; }
-  [[ "$fora" == *" $servidor "* ]] || echo "::warning::$servidor não respondeu: ficam os arquivos da última vez."
+  [ -s "$copia" ] || { echo "$servidor não respondeu, e não há cópia de $arq" >&2; return 1; }
+  [[ "$fora" == *" $servidor "* ]] || echo "::warning::$servidor não respondeu: fica a última cópia (dados/copias)."
+  gzip -dc "$copia" > "$arq"
   fora="$fora$servidor "
 }
 
