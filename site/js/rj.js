@@ -2,10 +2,10 @@
    dados/mapa.json, gerados por scripts/montar_site.py; depois, dados/estados.json (o RJ entre os
    estados) e dados/acoes.json (ação policial). */
 import {
-  f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12, anosInteiros,
+  f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12, anosInteiros, somaDoAno,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, chegou, mostrarConferencia, pegar, rodar, segurarPosicao, aoRedimensionar, cartao12, graficoMensal, menuPeriodo, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
+import { $, el, chegou, mostrarConferencia, pegar, rodar, segurarPosicao, aoRedimensionar, cartao12, fraseDoAno, graficoMensal, menuPeriodo, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -31,7 +31,6 @@ function visaoGeral(D) {
     $('#cartoes').replaceChildren(...CARTOES.map(([k, titulo]) => cartao12(titulo, ESTADO.serie[k], meses, { ano: $('#vg-periodo').value })));
     verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
   };
-  menuPeriodo($('#vg-periodo'), $('#vg-comparacao'), meses, anosInteiros(meses), cartoes);
   cartoes();
 
   const { atual: a, v } = variacao12(ESTADO.serie.letalidade_violenta);
@@ -73,11 +72,13 @@ function visaoGeral(D) {
           atual <= piso ? ` e o menor nível desde ${anoDe(ms[0])}.` : '.');
       }
     }
+    fraseDoAno(leitura, $('#vg-periodo').value, somaDoAno(meses, ESTADO.serie[k], $('#vg-periodo').value), 'registros');
     const aviso = $('#vg-aviso');
     aviso.textContent = AVISOS[k] || (INICIO[k] ? `O ISP só publica este indicador à parte desde ${nomeMesLongo(INICIO[k])}.` : '');
     aviso.hidden = !aviso.textContent;
     tabelaAnual($('#vg-tabela'), ms, serie, `${IND[k]} (registros)`);
   };
+  menuPeriodo($('#vg-periodo'), $('#vg-comparacao'), meses, anosInteiros(meses), () => { cartoes(); desenhar(); });
   sel.addEventListener('change', desenhar);
   aoRedimensionar(no, desenhar);
   desenhar();

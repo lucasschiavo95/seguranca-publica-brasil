@@ -38,7 +38,7 @@ export function avisoSemIntervencao(E, ano) {
     return nomes.length ? `${listaE(nomes)} em ${a}` : '';
   }).filter(Boolean);
   if (!partes.length) return '';
-  return `Não informaram as mortes causadas por policiais: ${partes.join('; ')}. Elas faltam no total de mortes violentas do Brasil ${partes.length > 1 ? 'nesses anos' : 'nesse ano'}, que fica abaixo do real${+ano > E.anos[0] ? ', e isso afeta a variação' : ''}.`;
+  return `* Não informaram as mortes causadas por policiais: ${partes.join('; ')}. Elas faltam no total de mortes violentas do Brasil ${partes.length > 1 ? 'nesses anos' : 'nesse ano'}, que fica abaixo do real${+ano > E.anos[0] ? ', e isso afeta a variação' : ''}.`;
 }
 // Anos em branco de um estado num indicador: a frase que explica por que a linha do gráfico falha
 export function avisoAnosEmBranco(E, u, k) {

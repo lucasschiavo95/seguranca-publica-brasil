@@ -357,12 +357,18 @@ export function menuPeriodo(select, frase, meses, anos, desenhar) {
   });
 }
 
+// Com um ano escolhido no menu, o texto do gráfico diz também o total desse ano
+export function fraseDoAno(leitura, ano, total, unidade) {
+  if (ano && total != null) leitura.append(` Em ${ano}, foram `, el('b', { text: f0(total) }), ` ${unidade}.`);
+}
+
 /* Cartão com a soma dos últimos 12 meses, a variação sobre os 12 anteriores e um minigráfico
    da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim.
    ate: último mês com dado, quando a série para antes das outras.
    incompleto: há meses com registros incompletos nos 24 meses, e a variação seria falsa.
    ano: em vez dos últimos 12 meses, o ano inteiro e a variação sobre o ano anterior.
-   motivo: por que falta o número, quando falta. */
+   motivo: por que falta o número, quando falta.
+   marca: asterisco no número, explicado numa nota junto dos cartões; a variação fica sem cor. */
 export function cartao12(titulo, s, meses, opc = {}) {
   if (opc.ano) {
     const fim = meses.indexOf(`${opc.ano}-12`) + 1;
@@ -381,10 +387,10 @@ export function cartao12(titulo, s, meses, opc = {}) {
   const falta = a == null ? `sem dado${opc.motivo ? `: ${opc.motivo}` : ''}`
     : opc.incompleto ? 'sem comparação: registros incompletos'
       : opc.ano && meses.length > 12 && b == null ? `sem comparação: ${opc.ano - 1} não tem dado` : 'sem comparação';
-  const classe = v == null ? '' : opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
+  const classe = v == null ? '' : opc.neutro || opc.marca ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
   return el('div', { class: 'cartao' },
     el('h3', { text: titulo }),
-    el('p', { class: 'numero' }, a == null ? '—' : f0(a), opc.unidade ? ' ' : null, opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
+    el('p', { class: 'numero' }, a == null ? '—' : f0(a) + (opc.marca ? '*' : ''), opc.unidade ? ' ' : null, opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
     el('p', { class: 'variacao' },
       el('span', { class: classe },
         el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),

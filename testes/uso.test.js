@@ -60,6 +60,27 @@ rodar(async (navegador, base) => {
       await p.context().close();
     });
   }
+  for (const [pagina, menus] of [['/', ['pn']], ['/rj.html', ['vg', 'rk', 'ap']]]) {
+    teste(`menu de período no celular: ${pagina}`, async (nome) => {
+      const p = await abrir(pagina, APARELHOS.celular);
+      const erros = p.erros;
+      for (const m of menus) {
+        const menu = `#${m}-periodo`;
+        await p.$eval(menu, (e) => e.scrollIntoView({ block: 'center' }));
+        await parar(p);
+        const y = await topo(p, menu);
+        for (const ano of (await p.$$eval(`${menu} option`, (os) => os.map((o) => o.value))).slice(1)) {
+          await p.selectOption(menu, ano);
+          if (Math.abs(await topo(p, menu) - y) > 1) erros.push(`${m} ${ano}: o menu saiu do lugar`);
+          // O ano aparece logo abaixo do menu e no texto do gráfico ou no título do ranking
+          const textos = m === 'rk' ? ['#rk-titulo-barras'] : [`#${m}-comparacao`, `#${m}-leitura`];
+          for (const s of textos) if (!(await p.textContent(s)).includes(ano)) erros.push(`${s} não fala de ${ano}`);
+        }
+      }
+      semErros(erros, nome);
+      await p.context().close();
+    });
+  }
   teste('mapa do RJ no celular: o primeiro toque mostra os números, o segundo abre a consulta', async (nome) => {
     const p = await abrir('/rj.html', APARELHOS.celular);
     const erros = p.erros;

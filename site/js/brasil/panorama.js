@@ -1,6 +1,6 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses ou de um ano. */
-import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, anosInteiros, primeiroComDado, parteAgentes } from '../util.js';
-import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, menuPeriodo, verMais } from '../componentes.js';
+import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, anosInteiros, somaDoAno, primeiroComDado, parteAgentes } from '../util.js';
+import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, fraseDoAno, graficoMensal, menuPeriodo, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { avisoBrasilMeses, avisoSemIntervencao, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
@@ -47,6 +47,7 @@ export function panorama(E, M) {
   const desenharCartoes = () => {
     const lugar = selLugar.value, ano = selPeriodo.value;
     const mesesAno = ano ? M.meses.slice(0, M.meses.indexOf(`${ano}-12`) + 1) : [];
+    const semInt = ano && lugar === 'BR' ? avisoSemIntervencao(E, ano) : '';
     const cartao = ([c, t, unidade]) => {
       const opc = {
         motivo: lugar === 'BR' ? 'nem todos os estados informaram'
@@ -54,7 +55,7 @@ export function panorama(E, M) {
             : 'o estado não informou todos os meses',
         ...(unidade ? { neutro: true, unidade } : {}),
       };
-      if (ano) return cartao12(t, serie(lugar, c), M.meses, { ano, incompleto: semComparar(lugar, mesesAno), ...opc });
+      if (ano) return cartao12(t, serie(lugar, c), M.meses, { ano, incompleto: semComparar(lugar, mesesAno), marca: c === 'mvi' && semInt, ...opc });
       const r = ateUltimo(M.meses, serie(lugar, c));
       const ate = r.meses.length && r.meses.length < M.meses.length ? r.meses[r.meses.length - 1] : null;
       return cartao12(t, r.s, r.meses, { ate, incompleto: semComparar(lugar, r.meses), ...opc });
@@ -64,7 +65,7 @@ export function panorama(E, M) {
     const outros = [...cartoes.children].slice(4);
     verMais(cartoes, outros, `Ver os outros ${outros.length} indicadores`);
     const nota = $('#pn-nota');
-    nota.textContent = ano && lugar === 'BR' ? [avisoSemIntervencao(E, ano), avisoBrasilMeses(E, M, mesesAno.slice(-24))].filter(Boolean).join(' ') : '';
+    nota.textContent = ano && lugar === 'BR' ? [semInt, avisoBrasilMeses(E, M, mesesAno.slice(-24))].filter(Boolean).join(' ') : '';
     nota.hidden = !nota.textContent;
   };
   const desenharGrafico = () => {
@@ -109,13 +110,14 @@ export function panorama(E, M) {
       const parte = parteAgentes(atual, variacao12(serie(lugar, 'mvi').slice(0, meses.length)).atual);
       if (parte != null) leitura.append(' As mortes por agentes do Estado são ', el('b', { text: `${f0(parte)}% das mortes violentas intencionais` }), ' do período.');
     }
+    fraseDoAno(leitura, selPeriodo.value, somaDoAno(M.meses, serie(lugar, k), selPeriodo.value), IUF[k].unidade);
     const semInt = (k === 'mvi' && E.sem_intervencao?.[lugar]) || [];
     if (semInt.length) leitura.append(` O gráfico fica em branco em ${listaE(semInt.map(String))}, porque o estado não informou as mortes causadas por policiais.`);
     $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', ind, 'registro_incompleto'],
       meses.map((m, i) => [m, s[i] ?? '', incompletos(lugar).includes(m) ? 'sim' : 'não']));
   };
   const desenhar = () => { desenharCartoes(); desenharGrafico(); };
-  menuPeriodo(selPeriodo, $('#pn-comparacao'), M.meses, anosInteiros(M.meses), desenharCartoes);
+  menuPeriodo(selPeriodo, $('#pn-comparacao'), M.meses, anosInteiros(M.meses), desenhar);
   const aplicar = (uf) => { selLugar.value = uf || 'BR'; desenhar(); };
   estadoEscolhido.ouvir(aplicar);
   selLugar.addEventListener('change', () => {

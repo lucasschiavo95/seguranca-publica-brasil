@@ -114,7 +114,8 @@ rodar(async (navegador, base) => {
       // Cartões por ano: iguais aos valores anuais da comparação entre os estados, que vêm de outro arquivo
       const chaves = ['mvi', 'morte_intervencao', 'latrocinio', 'estupro', 'roubo_veiculo', 'furto_veiculo', 'armas', 'mandados'];
       let conferidos = 0;
-      conferir('panorama, cartões por lugar e ano', await varrer(p, ['#pn-lugar', '#pn-periodo'], ['#pn-cartoes', '#pn-comparacao', '#pn-nota']), 28 * (E.anos.length + 1), ([s, ano], t) => {
+      const indicador = await p.inputValue('#pn-indicador');
+      conferir('panorama, cartões por lugar e ano', await varrer(p, ['#pn-lugar', '#pn-periodo'], ['#pn-cartoes', '#pn-comparacao', '#pn-nota', '#pn-leitura']), 28 * (E.anos.length + 1), ([s, ano], t) => {
         if (!ano) return t[1].startsWith('Últimos 12 meses') ? [] : ['frase dos últimos 12 meses'];
         const i = E.anos.indexOf(+ano), lugar = s === 'BR' ? E.brasil : uf(s);
         if (i < 0) return [];
@@ -122,12 +123,14 @@ rodar(async (navegador, base) => {
         // Sem as mortes por policiais de algum estado, no ano ou no anterior, o Brasil leva um aviso com o nome dele
         const semInt = s === 'BR' ? Object.keys(E.sem_intervencao || {}).filter((u) => E.sem_intervencao[u].some((a) => a === +ano || a === ano - 1)) : [];
         if (semInt.some((u) => !t[2].includes(uf(u).nome))) return ['aviso das mortes por policiais não informadas'];
+        if (semInt.length && !t[0].includes(`intencionais${f0(E.brasil.valores.mvi[i])}*`)) return ['asterisco no cartão das mortes violentas'];
         // Cartão sem número diz por quê
         if ((t[0].match(/—/g) || []).length !== (t[0].match(/sem dado: (nem todos os estados|o estado não)/g) || []).length) return ['motivo do cartão sem dado'];
         return chaves.flatMap((k) => {
           const n = lugar.valores[k]?.[i], antes = i ? lugar.valores[k]?.[i - 1] : null;
           if (n == null) return [];
           conferidos += 1;
+          if (k === indicador && !t[3].includes(`Em ${ano}, foram ${f0(n)} `)) return ['total do ano no texto do gráfico'];
           const v = antes ? (n / antes - 1) * 100 : null;
           return [f0(n), ...(v == null ? [] : [`${Math.abs(v) < 0.05 ? 'sem variação' : `${v < 0 ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%`} sobre ${ano - 1} (${f0(antes)})`])];
         });

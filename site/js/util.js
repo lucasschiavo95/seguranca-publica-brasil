@@ -68,6 +68,11 @@ export function ateUltimo(meses, s) {
 }
 // Anos com os 12 meses na base, do mais recente para o mais antigo: ['2025', '2024', ...]
 export const anosInteiros = (meses) => meses.filter((m) => m.endsWith('-12') && meses.includes(`${m.slice(0, 4)}-01`)).map((m) => m.slice(0, 4)).reverse();
+// Soma dos 12 meses de um ano; null se falta algum
+export const somaDoAno = (meses, serie, ano) => {
+  const fim = meses.indexOf(`${ano}-12`) + 1;
+  return fim < 12 ? null : somaCompleta(serie.slice(fim - 12, fim));
+};
 // Totais dos anos que têm os 12 meses: [[ano, soma], ...]
 export function totaisAnuais(meses, serie) {
   return d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])

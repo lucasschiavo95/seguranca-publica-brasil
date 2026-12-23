@@ -147,7 +147,11 @@ h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0 0 1re
 .nota, .sub { color: var(--texto-2); font-size: 0.92rem; max-width: 52rem; }
 .sub { margin: 0.25rem 0 0; }
 .sub + .controles { margin-top: 1rem; }
-h3 + .controles { margin-top: 0.6rem; }
+h2 + .controles, h3 + .controles { margin-top: 0.6rem; }
+/* O que os cartões comparam, entre o menu de período e eles */
+.comparacao { margin-top: 0.9rem; }
+.comparacao + .nota { margin: 0.35rem 0 0; }
+.comparacao ~ .cartoes { margin-top: 0.75rem; }
 .controles + .leitura { margin-top: 0.75rem; }
 
 .secao { padding-top: 2.5rem; scroll-margin-top: 4rem; }

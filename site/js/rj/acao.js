@@ -1,6 +1,6 @@
 /* Ação policial no RJ: prisões, apreensões e a taxa de elucidação das mortes (ISP). */
-import { f0, f1, cor, nomeMes, variacao12, somaUltimos, anosInteiros } from '../util.js';
-import { $, el, opcao, aoRedimensionar, baixarCSV, cartao12, graficoLinhas, graficoMensal, legendaLinhas, menuPeriodo, tabela, tabelaAnual, verMais } from '../componentes.js';
+import { f0, f1, cor, nomeMes, variacao12, somaUltimos, anosInteiros, somaDoAno } from '../util.js';
+import { $, el, opcao, aoRedimensionar, baixarCSV, cartao12, fraseDoAno, graficoLinhas, graficoMensal, legendaLinhas, menuPeriodo, tabela, tabelaAnual, verMais } from '../componentes.js';
 import { DESCRICOES_ACOES } from '../textos.js';
 
 const CARTOES = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recuperacao_veiculos'];
@@ -14,7 +14,7 @@ export function acaoPolicial(D, AC) {
   };
   // Só os anos em que todos os cartões têm dado
   const anos = anosInteiros(AC.meses_estado).filter((a) => CARTOES.every((k) => `${a}-01` >= INDA[k].inicio));
-  menuPeriodo($('#ap-periodo'), $('#ap-comparacao'), AC.meses_estado, anos, cartoes);
+  menuPeriodo($('#ap-periodo'), $('#ap-comparacao'), AC.meses_estado, anos, () => { cartoes(); desenhar(); });
   cartoes();
 
   const sel = $('#ap-indicador'), selArea = $('#ap-area');
@@ -50,6 +50,7 @@ export function acaoPolicial(D, AC) {
     if (k === 'recuperacao_veiculos' && doEstado) {
       leitura.append(` No mesmo período foram registrados ${f0(somaUltimos(AC.veiculos_subtraidos, 12, 0))} roubos e furtos de veículo.`);
     }
+    fraseDoAno(leitura, $('#ap-periodo').value, somaDoAno(meses, serie, $('#ap-periodo').value), un);
     const aviso = $('#ap-aviso');
     aviso.textContent = a < 50 ? 'Com poucos casos, a diferença de um ano para outro pode ser obra do acaso.' : '';
     aviso.hidden = !aviso.textContent;
