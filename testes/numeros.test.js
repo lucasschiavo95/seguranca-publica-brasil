@@ -111,6 +111,28 @@ rodar(async (navegador, base) => {
         return [lugar, `${f0(agora)} `, ...(parcial ? ['Não dá para comparar'] : v == null ? []
           : Math.abs(v) < 0.05 ? ['o mesmo que'] : [`${f1(Math.abs(v))}% ${v < 0 ? 'a menos' : 'a mais'}`])];
       });
+      // Cartões por ano: iguais aos valores anuais da comparação entre os estados, que vêm de outro arquivo
+      const chaves = ['mvi', 'morte_intervencao', 'latrocinio', 'estupro', 'roubo_veiculo', 'furto_veiculo', 'armas', 'mandados'];
+      let conferidos = 0;
+      conferir('panorama, cartões por lugar e ano', await varrer(p, ['#pn-lugar', '#pn-periodo'], ['#pn-cartoes', '#pn-comparacao', '#pn-nota']), 28 * (E.anos.length + 1), ([s, ano], t) => {
+        if (!ano) return t[1].startsWith('Últimos 12 meses') ? [] : ['frase dos últimos 12 meses'];
+        const i = E.anos.indexOf(+ano), lugar = s === 'BR' ? E.brasil : uf(s);
+        if (i < 0) return [];
+        if (!t[1].startsWith(i ? `Ano de ${ano} comparado com ${ano - 1}.` : `Ano de ${ano}, o primeiro da série.`)) return ['frase do ano'];
+        // Sem as mortes por policiais de algum estado, no ano ou no anterior, o Brasil leva um aviso com o nome dele
+        const semInt = s === 'BR' ? Object.keys(E.sem_intervencao || {}).filter((u) => E.sem_intervencao[u].some((a) => a === +ano || a === ano - 1)) : [];
+        if (semInt.some((u) => !t[2].includes(uf(u).nome))) return ['aviso das mortes por policiais não informadas'];
+        // Cartão sem número diz por quê
+        if ((t[0].match(/—/g) || []).length !== (t[0].match(/sem dado: (nem todos os estados|o estado não)/g) || []).length) return ['motivo do cartão sem dado'];
+        return chaves.flatMap((k) => {
+          const n = lugar.valores[k]?.[i], antes = i ? lugar.valores[k]?.[i - 1] : null;
+          if (n == null) return [];
+          conferidos += 1;
+          const v = antes ? (n / antes - 1) * 100 : null;
+          return [f0(n), ...(v == null ? [] : [`${Math.abs(v) < 0.05 ? 'sem variação' : `${v < 0 ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%`} sobre ${ano - 1} (${f0(antes)})`])];
+        });
+      });
+      ok(conferidos > 28 * E.anos.length * 6, `panorama: ${conferidos} cartões de ano conferidos`);
       semErros(p.erros, 'panorama: nenhum erro de JavaScript');
     },
 
@@ -177,6 +199,27 @@ rodar(async (navegador, base) => {
         const lider = maior(areas, (x) => x.t);
         return lider ? [lider.a.nome, `${f1(lider.t)} (${f0(lider.n)})`] : ['Nenhuma área com esses filtros'];
       });
+      const doAno = (meses, serie, a) => { const x = serie.filter((_, i) => meses[i].startsWith(String(a))); return x.length === 12 && !x.includes(null) ? soma(x) : null; };
+      const inteiros = (meses) => new Set(meses.filter((m) => m.endsWith('-12')).map((m) => m.slice(0, 4))).size;
+      await p.selectOption('#rk-pop', '50000');
+      await p.selectOption('#rk-regiao', '');
+      conferir('RJ, ranking por indicador e ano', await varrer(p, ['#rk-indicador', '#rk-periodo'], ['#rk-barras', '#rk-titulo-barras', '#rk-fonte', '#rk-tabela']), 27 * (inteiros(A.meses) + 1), ([k, a], t) => {
+        if (!a) return [];
+        const areas = A.areas.slice(1).filter((x) => x.populacao[a] >= 50000).map((x) => ({ x, n: doAno(A.meses, x.serie[k], a), t: taxa(doAno(A.meses, x.serie[k], a), x.populacao[a]) }));
+        const lider = maior(areas, (x) => x.t);
+        if (!t[1].endsWith(` em ${a}`) || !t[2].includes(`jan. ${a} a dez. ${a}, ${areas.length} das`)) return ['período do ranking'];
+        return [lider.x.nome, `${f1(lider.t)} (${f0(lider.n)})`];
+      });
+      const AC = dados('acoes.json');
+      for (const [nome, menu, alvo, meses, series] of [
+        ['visão geral', '#vg', '#cartoes', S.meses, ['letalidade_violenta', 'hom_por_interv_policial', 'total_roubos', 'total_furtos', 'estupro', 'estelionato'].map((k) => S.serie[k])],
+        ['ação policial', '#ap', '#ap-cartoes', AC.meses_estado, ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recuperacao_veiculos'].map((k) => AC.estado[k])],
+      ]) {
+        conferir(`RJ, cartões da ${nome} por ano`, await varrer(p, [`${menu}-periodo`], [alvo, `${menu}-comparacao`]), 15, ([a]) => (!a ? ['sobre os 12 meses anteriores'] : series.flatMap((s) => {
+          const n = doAno(meses, s, a), antes = doAno(meses, s, a - 1);
+          return n == null ? [`cartão sem dado em ${a}`] : [f0(n), ...(antes ? [`sobre ${a - 1} (${f0(antes)})`] : [])];
+        })));
+      }
       // O CSV da consulta: os registros de cada área em cada ano são a soma dos 12 meses
       const [arq] = await Promise.all([p.waitForEvent('download'), p.click('#cs-baixar')]);
       const linhas = fs.readFileSync(await arq.path(), 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/).slice(1).map((l) => l.split(';'));

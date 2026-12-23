@@ -36,6 +36,68 @@ rodar(async (navegador, base) => {
   const testes = [];
   const teste = (nome, fn) => testes.push([nome, fn]);
 
+  // No celular não existe "passar o mouse": tocar em cada gráfico mostra os números, sem sair do lugar
+  for (const [pagina, graficos] of [['/', ['pn', 'es', 'mu', 'ge']], ['/rj.html', ['vg', 'cs', 'ap', 'el', 'gs']]]) {
+    teste(`toque nos gráficos do celular: ${pagina}`, async (nome) => {
+      const p = await abrir(pagina, APARELHOS.celular);
+      const erros = p.erros;
+      const dica = () => p.$eval('#dica', (e) => (e.hidden ? '' : e.innerText));
+      for (const g of graficos) {
+        // Na dispersão, o alvo é um ponto; nos outros, o meio do gráfico
+        const alvo = p.locator(g === 'ge' ? '#ge-grafico svg circle[fill=transparent]' : `#${g}-grafico svg`).first();
+        await alvo.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        await parar(p);
+        const y = await p.evaluate(() => scrollY), q = await alvo.boundingBox();
+        await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2);
+        await p.waitForTimeout(150);
+        if (!/\d/.test(await dica())) erros.push(`${g}: o toque não mostrou números`);
+        if (await p.evaluate(() => scrollY) !== y) erros.push(`${g}: o toque tirou a página do lugar`);
+        await p.touchscreen.tap(3, 420);
+        await p.waitForTimeout(100);
+        if (await dica()) erros.push(`${g}: a dica não some ao tocar fora`);
+      }
+      semErros(erros, nome);
+      await p.context().close();
+    });
+  }
+  teste('mapa do RJ no celular: o primeiro toque mostra os números, o segundo abre a consulta', async (nome) => {
+    const p = await abrir('/rj.html', APARELHOS.celular);
+    const erros = p.erros;
+    const dica = () => p.$eval('#dica', (e) => (e.hidden ? '' : e.innerText));
+    const fichas = () => p.$eval('#cs-fichas', (e) => e.innerText);
+    await p.$eval('#rk-mapa', (e) => e.scrollIntoView({ block: 'center' }));
+    await parar(p);
+    // Um ponto que cai mesmo dentro de cada área (o centro da caixa pode cair na vizinha)
+    const pontos = await p.$$eval('#rk-mapa svg path', (ps) => ps.map((e) => {
+      const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return r.width > 12 && document.elementFromPoint(x, y) === e ? [x, y] : null;
+    }).filter(Boolean));
+    const antes = await fichas(), y = await p.evaluate(() => scrollY), vistos = new Set();
+    for (const i of [2, 15, 28]) {
+      await p.touchscreen.tap(...pontos[i]);
+      await p.waitForTimeout(150);
+      const d = await dica();
+      vistos.add(d.split('\n')[0]);
+      if (!/por 100 mil/.test(d) || !/Toque de novo/.test(d)) erros.push(`dica: "${d}"`);
+    }
+    if (vistos.size !== 3) erros.push(`áreas vistas: ${[...vistos]}`);
+    if (await fichas() !== antes || await p.evaluate(() => scrollY) !== y) erros.push('o primeiro toque já saiu do mapa');
+    // Depois de tocar fora, o toque seguinte volta a ser o primeiro
+    await p.touchscreen.tap(3, 420);
+    await p.waitForTimeout(100);
+    await p.touchscreen.tap(...pontos[28]);
+    await p.waitForTimeout(150);
+    if (await fichas() !== antes) erros.push('depois de tocar fora, um toque só já abriu a consulta');
+    await p.touchscreen.tap(...pontos[28]);
+    await parar(p);
+    const area = [...vistos][2];
+    if (!(await fichas()).includes(area)) erros.push(`${area} não entrou na consulta`);
+    if (!naVista(await topo(p, '#consulta'))) erros.push('não rolou até a consulta');
+    if (await dica()) erros.push('a dica ficou aberta');
+    semErros(erros, nome);
+    await p.context().close();
+  });
+
   for (const [aparelho, opcoes] of Object.entries(APARELHOS)) {
     teste(`Brasil, ${aparelho}`, async (nome) => {
       const p = await abrir('/', opcoes);
@@ -139,7 +201,7 @@ rodar(async (navegador, base) => {
     else if (mun.valores[s.muInd][i] != null) falta(s.ficha, `${f0(mun.valores[s.muInd][i])} `);
     return erros;
   };
-  const CAMPOS = ['#es-uf', '#es-indicador', '#es-ano', '#mu-uf', '#mu-indicador', '#mu-ano', '#mu-minimo', '#mu-ficha-indicador', '#pn-lugar', '#pn-indicador', '#ge-medida', '#ge-ano', '#ge-uf'];
+  const CAMPOS = ['#es-uf', '#es-indicador', '#es-ano', '#mu-uf', '#mu-indicador', '#mu-ano', '#mu-minimo', '#mu-ficha-indicador', '#pn-lugar', '#pn-periodo', '#pn-indicador', '#ge-medida', '#ge-ano', '#ge-uf'];
   const aleatorio = (nome, opcoes, passos, semente, lento) => teste(nome, async () => {
     let x = semente;
     const sorteio = () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; };

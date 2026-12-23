@@ -30,6 +30,16 @@ export function avisoBrasilMeses(E, M, meses) {
   return Object.entries(M.incompletos || {}).filter(([, ms]) => ms.some((m) => meses.includes(m)))
     .map(([uf, ms]) => `${nomeUf(E, uf)} enviou só parte dos registros de ${intervaloMeses(ms)}, e o total do Brasil fica um pouco abaixo do real.`).join(' ');
 }
+// Estados que não informaram as mortes por policiais num ano ou no anterior: elas faltam no total do
+// Brasil, e a variação entre os dois anos também muda por isso
+export function avisoSemIntervencao(E, ano) {
+  const partes = [ano - 1, +ano].filter((a) => E.anos.includes(a)).map((a) => {
+    const nomes = Object.entries(E.sem_intervencao || {}).filter(([, anos]) => anos.includes(a)).map(([uf]) => nomeUf(E, uf));
+    return nomes.length ? `${listaE(nomes)} em ${a}` : '';
+  }).filter(Boolean);
+  if (!partes.length) return '';
+  return `Não informaram as mortes causadas por policiais: ${partes.join('; ')}. Elas faltam no total de mortes violentas do Brasil ${partes.length > 1 ? 'nesses anos' : 'nesse ano'}, que fica abaixo do real${+ano > E.anos[0] ? ', e isso afeta a variação' : ''}.`;
+}
 // Anos em branco de um estado num indicador: a frase que explica por que a linha do gráfico falha
 export function avisoAnosEmBranco(E, u, k) {
   const vazios = E.anos.filter((a, i) => u.valores[k][i] == null);

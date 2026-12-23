@@ -1,8 +1,8 @@
-/* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses. */
-import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, primeiroComDado, parteAgentes } from '../util.js';
-import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, verMais } from '../componentes.js';
+/* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses ou de um ano. */
+import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, anosInteiros, primeiroComDado, parteAgentes } from '../util.js';
+import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, graficoMensal, menuPeriodo, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
-import { avisoBrasilMeses, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
+import { avisoBrasilMeses, avisoSemIntervencao, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
 const ORDEM = ['mvi', 'mvi_sem_intervencao', 'morte_intervencao', 'homicidio', 'latrocinio', 'tentativa_homicidio', 'estupro',
   'roubo_veiculo', 'furto_veiculo', 'roubo_carga', 'mortes_esclarecer', 'transito', 'desaparecidos', 'armas', 'fuzis', 'mandados'];
@@ -15,7 +15,7 @@ const NEUTROS = [['armas', 'Armas de fogo apreendidas', 'armas'], ['mandados', '
 
 export function panorama(E, M) {
   const IUF = E.indicadores;
-  const selLugar = $('#pn-lugar'), sel = $('#pn-indicador');
+  const selLugar = $('#pn-lugar'), sel = $('#pn-indicador'), selPeriodo = $('#pn-periodo');
   opcoes(selLugar, opcoesUf(E, ['BR', 'Brasil']), 'BR');
   opcoes(sel, ORDEM.filter((k) => IUF[k]).map((k) => [k, IUF[k].nome]), 'mvi');
   const descrever = () => { $('#pn-desc').textContent = DESCRICOES_UF[sel.value] || ''; };
@@ -43,21 +43,34 @@ export function panorama(E, M) {
   $('#nota-brasil').hidden = !falta;
 
   const no = $('#pn-grafico');
-  const desenhar = () => {
-    const lugar = selLugar.value, k = sel.value;
-    const nome = nomeUf(E, lugar);
-    const ind = IUF[k].nome;
-    // Cartões: cada um até o último mês com dado
+  // Cartões: o ano escolhido ou, sem escolha, os 12 meses até o último com dado de cada um
+  const desenharCartoes = () => {
+    const lugar = selLugar.value, ano = selPeriodo.value;
+    const mesesAno = ano ? M.meses.slice(0, M.meses.indexOf(`${ano}-12`) + 1) : [];
     const cartao = ([c, t, unidade]) => {
+      const opc = {
+        motivo: lugar === 'BR' ? 'nem todos os estados informaram'
+          : c === 'mvi' && ano && E.sem_intervencao?.[lugar]?.includes(+ano) ? 'o estado não informou as mortes causadas por policiais'
+            : 'o estado não informou todos os meses',
+        ...(unidade ? { neutro: true, unidade } : {}),
+      };
+      if (ano) return cartao12(t, serie(lugar, c), M.meses, { ano, incompleto: semComparar(lugar, mesesAno), ...opc });
       const r = ateUltimo(M.meses, serie(lugar, c));
       const ate = r.meses.length && r.meses.length < M.meses.length ? r.meses[r.meses.length - 1] : null;
-      return cartao12(t, r.s, r.meses, { ate, incompleto: semComparar(lugar, r.meses), ...(unidade ? { neutro: true, unidade } : {}) });
+      return cartao12(t, r.s, r.meses, { ate, incompleto: semComparar(lugar, r.meses), ...opc });
     };
     $('#pn-cartoes').replaceChildren(...[...CARTOES, ...NEUTROS].filter(([c]) => IUF[c]).map(cartao));
     const cartoes = $('#pn-cartoes');
     const outros = [...cartoes.children].slice(4);
     verMais(cartoes, outros, `Ver os outros ${outros.length} indicadores`);
-
+    const nota = $('#pn-nota');
+    nota.textContent = ano && lugar === 'BR' ? [avisoSemIntervencao(E, ano), avisoBrasilMeses(E, M, mesesAno.slice(-24))].filter(Boolean).join(' ') : '';
+    nota.hidden = !nota.textContent;
+  };
+  const desenharGrafico = () => {
+    const lugar = selLugar.value, k = sel.value;
+    const nome = nomeUf(E, lugar);
+    const ind = IUF[k].nome;
     const { meses, s } = ateUltimo(M.meses, serie(lugar, k));
     $('#pn-titulo').textContent = `${ind} por mês: ${nome}`;
     const leitura = $('#pn-leitura');
@@ -101,14 +114,16 @@ export function panorama(E, M) {
     $('#pn-baixar').onclick = () => baixarCSV(`${k}_${lugar}_mensal.csv`, ['mes', ind, 'registro_incompleto'],
       meses.map((m, i) => [m, s[i] ?? '', incompletos(lugar).includes(m) ? 'sim' : 'não']));
   };
+  const desenhar = () => { desenharCartoes(); desenharGrafico(); };
+  menuPeriodo(selPeriodo, $('#pn-comparacao'), M.meses, anosInteiros(M.meses), desenharCartoes);
   const aplicar = (uf) => { selLugar.value = uf || 'BR'; desenhar(); };
   estadoEscolhido.ouvir(aplicar);
   selLugar.addEventListener('change', () => {
     desenhar();
     estadoEscolhido.mudar(selLugar.value === 'BR' ? '' : selLugar.value, aplicar);
   });
-  sel.addEventListener('change', () => { descrever(); desenhar(); });
+  sel.addEventListener('change', () => { descrever(); desenharGrafico(); });
   descrever();
-  aoRedimensionar(no, desenhar);
+  aoRedimensionar(no, desenharGrafico);
   desenhar();
 }

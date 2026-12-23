@@ -64,7 +64,12 @@
 
     <section id="visao-geral" class="secao">
       <h2>Visão geral do estado</h2>
-      <p class="sub">Últimos 12 meses comparados com os 12 meses anteriores.</p>
+      <p class="sub"><span id="vg-comparacao">Últimos 12 meses comparados com os 12 anteriores.</span></p>
+      <div class="controles">
+        <label class="campo">Período
+          <select id="vg-periodo"></select>
+        </label>
+      </div>
       <div class="cartoes a-chegar" id="cartoes"></div>
 
       <div class="painel">
@@ -149,11 +154,14 @@
 
     <section id="ranking" class="secao">
       <h2>Onde as taxas são mais altas</h2>
-      <p class="sub">Registros nos últimos 12 meses por 100 mil habitantes. Em cidades pequenas poucos casos mudam muito a taxa, por isso o filtro de população. Clique numa área do mapa ou do ranking para vê-la na consulta.</p>
+      <p class="sub">Registros em 12 meses por 100 mil habitantes. Em cidades pequenas poucos casos mudam muito a taxa, por isso o filtro de população. Passe o mouse ou toque numa área do mapa para ver os números dela; clique na área ou no nome para abri-la na consulta.</p>
       <div class="painel">
         <div class="controles">
           <label class="campo">Indicador
             <select id="rk-indicador"></select>
+          </label>
+          <label class="campo">Período
+            <select id="rk-periodo"></select>
           </label>
           <label class="campo">População mínima
             <select id="rk-pop">
@@ -199,7 +207,12 @@
 
     <section id="acao-policial" class="secao">
       <h2>Ação policial</h2>
-      <p class="sub">Prisões, apreensões e veículos recuperados que a polícia registrou. Estes números medem o trabalho da polícia, não a quantidade de crime. Mais apreensões de drogas pode refletir mais operações, e não mais tráfico; menos prisões pode refletir menos crime ou menos policiamento. Por isso as variações aqui não têm cor de bom ou ruim.</p>
+      <p class="sub">Prisões, apreensões e veículos recuperados que a polícia registrou. Estes números medem o trabalho da polícia, não a quantidade de crime. Mais apreensões de drogas pode refletir mais operações, e não mais tráfico; menos prisões pode refletir menos crime ou menos policiamento. Por isso as variações aqui não têm cor de bom ou ruim. <span id="ap-comparacao">Últimos 12 meses comparados com os 12 anteriores.</span></p>
+      <div class="controles">
+        <label class="campo">Período
+          <select id="ap-periodo"></select>
+        </label>
+      </div>
       <div class="cartoes" id="ap-cartoes"><p class="sub">Carregando…</p></div>
 
       <div class="dupla">

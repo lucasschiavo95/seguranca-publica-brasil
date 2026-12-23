@@ -2,10 +2,10 @@
    dados/mapa.json, gerados por scripts/montar_site.py; depois, dados/estados.json (o RJ entre os
    estados) e dados/acoes.json (ação policial). */
 import {
-  f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12,
+  f0, f1, nomeMes, nomeMesLongo, MESES_LONGOS, anoDe, listaE, maiorM, maiorF, posicao, variacao12, primeiroComDado, soma12, anosInteiros,
   gastoPorHabitante, taxaMvi, UF_FORA_GASTO,
 } from './util.js';
-import { $, el, chegou, mostrarConferencia, pegar, rodar, segurarPosicao, aoRedimensionar, cartao12, graficoMensal, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
+import { $, el, chegou, mostrarConferencia, pegar, rodar, segurarPosicao, aoRedimensionar, cartao12, graficoMensal, menuPeriodo, tabelaAnual, prepararRolagens, prepararRecolhidos, verMais } from './componentes.js';
 import { AVISOS } from './textos.js';
 import { preencherIndicadores, ligarDescricao } from './rj/indicadores.js';
 import { consultaERanking } from './rj/consulta.js';
@@ -21,14 +21,18 @@ const CARTOES = [
   ['estelionato', 'Estelionatos (golpes)'],
 ];
 
-// Visão geral: o estado nos últimos 12 meses e um indicador mês a mês
+// Visão geral: o estado nos últimos 12 meses, ou num ano, e um indicador mês a mês
 function visaoGeral(D) {
   const ESTADO = D.estado, IND = D.ind, INICIO = D.inicio;
   const meses = ESTADO.meses;
   const ultimo = meses[meses.length - 1];
   $('#ultimo-mes').textContent = nomeMesLongo(ultimo);
-  $('#cartoes').replaceChildren(...CARTOES.map(([k, titulo]) => cartao12(titulo, ESTADO.serie[k], meses)));
-  verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
+  const cartoes = () => {
+    $('#cartoes').replaceChildren(...CARTOES.map(([k, titulo]) => cartao12(titulo, ESTADO.serie[k], meses, { ano: $('#vg-periodo').value })));
+    verMais($('#cartoes'), [...$('#cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
+  };
+  menuPeriodo($('#vg-periodo'), $('#vg-comparacao'), meses, anosInteiros(meses), cartoes);
+  cartoes();
 
   const { atual: a, v } = variacao12(ESTADO.serie.letalidade_violenta);
   $('#lede').replaceChildren(

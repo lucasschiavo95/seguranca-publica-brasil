@@ -67,13 +67,17 @@
 
     <section id="panorama" class="secao">
       <h2>Panorama</h2>
-      <p class="sub">Últimos 12 meses comparados com os 12 anteriores. O estado escolhido vale para a página toda.</p>
+      <p class="sub"><span id="pn-comparacao">Últimos 12 meses comparados com os 12 anteriores.</span> O estado escolhido vale para a página toda.</p>
       <div class="controles">
         <label class="campo">Lugar
           <select id="pn-lugar"></select>
         </label>
+        <label class="campo">Período
+          <select id="pn-periodo"></select>
+        </label>
       </div>
       <div class="cartoes a-chegar" id="pn-cartoes"></div>
+      <p class="nota" id="pn-nota" hidden></p>
       <div class="painel">
         <div class="painel-topo">
           <div>
@@ -218,7 +222,7 @@
       <p class="sub">Quanto cada governo estadual gastou por habitante, em reais de hoje, e a taxa de mortes violentas no mesmo ano. A série do Rio de Janeiro está na <a href="rj.html#gasto">página do RJ</a>.</p>
       <div class="painel" id="gasto-estados">
         <h3>Gasto por habitante e mortes violentas nos estados</h3>
-        <p class="sub">Cada ponto é um estado.</p>
+        <p class="sub">Cada ponto é um estado. Nos círculos vazados, a União paga parte dos policiais, e esse gasto não aparece aqui.</p>
         <div class="controles lado-a-lado">
           <label class="campo">Estado em destaque
             <select id="ge-uf"></select>

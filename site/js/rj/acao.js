@@ -1,6 +1,6 @@
 /* Ação policial no RJ: prisões, apreensões e a taxa de elucidação das mortes (ISP). */
-import { f0, f1, cor, nomeMes, variacao12, somaUltimos } from '../util.js';
-import { $, el, opcao, aoRedimensionar, baixarCSV, cartao12, graficoLinhas, graficoMensal, legendaLinhas, tabela, tabelaAnual, verMais } from '../componentes.js';
+import { f0, f1, cor, nomeMes, variacao12, somaUltimos, anosInteiros } from '../util.js';
+import { $, el, opcao, aoRedimensionar, baixarCSV, cartao12, graficoLinhas, graficoMensal, legendaLinhas, menuPeriodo, tabela, tabelaAnual, verMais } from '../componentes.js';
 import { DESCRICOES_ACOES } from '../textos.js';
 
 const CARTOES = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recuperacao_veiculos'];
@@ -8,8 +8,14 @@ const CARTOES = ['apf', 'cmp', 'aaapai', 'apreensao_drogas', 'armas_fogo', 'recu
 // D: dados da página (D.areas); AC: dados/acoes.json
 export function acaoPolicial(D, AC) {
   const INDA = AC.indicadores;
-  $('#ap-cartoes').replaceChildren(...CARTOES.map((k) => cartao12(INDA[k].nome, AC.estado[k], AC.meses_estado, { neutro: true, unidade: INDA[k].unidade })));
-  verMais($('#ap-cartoes'), [...$('#ap-cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
+  const cartoes = () => {
+    $('#ap-cartoes').replaceChildren(...CARTOES.map((k) => cartao12(INDA[k].nome, AC.estado[k], AC.meses_estado, { neutro: true, unidade: INDA[k].unidade, ano: $('#ap-periodo').value })));
+    verMais($('#ap-cartoes'), [...$('#ap-cartoes').children].slice(4), 'Ver os outros 2 indicadores', true);
+  };
+  // Só os anos em que todos os cartões têm dado
+  const anos = anosInteiros(AC.meses_estado).filter((a) => CARTOES.every((k) => `${a}-01` >= INDA[k].inicio));
+  menuPeriodo($('#ap-periodo'), $('#ap-comparacao'), AC.meses_estado, anos, cartoes);
+  cartoes();
 
   const sel = $('#ap-indicador'), selArea = $('#ap-area');
   sel.replaceChildren(...Object.entries(INDA).map(([k, v]) => opcao(v.nome, k, k === 'apf')));

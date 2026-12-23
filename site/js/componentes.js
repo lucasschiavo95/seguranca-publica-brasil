@@ -345,11 +345,30 @@ export function minigrafico(valores) {
   return svg.node();
 }
 
+// Menu "Período": os últimos 12 meses ou um ano inteiro. A frase ao lado diz o que está sendo comparado
+export function menuPeriodo(select, frase, meses, anos, desenhar) {
+  opcoes(select, [['', 'Últimos 12 meses'], ...anos.map((a) => [a, a])], '');
+  select.addEventListener('change', () => {
+    const a = select.value;
+    frase.textContent = !a ? 'Últimos 12 meses comparados com os 12 anteriores.'
+      : meses.includes(`${a - 1}-01`) ? `Ano de ${a} comparado com ${a - 1}.` : `Ano de ${a}, o primeiro da série.`;
+    anunciar(frase.textContent);
+    desenhar();
+  });
+}
+
 /* Cartão com a soma dos últimos 12 meses, a variação sobre os 12 anteriores e um minigráfico
    da soma móvel nos últimos 7 anos. neutro: atividade policial, sem cor de bom ou ruim.
    ate: último mês com dado, quando a série para antes das outras.
-   incompleto: há meses com registros incompletos nos 24 meses, e a variação seria falsa. */
+   incompleto: há meses com registros incompletos nos 24 meses, e a variação seria falsa.
+   ano: em vez dos últimos 12 meses, o ano inteiro e a variação sobre o ano anterior.
+   motivo: por que falta o número, quando falta. */
 export function cartao12(titulo, s, meses, opc = {}) {
+  if (opc.ano) {
+    const fim = meses.indexOf(`${opc.ano}-12`) + 1;
+    s = s.slice(0, fim);
+    meses = meses.slice(0, fim);
+  }
   const r = variacao12(s), a = r.atual;
   const [b, v] = opc.incompleto ? [null, null] : [r.antes, r.v];
   const igual = semVariacao(v);
@@ -357,17 +376,22 @@ export function cartao12(titulo, s, meses, opc = {}) {
   const i0 = Math.max(0, meses.length - 7 * 12);
   const mov = soma12(s).slice(i0);
   const iMov = mov.findIndex((x) => x != null);
-  const classe = opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
+  // Sem número, ou no primeiro ano da série, não há caminho para mostrar
+  const semCaminho = a == null || iMov === mov.length - 1;
+  const falta = a == null ? `sem dado${opc.motivo ? `: ${opc.motivo}` : ''}`
+    : opc.incompleto ? 'sem comparação: registros incompletos'
+      : opc.ano && meses.length > 12 && b == null ? `sem comparação: ${opc.ano - 1} não tem dado` : 'sem comparação';
+  const classe = v == null ? '' : opc.neutro ? 'neutro' : cai ? 'bom' : sobe ? 'ruim' : '';
   return el('div', { class: 'cartao' },
     el('h3', { text: titulo }),
     el('p', { class: 'numero' }, a == null ? '—' : f0(a), opc.unidade ? ' ' : null, opc.unidade ? el('span', { class: 'unidade', text: opc.unidade }) : null),
     el('p', { class: 'variacao' },
       el('span', { class: classe },
         el('span', { class: 'seta', 'aria-hidden': 'true', text: cai ? '▼ ' : sobe ? '▲ ' : '' }),
-        opc.incompleto ? 'sem comparação: registros incompletos' : v == null ? 'sem comparação' : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
-      b == null ? '' : ` sobre os 12 meses anteriores (${f0(b)})`),
-    minigrafico(mov.slice(Math.max(0, iMov))),
-    el('p', { class: 'tendencia', text: iMov < 0 ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${a == null ? '—' : f0(a)} ${opc.ate ? `até ${nomeMes(opc.ate)}` : 'agora'}` }));
+        v == null ? falta : cai || sobe ? `${cai ? 'queda' : 'alta'} de ${f1(Math.abs(v))}%` : 'sem variação'),
+      a == null || b == null ? '' : ` sobre ${opc.ano ? opc.ano - 1 : 'os 12 meses anteriores'} (${f0(b)})`),
+    semCaminho ? null : minigrafico(mov.slice(iMov)),
+    el('p', { class: 'tendencia', text: semCaminho ? '' : `Soma de 12 meses: ${f0(mov[iMov])} em ${nomeMes(meses[i0 + iMov])}, ${f0(a)} ${opc.ano ? `em ${nomeMes(`${opc.ano}-12`)}` : opc.ate ? `até ${nomeMes(opc.ate)}` : 'agora'}` }));
 }
 
 /* ---------- página curta ----------

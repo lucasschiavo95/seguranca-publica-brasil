@@ -1,7 +1,7 @@
 /* Consulta (até cinco áreas do RJ lado a lado) e o mapa com o ranking das áreas. */
-import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, porCemMil, fVar, semAcento } from '../util.js';
+import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, anosInteiros, porCemMil, fVar, semAcento } from '../util.js';
 import {
-  $, el, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte, verMais,
+  $, el, opcoes, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { DESCRICOES } from '../textos.js';
@@ -194,22 +194,29 @@ function montarConsulta(D) {
   };
 }
 
-// Mapa e ranking das áreas nos últimos 12 meses
+// Mapa e ranking das áreas nos últimos 12 meses ou num ano inteiro
 function ranking(D, abrirNaConsulta) {
   const A = D.areas, meses = A.meses, IND = D.ind, MAPA = D.mapa;
   const sel = $('#rk-indicador');
   preencherIndicadores(D, sel, 'letalidade_violenta');
   ligarDescricao(sel, $('#rk-desc'));
-  const anoFinal = anoDe(meses[meses.length - 1]);
-  const periodo = `${nomeMes(meses[meses.length - 12])} a ${nomeMes(meses[meses.length - 1])}`;
+  const selPeriodo = $('#rk-periodo');
+  opcoes(selPeriodo, [['', 'Últimos 12 meses'], ...anosInteiros(meses).map((a) => [a, a])], '');
+  // Último mês dos 12 e o nome do período
+  let fim = 0, periodo = '';
+  const lerPeriodo = () => {
+    fim = selPeriodo.value ? meses.indexOf(`${selPeriodo.value}-12`) : meses.length - 1;
+    periodo = `${nomeMes(meses[fim - 11])} a ${nomeMes(meses[fim])}`;
+  };
   const ordem = { col: 'taxa', desc: true };
   let ordenadas = [];
 
   const linhasRanking = () => {
     const k = sel.value;
     return A.areas.slice(1).map((a) => {
-      const n = somaUltimos(a.serie[k], 12, 0), ant = somaUltimos(a.serie[k], 12, 12);
-      const pop = a.populacao[anoFinal];
+      const desloc = meses.length - 1 - fim;
+      const n = somaUltimos(a.serie[k], 12, desloc), ant = somaUltimos(a.serie[k], 12, desloc + 12);
+      const pop = a.populacao[anoDe(meses[fim])];
       return { nome: a.nome, regiao: a.regiao, codigos: a.codigos, populacao: pop, registros: n, anterior: ant, taxa: n / pop * 1e5, variacao: ant ? (n / ant - 1) * 100 : null };
     });
   };
@@ -236,22 +243,26 @@ function ranking(D, abrirNaConsulta) {
       .attr('width', 5).attr('height', 5).attr('patternTransform', 'rotate(45)');
     listras.append('rect').attr('width', 5).attr('height', 5).style('fill', 'var(--sem-dado)');
     listras.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 5).style('stroke', 'var(--painel)').attr('stroke-width', 2);
+    let areaDaDica = null, soMostrar = false;
     const caminhos = svg.append('g').selectAll('path').data(MAPA.features).join('path')
       .attr('d', caminho)
       .style('fill', (f) => corDe(porCodigo.get(f.properties.codigo)))
-      .on('pointermove', (ev, f) => {
+      .on('pointermove pointerdown', (ev, f) => {
         const r = porCodigo.get(f.properties.codigo);
+        // No toque, o primeiro mostra os números; o segundo na mesma área abre a consulta
+        if (ev.type === 'pointerdown') soMostrar = ev.pointerType === 'touch' && (areaDaDica !== r.nome || $('#dica').hidden);
+        areaDaDica = r.nome;
         caminhos.classed('ativo', (g) => porCodigo.get(g.properties.codigo) === r);
         mostrarDica(ev, r.nome, [
           { texto: `${f1(r.taxa)} por 100 mil hab.` },
-          { texto: `${f0(r.registros)} registros em 12 meses` },
+          { texto: `${f0(r.registros)} registros em ${selPeriodo.value || '12 meses'}` },
           { texto: `${f0(r.populacao)} habitantes` },
           ...(dentro.has(r.nome) ? [] : [{ texto: 'Fora dos filtros escolhidos' }]),
-          { texto: 'Clique para ver na consulta' },
+          { texto: ev.pointerType === 'touch' ? 'Toque de novo para ver na consulta' : 'Clique para ver na consulta' },
         ]);
       })
       .on('pointerleave', (ev) => { if (ev.pointerType === 'touch') return; caminhos.classed('ativo', false); esconderDica(); })
-      .on('click', (ev, f) => { esconderDica(); abrirNaConsulta(porCodigo.get(f.properties.codigo).nome, k); });
+      .on('click', (ev, f) => { if (soMostrar) return; esconderDica(); abrirNaConsulta(porCodigo.get(f.properties.codigo).nome, k); });
 
     const amostra = (c) => { const s = el('span', { class: 'amostra' }); s.style.background = c; return s; };
     const itens = [];
@@ -266,6 +277,7 @@ function ranking(D, abrirNaConsulta) {
   };
 
   const desenhar = () => {
+    lerPeriodo();
     const k = sel.value;
     const min = +$('#rk-pop').value;
     const reg = $('#rk-regiao').value;
@@ -273,7 +285,7 @@ function ranking(D, abrirNaConsulta) {
     const filtradas = todas.filter((r) => r.populacao >= min && (!reg || r.regiao === reg));
     const top = [...filtradas].sort((a, b) => b.taxa - a.taxa).slice(0, 15);
     const max = d3.max(top, (r) => r.taxa) || 1;
-    $('#rk-titulo-barras').textContent = top.length > 1 ? 'Maiores taxas' : 'Taxa';
+    $('#rk-titulo-barras').textContent = (top.length > 1 ? 'Maiores taxas' : 'Taxa') + (selPeriodo.value ? ` em ${selPeriodo.value}` : '');
     const box = $('#rk-barras');
     box.replaceChildren();
     if (!top.length) box.append(el('p', { class: 'sub', text: 'Nenhuma área com esses filtros.' }));
@@ -323,9 +335,9 @@ function ranking(D, abrirNaConsulta) {
       el('tbody', null, ...ordenadas.map((r) => el('tr', null, ...cols.map(([, , f]) => el('td', { text: f(r) }))))));
   };
 
-  ['#rk-indicador', '#rk-pop', '#rk-regiao'].forEach((s) => $(s).addEventListener('change', desenhar));
+  ['#rk-indicador', '#rk-periodo', '#rk-pop', '#rk-regiao'].forEach((s) => $(s).addEventListener('change', desenhar));
   $('#rk-baixar').addEventListener('click', () => {
-    baixarCSV(`ranking_${sel.value}.csv`,
+    baixarCSV(`ranking_${sel.value}${selPeriodo.value ? `_${selPeriodo.value}` : ''}.csv`,
       ['area', 'regiao', 'populacao', 'indicador', 'periodo', 'registros', 'registros_12_meses_anteriores', 'taxa_por_100_mil', 'variacao_pct'],
       ordenadas.map((r) => [r.nome, r.regiao, r.populacao, IND[sel.value], periodo, r.registros, r.anterior, csvNum(r.taxa, 2), csvNum(r.variacao, 1)]));
   });

@@ -168,7 +168,7 @@ população de uma área é a soma dos seus municípios, e a do estado é a soma
 - Por mês: os registros do mês, divididos pela população do ano. Uma taxa mensal é cerca de 12
   vezes menor que uma anual.
 
-**Últimos 12 meses** (visão geral e ranking)
+**Últimos 12 meses ou um ano** (cartões da visão geral e da ação policial, mapa e ranking)
 
 - Registros: a soma dos 12 meses mais recentes da base. O período aparece no site, junto a
   cada número.
@@ -177,6 +177,8 @@ população de uma área é a soma dos seus municípios, e a do estado é a soma
   anterior.
 - Taxa do ranking: a soma dos últimos 12 meses dividida pela população do ano do mês mais
   recente.
+- Com um ano escolhido no menu "Período": a soma de janeiro a dezembro, comparada com a do ano
+  anterior, e a população daquele ano. Só aparecem anos com os 12 meses na base.
 
 **Média de 12 meses** (gráfico da visão geral): para cada mês, a média dos registros daquele
 mês e dos 11 anteriores. Ela começa no 12º mês da série.
@@ -217,7 +219,8 @@ R$ 4,1 bilhões na MSC. A participação de cada grupo é calculada sobre o tota
 
 A abertura da página principal e o panorama somam os 27 estados no Sinesp, mês a mês desde
 janeiro de 2018. Um mês do Brasil só entra quando os 27 estados informaram o evento; os
-cartões comparam a soma dos últimos 12 meses com a dos 12 anteriores. Os meses mais recentes
+cartões comparam a soma dos últimos 12 meses com a dos 12 anteriores ou, com um ano escolhido
+no menu "Período", o ano inteiro com o anterior. Os meses mais recentes
 ainda podem mudar: os estados revisam os números depois de enviá-los. A taxa da abertura
 divide a soma dos últimos 12 meses pela população estimada do último ano completo.
 
