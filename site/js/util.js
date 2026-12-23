@@ -84,13 +84,19 @@ export function mudanca([a0, n0, p0], [a1, n1, p1]) {
     return v != null && Math.abs(v) < 20 ? { texto: `mudou pouco ${periodo}` } : { poucos: true };
   }
   const subiu = t1 > t0;
-  return { subiu, texto: v == null ? `saiu de zero e subiu ${periodo}` : n1 ? `${subiu ? 'subiu' : 'caiu'} ${f0(Math.abs(v))}% ${periodo}` : `caiu a zero ${periodo}` };
+  return { subiu, texto: v == null ? `saiu de zero e subiu ${periodo}` : v >= 200 ? `mais que triplicou ${periodo}` : n1 ? `${subiu ? 'subiu' : 'caiu'} ${f0(Math.abs(v))}% ${periodo}` : `caiu a zero ${periodo}` };
 }
 // Um zero no meio de anos com muitos casos costuma ser falta de registro na fonte, não ausência de crime
 export function zeroSuspeito(valores, i) {
   if (valores[i] !== 0) return false;
   const outros = valores.filter((v, j) => j !== i && v != null).sort((a, b) => a - b);
   return outros.length > 0 && outros[outros.length >> 1] >= 10;
+}
+// Um número muito acima de todos os outros anos: um caso excepcional (um acidente com muitas vítimas)
+// ou erro de registro na fonte. Não dá para saber qual só pelos números
+export function picoSuspeito(valores, i) {
+  const outros = valores.filter((v, j) => j !== i && v != null);
+  return outros.length >= 3 && valores[i] >= 20 && valores[i] >= 5 * Math.max(1, ...outros);
 }
 // "1 vítima", "2 vítimas"
 export const contar = (n, unidade) => `${f0(n)} ${n === 1 ? unidade.replace(/s$/, '') : unidade}`;

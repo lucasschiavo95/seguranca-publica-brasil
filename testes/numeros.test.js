@@ -129,6 +129,8 @@ rodar(async (navegador, base) => {
         return chaves.flatMap((k) => {
           const n = lugar.valores[k]?.[i], antes = i ? lugar.valores[k]?.[i - 1] : null;
           if (n == null) return [];
+          // Falta um estado num mês: o ano soma o que existe, e o cartão mensal diz que falta (conferido acima)
+          if (s === 'BR' && M.meses.some((m, j) => m.startsWith(ano) && M.brasil[k][j] == null)) return [];
           conferidos += 1;
           if (k === indicador && !t[3].includes(`Em ${ano}, foram ${f0(n)} `)) return ['total do ano no texto do gráfico'];
           const v = antes ? (n / antes - 1) * 100 : null;

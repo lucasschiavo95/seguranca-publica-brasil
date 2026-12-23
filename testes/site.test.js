@@ -257,6 +257,30 @@ rodar(async (navegador, base) => {
         const [uf, anos] = Object.entries(E.incompletos)[0] || [];
         return uf ? { uf, ano: Object.keys(anos).at(-1), recente: (M.incompletos[uf] || []).some((m) => M.meses.slice(-24).includes(m)) } : null;
       });
+      // Picos e zeros que não combinam com os outros anos do município levam um aviso
+      const estranho = await p.evaluate(async () => {
+        const u = await import('./js/util.js'), achados = {};
+        for (const uf of ['SP', 'PR']) {
+          const D = await (await fetch(`dados/municipios/${uf}.json`)).json();
+          D.anos.forEach((ano, i) => {
+            const lista = D.municipios.filter((m) => m.populacao[i] >= 20000 && m.valores.tentativa_homicidio[i] != null);
+            const lider = [...lista].sort((a, b) => b.valores.tentativa_homicidio[i] / b.populacao[i] - a.valores.tentativa_homicidio[i] / a.populacao[i])[0];
+            if (lider && u.picoSuspeito(lider.valores.tentativa_homicidio, i)) achados.pico ??= [uf, ano, lider.cod, lider.nome];
+            const zero = lista.find((m) => u.zeroSuspeito(m.valores.tentativa_homicidio, i));
+            if (zero) achados.zero ??= [uf, ano, zero.cod, zero.nome];
+          });
+        }
+        return achados;
+      });
+      for (const [tipo, frase] of [['pico', 'muito acima dos outros anos'], ['zero', 'deve ser falta de registro']]) {
+        if (!estranho[tipo]) continue;
+        const [uf, ano, cod, nome] = estranho[tipo];
+        await p.goto('about:blank');
+        await p.goto(base + `/#municipios?uf=${uf}&ind=tentativa_homicidio&ano=${ano}&min=20000&mun=${cod}`);
+        await p.waitForFunction((n) => document.querySelector('#mu-ficha').textContent.startsWith(n), nome);
+        const [cartao, lista] = [await p.textContent('#mu-ficha'), await p.textContent(tipo === 'pico' ? '#mu-aviso' : '#mu-leitura')];
+        ok(cartao.includes(frase) && !/subiu|caiu|do Brasil\. Foram/.test(cartao) && lista.includes(frase), `Brasil: ${tipo} estranho de ${nome} (${ano}) leva aviso, sem dizer que subiu ou caiu`);
+      }
       if (falho) {
         await p.goto('about:blank');
         await p.goto(base + `/#estados?uf=${falho.uf}&ind=mvi&ano=${falho.ano}`);
@@ -268,7 +292,7 @@ rodar(async (navegador, base) => {
           `Brasil: ${falho.uf} ${falho.ano} fica fora das posições, com o motivo`);
         const cartoes = await p.$$eval('#pn-cartoes .variacao', (xs) => xs.map((x) => x.textContent));
         if (falho.recente) {
-          ok(cartoes.length === 8 && cartoes.every((t) => t.includes('registros incompletos') && !/queda|alta/.test(t))
+          ok(cartoes.length === 8 && cartoes.every((t) => /registros incompletos|sem dado: o estado não informou/.test(t) && !/queda|alta/.test(t))
             && (await p.textContent('#pn-leitura')).includes('Não dá para comparar') && await p.$('#pn-grafico .faixa'),
           `Brasil: panorama de ${falho.uf} sem queda nem alta, com o trecho incompleto marcado`);
         }

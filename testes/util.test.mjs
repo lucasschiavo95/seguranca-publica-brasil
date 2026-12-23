@@ -141,6 +141,7 @@ test('o que mudou na taxa de um município', () => {
   const m = (n0, n1, p0 = 1e6, p1 = 1e6) => u.mudanca([2018, n0, p0], [2025, n1, p1]);
   assert.equal(m(318, 185).texto, 'caiu 42% entre 2018 e 2025');
   assert.equal(m(100, 200).texto, 'subiu 100% entre 2018 e 2025');
+  assert.equal(m(1, 17).texto, 'mais que triplicou entre 2018 e 2025', 'de poucos casos, a porcentagem seria enorme');
   assert.equal(m(200, 200, 1e6, 2e6).texto, 'caiu 50% entre 2018 e 2025', 'usa a taxa, não o total');
   assert.equal(m(100, 103).texto, 'quase não mudou entre 2018 e 2025');
   assert.equal(m(100, 112).texto, 'mudou pouco entre 2018 e 2025');
@@ -164,4 +165,12 @@ test('contagem no singular e no plural', () => {
   assert.equal(u.contar(1, 'vítimas'), '1 vítima');
   assert.equal(u.contar(0, 'vítimas'), '0 vítimas');
   assert.equal(u.contar(1277, 'vítimas'), '1.277 vítimas');
+});
+
+test('número muito acima dos outros anos', () => {
+  assert.ok(u.picoSuspeito([4, 10, 11, 2, 4, 106, 2, 2], 5));
+  assert.ok(!u.picoSuspeito([4, 10, 11, 2, 4, 106, 2, 2], 1));
+  assert.ok(!u.picoSuspeito([1, 0, 0, 15, 0, 1], 3), 'poucos casos oscilam mesmo');
+  assert.ok(!u.picoSuspeito([20, 40, 60, 90], 3), 'crescimento não é pico');
+  assert.ok(!u.picoSuspeito([null, null, 3, 50], 3), 'com poucos anos, não dá para saber');
 });

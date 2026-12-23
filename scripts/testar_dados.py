@@ -100,13 +100,18 @@ teste("tentativa de homicídio sem quebra em out/2024", abs(depois / antes - 1) 
 mostrar("\n2. Soma das delegacias contra o arquivo estadual oficial do ISP\n")
 oficial = {chave(l): l for l in ler_csv(CONF / "DOMensalEstadoDesde1991.csv")}
 meses = estado_mensal["meses"]
+# O ISP pode publicar um arquivo antes do outro: compara os meses que os dois têm
+so_nosso = [m for m in meses if m not in oficial]
+teste("o arquivo estadual do ISP tem os mesmos meses", not so_nosso, f"faltam {', '.join(so_nosso) or 'nenhum'}",
+      aviso=so_nosso == meses[-len(so_nosso):] and len(so_nosso) <= 2)
 for c in INDICADORES:
     serie_c = estado_mensal["serie"][c]
     nulos_certos = all((v is None) == (not existe(c, m)) for v, m in zip(serie_c, meses))
-    difs = [(m, serie_c[i] - valor(oficial[m], c)) for i, m in enumerate(meses) if serie_c[i] is not None]
+    difs = [(m, serie_c[i] - valor(oficial[m], c)) for i, m in enumerate(meses)
+            if serie_c[i] is not None and m in oficial]
     ruins = [(m, d) for m, d in difs if d] + ([("meses sem dado fora do lugar", 0)] if not nulos_certos else [])
-    total_nosso = sum(v for v in serie_c if v is not None)
-    total_isp = sum(valor(oficial[m], c) for m in meses if existe(c, m))
+    total_nosso = sum(v for v, m in zip(serie_c, meses) if v is not None and m in oficial)
+    total_isp = sum(valor(oficial[m], c) for m in meses if existe(c, m) and m in oficial)
     # Diferença de poucos registros em todo o período é inconsistência entre arquivos do ISP
     pequena = abs(total_nosso - total_isp) <= max(2, total_isp * 1e-5)
     teste(f"{c}, {meses[0]} a {meses[-1]}", not ruins,
@@ -144,7 +149,10 @@ mostrar("\n4. Áreas contra o arquivo municipal oficial do ISP (lugar do fato ge
 # delegacia. Para áreas de um município só os números devem ser iguais ou muito próximos.
 municipal = ler_csv(CONF / "BaseMunicipioMensal.csv")
 area_de = {sem_acento(m): a["nome"] for a in lista for m in a["municipios"]}
-ult12 = set(areas["meses"][-12:])
+# Os 12 últimos meses que os dois arquivos têm (o municipal pode sair depois)
+meses_mun = {chave(l) for l in municipal}
+i12 = [i for i, m in enumerate(areas["meses"]) if m in meses_mun][-12:]
+ult12 = {areas["meses"][i] for i in i12}
 soma_mun: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
 sem_area = set()
 for l in municipal:
@@ -159,7 +167,7 @@ teste("todo município do arquivo municipal tem área no site", not sem_area, f"
 for c in ["letalidade_violenta", "total_roubos", "total_furtos", "estupro"]:
     difs = []
     for a in lista:
-        nosso = sum(a["serie"][c][-12:])
+        nosso = sum(a["serie"][c][i] for i in i12)
         isp = soma_mun[a["nome"]][c]
         if isp >= 50:
             difs.append((abs(nosso / isp - 1) * 100, a["nome"], nosso, isp))
@@ -179,6 +187,10 @@ for ano, pop in estado["populacao"].items():
     if ano in por_ano:
         teste(f"população do estado em {ano} = soma das estimativas municipais do IBGE", pop == por_ano[ano],
               f"site {pop:,}, IBGE {por_ano[ano]:,}")
+    elif ano > max(por_ano):
+        # O IBGE só publica a estimativa do ano em agosto: até lá, vale a última
+        teste(f"população do estado em {ano} = última estimativa do IBGE, de {max(por_ano)}", pop == por_ano[max(por_ano)],
+              f"site {pop:,}, IBGE {por_ano[max(por_ano)]:,}")
     else:
         antes = max(a for a in por_ano if a < ano)
         depois = min(a for a in por_ano if a > ano)

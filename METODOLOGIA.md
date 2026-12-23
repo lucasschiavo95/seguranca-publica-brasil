@@ -364,7 +364,14 @@ Por isso a seção de municípios tem estes indicadores:
   mais do registro de cada estado.
 - **Zeros suspeitos:** alguns municípios têm zero num ano e muitos casos nos outros. Curitiba, por
   exemplo, aparece com zero tentativa de homicídio em 2023. O site mantém o número da fonte, avisa no cartão que
-  deve ser falta de registro e não usa esse ano para dizer se a taxa subiu ou caiu.
+  deve ser falta de registro e não usa esse ano para dizer se a taxa subiu ou caiu. O aviso aparece
+  quando a mediana dos outros anos é de 10 casos ou mais.
+- **Picos suspeitos:** o contrário também acontece. São Manuel (SP) aparece com 106 tentativas de
+  homicídio em 2023, 102 delas num mês só, e não passou de 11 nos outros anos. Quando um número tem 20 casos ou
+  mais e é pelo menos 5 vezes o maior dos outros anos, o site avisa que pode ser um caso excepcional
+  ou erro de registro. Só pelos números não dá para saber: em Taguaí (SP), as 37 mortes no
+  trânsito de 2020 incluem um acidente de ônibus com dezenas de vítimas.
+- **Mudança de nome:** quando um município troca de nome, o site junta a série pelo código do IBGE.
 - **Município não informado:** parte dos registros vem sem município. Quando passa de 5% do
   total do estado num ano, e são mais de 5 casos, os municípios daquele estado ficam sem o dado
   do indicador naquele ano, porque as taxas sairiam baixas demais. Com até 5 casos sem

@@ -36,6 +36,7 @@ from montar_estados import anos_completos, lacunas, meses_da_serie
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "dados" / "municipios"
 NAO_INFORMADO = "NÃO INFORMADO"
+NOMES = RAIZ / "dados" / "nomes_municipios.json"
 LIMITE_NAO_INFORMADO = 0.05
 TOLERANCIA_NAO_INFORMADO = 5  # casos sem município aceitos mesmo acima de 5% (indicadores raros)
 MINIMO_GRANDES = 100_000
@@ -70,12 +71,22 @@ def chave(nome: str) -> str:
 
 
 def municipios_ibge() -> dict[tuple[str, str], tuple[str, str]]:
-    """(UF, chave do nome) -> (código IBGE, nome oficial)."""
-    saida = {}
+    """(UF, chave do nome) -> (código IBGE, nome oficial de hoje).
+
+    Quando um município muda de nome, o Sinesp pode levar anos para trocar o dele. Por isso os
+    nomes que o IBGE já usou ficam guardados, com o código, em dados/nomes_municipios.json.
+    """
+    hoje = {}
     for p in json.loads((BRUTOS / "pop_municipios_br.json").read_text())[1:]:
         nome, uf = p["D1N"].rsplit(" - ", 1)
-        saida[(uf, chave(nome))] = (p["D1C"], nome)
-    return saida
+        hoje[(uf, chave(nome))] = (p["D1C"], nome)
+    nome_de = {cod: nome for cod, nome in hoje.values()}
+    guardados = json.loads(NOMES.read_text()) if NOMES.exists() else {}
+    for (uf, k), (cod, _) in hoje.items():
+        guardados.setdefault(uf, {})[k] = cod
+    NOMES.write_text(json.dumps(guardados, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
+    antigos = {(uf, k): (cod, nome_de[cod]) for uf, ks in guardados.items() for k, cod in ks.items() if cod in nome_de}
+    return antigos | hoje
 
 
 def main() -> None:
@@ -123,6 +134,12 @@ def main() -> None:
                 valores[k] = vs
             if par:
                 cod, nome = par
+                # Se o Sinesp trocou o nome no meio da série, as duas partes são do mesmo município
+                repetido = next((m for m in lista if m["cod"] == cod), None)
+                if repetido:
+                    for k, vs in valores.items():
+                        repetido["valores"][k] = [x + y for x, y in zip(repetido["valores"][k], vs)]
+                    continue
                 lista.append({"nome": nome, "cod": cod, "populacao": [pop[cod][a] for a in anos], "valores": valores})
             else:
                 nao_inf = valores
@@ -141,6 +158,7 @@ def main() -> None:
         ja = {m["cod"] for m in lista}
         for (uf_i, _), (cod, nome) in ibge.items():
             if uf_i == uf and cod not in ja:
+                ja.add(cod)
                 lista.append({"nome": nome, "cod": cod, "populacao": [pop[cod][a] for a in anos],
                               "valores": {k: [None] * len(anos) for k in INDICADORES}})
         lista.sort(key=lambda m: sem_acento(m["nome"]))
