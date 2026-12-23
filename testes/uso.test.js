@@ -338,6 +338,19 @@ rodar(async (navegador, base) => {
     semErros(erros, `${nome}: cabe em todos os estados`);
   });
 
+  teste('gráfico de gasto no computador', async (nome) => {
+    const p = await abrir('/');
+    const sem = [];
+    for (const ano of await p.$$eval('#ge-ano option', (l) => l.map((o) => o.value))) {
+      await p.selectOption('#ge-ano', ano);
+      await p.waitForTimeout(50);
+      const n = await p.evaluate(() => [...document.querySelectorAll('#gasto svg g')].filter((g) => g.querySelector(':scope > circle') && !g.querySelector(':scope > text.rotulo')).length);
+      if (n) sem.push(`${ano}: ${n} ponto(s) sem a sigla`);
+    }
+    await p.context().close();
+    semErros(sem, `${nome}: todo estado aparece com a sigla, em todos os anos`);
+  });
+
   teste('telas', async () => {
     for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
       const p = await abrir(pagina, { viewport: { width: 320, height: 640 }, hasTouch: true });

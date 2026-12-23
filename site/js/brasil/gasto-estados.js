@@ -119,7 +119,7 @@ export function gastoEstados(E) {
     // Antigos territórios: círculo vazado, porque a União paga parte dos policiais
     g.filter((p) => UF_PARTE_UNIAO.includes(p.u.sigla)).select('circle').attr('class', 'parcial')
       .style('stroke', (p) => (eh(p) ? 'var(--destaque)' : 'var(--texto-2)')).style('fill', 'var(--painel)').attr('stroke-width', 2).style('opacity', 1);
-    // Rótulos: à direita do ponto; se bater em outro rótulo ou ponto, à esquerda, acima ou abaixo;
+    // Rótulos: à direita do ponto; se bater em outro rótulo ou ponto, à esquerda, acima, abaixo ou na diagonal;
     // se não couber em nenhum lado, só na dica. O estado em destaque é posto primeiro e sempre aparece.
     const caixas = [], larg = 22, alt = 12;
     // O título do eixo também ocupa lugar
@@ -131,7 +131,8 @@ export function gastoEstados(E) {
       const px = x(p.g), py = y(p.t) - alt / 2;
       // [x do texto, y do texto, âncora, canto esquerdo da caixa, topo da caixa]
       const lados = [[8, 0, 'start', px + 8, py], [-8, 0, 'end', px - 8 - larg, py],
-        [0, -(alt + 2), 'middle', px - larg / 2, py - alt - 2], [0, alt + 2, 'middle', px - larg / 2, py + alt + 2]];
+        [0, -(alt + 2), 'middle', px - larg / 2, py - alt - 2], [0, alt + 2, 'middle', px - larg / 2, py + alt + 2],
+        ...[8, -8].flatMap((dy) => [[7, dy, 'start', px + 7, py + dy], [-7, dy, 'end', px - 7 - larg, py + dy]])];
       for (const [dx, dy, ancora, bx, by] of lados) {
         if (eh(p) || (!bate(bx, by) && bx > ml && bx + larg < W - mr + 4 && by > mt && by + alt < H - mb)) {
           caixas.push({ x: bx, y: by, w: larg });
