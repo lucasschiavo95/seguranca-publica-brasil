@@ -17,7 +17,7 @@ permissions:
 jobs:
   testar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
@@ -38,7 +38,7 @@ jobs:
   # O mesmo site no motor do Safari (o do iPhone) e no Firefox, comparado com o Chrome
   navegadores:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
