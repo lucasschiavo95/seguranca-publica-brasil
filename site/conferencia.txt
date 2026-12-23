@@ -24,7 +24,7 @@ OK      tentativa de homicídio sem quebra em out/2024
 2. Soma das delegacias contra o arquivo estadual oficial do ISP
 
 OK      o arquivo estadual do ISP tem os mesmos meses
-        faltam nenhum
+        nenhum mês faltando
 OK      letalidade_violenta, 2003-01 a 2026-11
         0 meses diferentes; total nosso 139,872, ISP 139,872
 OK      hom_doloso, 2003-01 a 2026-11

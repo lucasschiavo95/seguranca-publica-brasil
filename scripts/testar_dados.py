@@ -102,7 +102,7 @@ oficial = {chave(l): l for l in ler_csv(CONF / "DOMensalEstadoDesde1991.csv")}
 meses = estado_mensal["meses"]
 # O ISP pode publicar um arquivo antes do outro: compara os meses que os dois têm
 so_nosso = [m for m in meses if m not in oficial]
-teste("o arquivo estadual do ISP tem os mesmos meses", not so_nosso, f"faltam {', '.join(so_nosso) or 'nenhum'}",
+teste("o arquivo estadual do ISP tem os mesmos meses", not so_nosso, f"faltam {', '.join(so_nosso)}" if so_nosso else "nenhum mês faltando",
       aviso=so_nosso == meses[-len(so_nosso):] and len(so_nosso) <= 2)
 for c in INDICADORES:
     serie_c = estado_mensal["serie"][c]
