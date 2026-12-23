@@ -160,6 +160,7 @@ h3 { font-size: 1.05rem; margin: 0; }
   padding: 1.25rem; margin-top: 1.25rem;
 }
 .painel-topo { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: flex-end; justify-content: space-between; margin-bottom: 0.75rem; }
+.painel-topo > * { min-width: 0; }
 
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
 /* Com a letra muito aumentada, os cartões estreitam e as palavras compridas quebram, em vez de alargar a página */
@@ -310,8 +311,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 /* Ação policial: variação sem juízo de bom ou ruim */
 .neutro { color: var(--texto); font-weight: 600; }
 @media (min-width: 52rem) {
-  #ap-cartoes, #cartoes { grid-template-columns: repeat(3, 1fr); }
-  #pn-cartoes { grid-template-columns: repeat(4, 1fr); } /* oito cartões: duas linhas cheias */
+  #ap-cartoes, #cartoes { grid-template-columns: repeat(auto-fit, minmax(max(10rem, 28%), 1fr)); } /* três, ou menos se a letra for muito grande */
+  #pn-cartoes { grid-template-columns: repeat(auto-fit, minmax(max(10rem, 21%), 1fr)); } /* oito cartões: duas linhas cheias */
 }
 .legenda-linhas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0; margin: 0.5rem 0 0; font-size: 0.85rem; }
 .legenda-linhas li { display: flex; align-items: center; gap: 0.4rem; }

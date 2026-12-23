@@ -220,6 +220,8 @@ rodar(async (navegador, base) => {
       for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
         const p = await outro.newPage();
         await p.goto(base + pagina, { waitUntil: 'networkidle' });
+        // Com uma fonte larga: a do sistema muda de um aparelho para outro
+        await p.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
         for (const width of [280, 320, 390, 600, 1024, 1280]) {
           await p.setViewportSize({ width, height: 900 });
           await p.waitForTimeout(400);
