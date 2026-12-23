@@ -277,8 +277,9 @@ export function municipios(E) {
   const buscaTopo = $('#busca-cidade');
   if (buscaTopo) {
     buscaMunicipio(buscaTopo, (x) => {
-      marcarVolta();
+      const continua = marcarVolta();
       irPara(x, false).then(() => {
+        if (!continua()) return; // já voltou, antes de os dados chegarem
         rolarAte($('#mu-ficha-painel'), { block: 'start' });
         textoFicha.focus({ preventScroll: true });
       });

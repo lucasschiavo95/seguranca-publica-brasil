@@ -185,6 +185,15 @@ rodar(async (navegador, base) => {
       await parar(v);
       ok(new URL(v.url()).pathname === '/' && !v.url().includes('#') && Math.abs(await v.evaluate(() => scrollY) - saiu) < 60, `${nome}: depois da busca, "voltar" leva de volta ao topo do site`);
       await v.context().close();
+      // Voltar com a rolagem ainda em curso também traz ao topo
+      const m = await abrir('/', opcoes);
+      await m.fill('#busca-cidade', 'bh');
+      await m.click('#busca-cidade + .sugestoes li[role="option"]');
+      await m.waitForFunction(() => scrollY > 300);
+      await m.goBack();
+      await m.waitForTimeout(1500);
+      ok(await m.evaluate(() => scrollY) < 60, `${nome}: "voltar" no meio da rolagem também leva ao topo`);
+      await m.context().close();
       // Ir à página do RJ e voltar mantém a escolha
       await p.selectOption('#es-uf', 'BA');
       await p.click('#estados > .sub a[href="rj.html"]');

@@ -171,8 +171,26 @@ export const montarLink = (secao, params) => `${location.origin}${location.pathn
 // Troca o endereço da página sem criar um item no histórico
 export const guardarLink = (url) => history.replaceState(null, '', url.replace(location.origin, ''));
 // Antes de saltar para outra parte da página: o botão "voltar" do navegador traz de volta ao ponto de
-// onde a pessoa saiu, em vez de tirá-la do site
-export const marcarVolta = () => history.pushState(null, '', location.href);
+// onde a pessoa saiu, em vez de tirá-la do site. Devolve uma função que diz se ela ainda não voltou
+let voltas = 0;
+export function marcarVolta() {
+  const antes = voltas;
+  history.replaceState({ y: scrollY }, '');
+  history.pushState(null, '', location.href);
+  return () => voltas === antes;
+}
+addEventListener('popstate', (ev) => {
+  voltas += 1;
+  if (ev.state?.y == null) return;
+  // Sem isto, a rolagem animada que ainda estivesse em curso continuaria descendo. O Chrome ainda aplica
+  // um resto dela depois deste evento, por isso a posição é reposta também nos quadros seguintes
+  let quadros = 3;
+  const repor = () => {
+    scrollTo({ top: ev.state.y, behavior: 'instant' });
+    if (quadros-- > 0) requestAnimationFrame(repor);
+  };
+  repor();
+});
 // Botão "Copiar link": copia, ou mostra o link para copiar à mão se o navegador não deixar
 export function ligarCopiar(botao, saida, link) {
   botao.addEventListener('click', async () => {
