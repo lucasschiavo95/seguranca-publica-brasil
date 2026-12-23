@@ -1,5 +1,5 @@
 Conferência dos dados do site Segurança pública no Brasil
-Gerada em 22/12/2026, com crimes até 11/2026 e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
+Gerada em 23/12/2026, com crimes até 11/2026 e gasto até 2025. Refeita por scripts/testar_dados.py a cada atualização.
 OK = conferido; AVISO = inconsistência da própria fonte, que não impede a publicação;
 FALHOU = erro que impede a publicação. Explicação de cada teste: metodologia.html.
 
@@ -23,6 +23,8 @@ OK      tentativa de homicídio sem quebra em out/2024
 
 2. Soma das delegacias contra o arquivo estadual oficial do ISP
 
+OK      o arquivo estadual do ISP tem os mesmos meses
+        faltam nenhum
 OK      letalidade_violenta, 2003-01 a 2026-11
         0 meses diferentes; total nosso 139,872, ISP 139,872
 OK      hom_doloso, 2003-01 a 2026-11
