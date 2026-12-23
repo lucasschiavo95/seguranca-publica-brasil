@@ -34,7 +34,7 @@ def sem_acento(texto: str) -> str:
 # Indicadores do ISP-RJ usados na série anual: coluna -> nome para exibir
 INDICADORES = {
     # Mortes violentas
-    "letalidade_violenta": "Letalidade violenta",
+    "letalidade_violenta": "Mortes violentas intencionais",
     "hom_doloso": "Homicídio doloso",
     "hom_por_interv_policial": "Morte por intervenção de agente do Estado",
     "latrocinio": "Latrocínio",

@@ -12,7 +12,7 @@ export function gasto(D) {
   const pico = anos.reduce((a, b) => (b.letalidade_violenta_taxa > a.letalidade_violenta_taxa ? b : a));
   $('#gs-texto').textContent =
     `Em ${fim.ano}, o governo do estado gastou R$ ${f1(fim.gasto_real / 1e9)} bilhões com segurança pública (em reais de ${base}), ` +
-    `${f0((fim.gasto_real / ini.gasto_real - 1) * 100)}% a mais que em ${ini.ano}. A letalidade violenta caiu ` +
+    `${f0((fim.gasto_real / ini.gasto_real - 1) * 100)}% a mais que em ${ini.ano}. A taxa de mortes violentas caiu ` +
     `${f0((1 - fim.letalidade_violenta_taxa / pico.letalidade_violenta_taxa) * 100)}% desde o pico, em ${pico.ano}; ` +
     `a queda começou antes do maior aumento do gasto, em 2022.`;
 
@@ -94,7 +94,7 @@ export function gasto(D) {
     dec.map((r) => [r.grupo, f2(r.bi_2021), f2(r.bi_2022), f2(r.bi_2023),
       `+R$ ${f2(r.var_2022_bi)} bi (${r.var_2022_pct == null ? '—' : '+' + f0(r.var_2022_pct) + '%'})`]));
 
-  tabela($('#gs-tabela'), ['Ano', 'Gasto nominal (R$ bi)', `Gasto em R$ de ${base} (bi)`, 'Por habitante (R$)', 'Letalidade violenta por 100 mil', 'Mortes por intervenção do Estado por 100 mil', 'Roubos por 100 mil'],
+  tabela($('#gs-tabela'), ['Ano', 'Gasto nominal (R$ bi)', `Gasto em R$ de ${base} (bi)`, 'Por habitante (R$)', 'Mortes violentas intencionais por 100 mil', 'Mortes por intervenção do Estado por 100 mil', 'Roubos por 100 mil'],
     [...anos].reverse().map((r) => [String(r.ano), f2(r.gasto_nominal / 1e9), f2(r.gasto_real / 1e9), f2(r.gasto_real_por_habitante),
       f2(r.letalidade_violenta_taxa), f2(r.hom_por_interv_policial_taxa), f2(r.total_roubos_taxa)]));
 }

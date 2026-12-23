@@ -13,7 +13,7 @@ import { acaoPolicial } from './rj/acao.js';
 import { gasto } from './rj/gasto.js';
 
 const CARTOES = [
-  ['letalidade_violenta', 'Letalidade violenta'],
+  ['letalidade_violenta', 'Mortes violentas intencionais'],
   ['hom_por_interv_policial', 'Mortes por intervenção de agente do Estado'],
   ['total_roubos', 'Roubos'],
   ['total_furtos', 'Furtos'],

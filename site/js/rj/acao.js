@@ -75,7 +75,7 @@ function elucidacao(E) {
   const ult = sems[sems.length - 1];
   $('#el-tempo').textContent = E.tempo;
   $('#el-leitura').replaceChildren(
-    `Das mortes por letalidade violenta registradas no ${rot(ult).replace('sem.', 'semestre de')}, `,
+    `Das mortes violentas intencionais registradas no ${rot(ult).replace('sem.', 'semestre de')}, `,
     el('b', { text: `${f1(ult.letalidade_violenta)}%` }),
     ` estavam elucidadas ${E.tempo} depois. Nos homicídios dolosos, `,
     el('b', { text: `${f1(ult.homicidio)}%` }),
@@ -83,7 +83,7 @@ function elucidacao(E) {
     el('b', { text: `${f1(ult.morte_interv_agente_estado)}%` }),
     '.');
   const series = [
-    ['letalidade_violenta', 'Letalidade violenta'],
+    ['letalidade_violenta', 'Mortes violentas intencionais'],
     ['homicidio', 'Homicídio doloso'],
     ['morte_interv_agente_estado', 'Morte por intervenção do Estado', 'Intervenção do Estado'],
   ].map(([c, nome, curto], i) => ({
@@ -99,6 +99,6 @@ function elucidacao(E) {
   desenhar();
   legendaLinhas($('#el-legenda'), series);
   const pc = (v) => (v == null ? '—' : `${f1(v)}%`);
-  tabela($('#el-tabela'), ['Semestre do registro', 'Letalidade violenta', 'Homicídio doloso', 'Morte por intervenção do Estado', 'Policiais mortos em serviço'],
+  tabela($('#el-tabela'), ['Semestre do registro', 'Mortes violentas intencionais', 'Homicídio doloso', 'Morte por intervenção do Estado', 'Policiais mortos em serviço'],
     [...sems].reverse().map((s) => [rot(s), ...['letalidade_violenta', 'homicidio', 'morte_interv_agente_estado', 'pol_mortos_em_serv'].map((c) => pc(s[c]))]));
 }

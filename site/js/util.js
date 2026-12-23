@@ -73,6 +73,27 @@ export const somaDoAno = (meses, serie, ano) => {
   const fim = meses.indexOf(`${ano}-12`) + 1;
   return fim < 12 ? null : somaCompleta(serie.slice(fim - 12, fim));
 };
+// O que mudou na taxa de um lugar entre dois anos ([ano, casos, habitantes], antes e depois), em palavras.
+// Só diz "subiu" ou "caiu" quando a diferença não cabe na oscilação normal de contagens pequenas (2 desvios)
+export function mudanca([a0, n0, p0], [a1, n1, p1]) {
+  const periodo = `entre ${a0} e ${a1}`;
+  if (!n0 && !n1) return { texto: `foi zero em ${a0} e em ${a1}` };
+  const t0 = n0 / p0, t1 = n1 / p1, v = n0 ? (t1 / t0 - 1) * 100 : null;
+  if (v != null && Math.abs(v) < 5) return { texto: `quase não mudou ${periodo}` };
+  if (Math.abs(t1 - t0) < 2 * Math.sqrt(n0 / p0 ** 2 + n1 / p1 ** 2)) {
+    return v != null && Math.abs(v) < 20 ? { texto: `mudou pouco ${periodo}` } : { poucos: true };
+  }
+  const subiu = t1 > t0;
+  return { subiu, texto: v == null ? `saiu de zero e subiu ${periodo}` : n1 ? `${subiu ? 'subiu' : 'caiu'} ${f0(Math.abs(v))}% ${periodo}` : `caiu a zero ${periodo}` };
+}
+// Um zero no meio de anos com muitos casos costuma ser falta de registro na fonte, não ausência de crime
+export function zeroSuspeito(valores, i) {
+  if (valores[i] !== 0) return false;
+  const outros = valores.filter((v, j) => j !== i && v != null).sort((a, b) => a - b);
+  return outros.length > 0 && outros[outros.length >> 1] >= 10;
+}
+// "1 vítima", "2 vítimas"
+export const contar = (n, unidade) => `${f0(n)} ${n === 1 ? unidade.replace(/s$/, '') : unidade}`;
 // Totais dos anos que têm os 12 meses: [[ano, soma], ...]
 export function totaisAnuais(meses, serie) {
   return d3.rollups(meses.map((m, i) => [anoDe(m), serie[i]]), (g) => ({ n: g.length, soma: d3.sum(g, (d) => d[1]) }), (d) => d[0])

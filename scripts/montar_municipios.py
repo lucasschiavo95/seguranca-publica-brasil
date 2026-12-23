@@ -45,7 +45,7 @@ ZERO_E_FALTA = {"tentativa_homicidio", "transito", "mortes_esclarecer", "mandado
 MORTES = ["Homicídio doloso", "Feminicídio", "Roubo seguido de morte (latrocínio)", "Lesão corporal seguida de morte"]
 # Indicador: (nome, unidade, eventos do Sinesp somados)
 INDICADORES = {
-    "mortes_violentas": ("Mortes violentas (sem as causadas por agentes do Estado)", "vítimas", MORTES),
+    "mortes_violentas": ("Mortes violentas (sem as causadas por policiais)", "vítimas", MORTES),
     "homicidio": ("Homicídio doloso", "vítimas", ["Homicídio doloso", "Feminicídio"]),
     "latrocinio": ("Latrocínio", "vítimas", ["Roubo seguido de morte (latrocínio)"]),
     "tentativa_homicidio": ("Tentativa de homicídio", "vítimas",

@@ -59,7 +59,7 @@ O site tem 27 indicadores, em cinco grupos. Todos vêm do arquivo por delegacia 
 | Indicador no site | Como o ISP conta | Unidade |
 |---|---|---|
 | **Mortes violentas** | | |
-| Letalidade violenta | Homicídio doloso + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
+| Mortes violentas intencionais (no ISP, "letalidade violenta") | Homicídio doloso + lesão corporal seguida de morte + latrocínio + morte por intervenção de agente do Estado | vítimas |
 | Homicídio doloso | Homicídio doloso, com a coluna à parte criada em outubro de 2024 (veja abaixo) | vítimas |
 | Morte por intervenção de agente do Estado | Mortes causadas por policiais e outros agentes do Estado em serviço | vítimas |
 | Latrocínio | Roubo seguido de morte | vítimas |
@@ -238,7 +238,7 @@ estados com a mesma taxa (em geral zero) dividem a posição.
 | Indicador | Eventos do Sinesp somados |
 |---|---|
 | Mortes violentas intencionais | Homicídio doloso + latrocínio + lesão corporal seguida de morte + morte por intervenção de agente do Estado |
-| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
+| Mortes violentas (sem as causadas por policiais) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
 | Morte por intervenção de agente do Estado | Morte por intervenção de agente do Estado |
 | Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
 | Latrocínio | Roubo seguido de morte |
@@ -263,8 +263,9 @@ estados com a mesma taxa (em geral zero) dividem a posição.
   "Homicídio doloso", ou só "Tentativa de homicídio", chega a um número menor que o do site. O
   mesmo vale para as mortes violentas intencionais e para os números por município.
 - **Mortes violentas intencionais** é o mesmo conjunto que o Anuário do Fórum Brasileiro de
-  Segurança Pública usa com esse nome. É o indicador que mais se parece com a letalidade
-  violenta do ISP.
+  Segurança Pública usa com esse nome. Na página do RJ, o mesmo nome é dado à letalidade
+  violenta do ISP, que soma os mesmos quatro crimes; os totais das duas fontes diferem um pouco,
+  como explicado abaixo.
 - **Taxa:** `registros do ano ÷ população do estado no ano × 100.000`. A população é a
   estimativa do IBGE para cada estado, com 2022 e 2023 interpolados entre 2021 e 2024, como
   nos municípios. O Brasil é a soma dos 27 estados. No ranking ele não
@@ -341,7 +342,7 @@ Por isso a seção de municípios tem estes indicadores:
 
 | Indicador | Eventos do Sinesp somados |
 |---|---|
-| Mortes violentas (sem as causadas por agentes do Estado) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
+| Mortes violentas (sem as causadas por policiais) | Homicídio doloso + latrocínio + lesão corporal seguida de morte |
 | Homicídio doloso | Homicídio doloso, com os que o Sinesp publica num evento à parte |
 | Latrocínio | Roubo seguido de morte |
 | Tentativa de homicídio | Tentativa de homicídio, com as que o Sinesp publica num evento à parte |
@@ -355,6 +356,15 @@ Por isso a seção de municípios tem estes indicadores:
   IBGE dentro de cada estado, sem acentos; seis nomes escritos de outro jeito são corrigidos à
   mão (por exemplo, Açu, no Sinesp, é Assú no IBGE). Todos os municípios do Sinesp têm par
   no IBGE.
+- **O texto do município:** o cartão compara a taxa do ano escolhido com a do primeiro ano com
+  dado. Ele só diz que a taxa subiu ou caiu quando a diferença é maior que a oscilação normal de
+  contagens pequenas (dois desvios-padrão, tratando os casos como contagens de Poisson). Se não
+  for, diz que mudou pouco ou que os casos são poucos para saber. "Perto" da taxa do Brasil é uma
+  diferença de menos de 5%. Mandados e mortes a esclarecer ficam sem essa frase, porque dependem
+  mais do registro de cada estado.
+- **Zeros suspeitos:** alguns municípios têm zero num ano e muitos casos nos outros. Curitiba, por
+  exemplo, aparece com zero tentativa de homicídio em 2023. O site mantém o número da fonte, avisa no cartão que
+  deve ser falta de registro e não usa esse ano para dizer se a taxa subiu ou caiu.
 - **Município não informado:** parte dos registros vem sem município. Quando passa de 5% do
   total do estado num ano, e são mais de 5 casos, os municípios daquele estado ficam sem o dado
   do indicador naquele ano, porque as taxas sairiam baixas demais. Com até 5 casos sem

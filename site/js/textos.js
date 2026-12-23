@@ -16,7 +16,7 @@ export const DESCRICOES_ACOES = {
 };
 // Página do RJ: indicadores de crime do ISP
 export const DESCRICOES = {
-  letalidade_violenta: 'Mortes violentas intencionais: homicídios dolosos, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. Conta vítimas.',
+  letalidade_violenta: 'Homicídios dolosos, latrocínios, lesões corporais seguidas de morte e mortes causadas por policiais e outros agentes do Estado. O ISP-RJ chama esse total de "letalidade violenta". Conta vítimas.',
   hom_doloso: 'Assassinatos intencionais, de todas as vítimas. Conta vítimas.',
   hom_por_interv_policial: 'Pessoas mortas por policiais ou outros agentes do Estado em serviço. Conta vítimas.',
   latrocinio: 'Roubo seguido da morte da vítima. Conta vítimas.',

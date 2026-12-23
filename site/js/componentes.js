@@ -22,7 +22,7 @@ export function el(tag, attrs, ...filhos) {
 const NOMES_CURTOS = {
   'Morte por intervenção de agente do Estado': 'Mortes por agentes do Estado',
   'Estupro (inclui estupro de vulnerável)': 'Estupro e estupro de vulnerável',
-  'Mortes violentas (sem as causadas por agentes do Estado)': 'Mortes violentas (exceto pelo Estado)',
+  'Mortes violentas (sem as causadas por policiais)': 'Mortes violentas (exceto por policiais)',
   'Mandados de busca e apreensão de adolescentes cumpridos': 'Busca e apreensão de adolescentes',
   'Policiais mortos em serviço (militares e civis)': 'Policiais mortos (militares e civis)',
   'Todo o Brasil (100 mil habitantes ou mais)': 'Grandes cidades',

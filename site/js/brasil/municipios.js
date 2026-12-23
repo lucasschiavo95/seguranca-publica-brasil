@@ -1,5 +1,5 @@
 /* Municípios: ranking das taxas num estado (ou nos maiores do país) e a ficha de um município. */
-import { f0, fTaxa, minuscula, porCemMil } from '../util.js';
+import { contar, f0, fTaxa, minuscula, mudanca, porCemMil, zeroSuspeito } from '../util.js';
 import {
   $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
@@ -10,6 +10,8 @@ import { avisoBrasil, avisoIncompletos, estadoEscolhido, nomeUf, opcoesUf } from
 import { largura, linhaReferencia, trilho } from './barras.js';
 
 const N_BARRAS = 20;
+// Indicadores que dependem mais do registro do que do crime: o cartão não diz se subiram ou caíram
+const SEM_TENDENCIA = ['mandados', 'mortes_esclarecer'];
 
 // Arquivos de dados por estado (e o dos municípios grandes), cada um baixado uma vez
 const cache = {};
@@ -158,16 +160,28 @@ export function municipios(E) {
         descricao: `${ind.nome} por 100 mil habitantes em ${m.nome}, ${nomeUf(E, ufM)} e no Brasil, de ${anos[0]} a ${anos[anos.length - 1]}` });
       legendaLinhas($('#mu-legenda'), series);
       const j = anos.indexOf(estado.ano), t = taxa(m, k, j);
-      const pop = m.populacao[j];
-      textoFicha.replaceChildren(`${m.nome} (${ufM})${pop == null ? '' : `, ${f0(pop)} habitantes`}. ${ind.nome} em ${estado.ano}: `,
-        ...(t == null ? [`sem dado. ${avisoIncompletos(E, estado.ano, ufM)}`]
-          : [el('b', { text: `${f0(m.valores[k][j])} ${ind.unidade}` }), ', ', el('b', { text: `${fTaxa(t)} por 100 mil habitantes` }), '.']));
-      if (t == null) return;
-      // Para situar o número: o estado, o Brasil e o primeiro ano da série
-      const tE = dUf && ufM !== 'DF' ? taxaEstado(dUf, k, dUf.anos.indexOf(estado.ano)) : null, tB = brasilTaxa(k, estado.ano), t0 = taxa(m, k, 0);
+      const pop = m.populacao[j], quem = `${m.nome} (${ufM})`;
+      if (t == null) {
+        textoFicha.textContent = `${quem}${pop == null ? '' : `, ${f0(pop)} habitantes`}. ${ind.nome} em ${estado.ano}: sem dado. ${avisoIncompletos(E, estado.ano, ufM)}`;
+        return;
+      }
+      // Primeiro a resposta (subiu ou caiu, acima ou abaixo do Brasil), depois os números
+      const tE = dUf && ufM !== 'DF' ? taxaEstado(dUf, k, dUf.anos.indexOf(estado.ano)) : null, tB = brasilTaxa(k, estado.ano);
+      const vs = m.valores[k], n = vs[j], falha = zeroSuspeito(vs, j);
+      const j0 = anos.findIndex((a, i) => i < j && taxa(m, k, i) != null && !zeroSuspeito(vs, i)), t0 = j0 < 0 ? null : taxa(m, k, j0);
+      const mudou = t0 == null || falha || SEM_TENDENCIA.includes(k) ? null : mudanca([anos[j0], vs[j0], m.populacao[j0]], [estado.ano, n, pop]);
+      const perto = tB != null && Math.abs(t / tB - 1) < 0.05;
+      const brasil = tB == null || falha ? '' : `${j === anos.length - 1 ? 'está' : 'ficou'} ${perto ? 'perto' : t > tB ? 'acima' : 'abaixo'} da do Brasil`;
+      // "caiu, mas está acima"; "caiu e está abaixo"
+      const resposta = [mudou?.texto, brasil].filter(Boolean).join(mudou?.subiu != null && !perto && mudou.subiu !== t > tB ? ', mas ' : ' e ');
+      textoFicha.replaceChildren(`${quem}: `, ...(resposta ? [`a taxa de ${minuscula(ind.nome)} `, el('b', { text: resposta }), '. '] : [`${ind.nome}. `]),
+        mudou?.poucos ? `Os casos são poucos para dizer se ela subiu ou caiu entre ${anos[j0]} e ${estado.ano}. ` : '',
+        n === 1 ? 'Foi ' : 'Foram ', el('b', { text: contar(n, ind.unidade) }), ` em ${estado.ano}, ou `, el('b', { text: `${fTaxa(t)} por 100 mil habitantes` }),
+        t0 == null ? '.' : ` (${fTaxa(t0)} em ${anos[j0]}).`,
+        falha ? ' Esse zero deve ser falta de registro no Sinesp: nos outros anos, houve bem mais casos.' : '');
       if (tE != null && tB != null) textoFicha.append(` A taxa do estado foi ${fTaxa(tE)}, e a do Brasil, ${fTaxa(tB)}.`);
       else if (tE != null || tB != null) textoFicha.append(` A taxa do ${tB == null ? 'estado' : 'Brasil'} foi ${fTaxa(tB ?? tE)}.`);
-      if (j > 0 && t0 != null) textoFicha.append(` Em ${anos[0]}, a taxa de ${m.nome} era ${fTaxa(t0)}.`);
+      textoFicha.append(` População: ${f0(pop)}.`);
       if (pop < 20000) textoFicha.append(' Em município pequeno, um ou dois casos já mudam muito a taxa.');
     };
     // No Brasil, a linha do estado vem do arquivo do estado do município

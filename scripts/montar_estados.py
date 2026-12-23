@@ -31,7 +31,7 @@ INDICADORES = {
     "mvi": ("Mortes violentas intencionais", "vítimas", MVI),
     # Soma os outros eventos, em vez de subtrair do total: vale também para o estado que não
     # informou as mortes por intervenção
-    "mvi_sem_intervencao": ("Mortes violentas (sem as causadas por agentes do Estado)", "vítimas",
+    "mvi_sem_intervencao": ("Mortes violentas (sem as causadas por policiais)", "vítimas",
                             [ev for ev in MVI if ev != INTERVENCAO]),
     "morte_intervencao": ("Morte por intervenção de agente do Estado", "vítimas", [INTERVENCAO]),
     "homicidio": ("Homicídio doloso", "vítimas", ["Homicídio doloso", "Feminicídio"]),

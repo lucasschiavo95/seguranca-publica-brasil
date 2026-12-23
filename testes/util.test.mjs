@@ -136,3 +136,32 @@ test('a d3 do site traz todas as funções que o site usa, e só elas', () => {
     .flatMap((f) => [...readFileSync(new URL(f, pasta), 'utf8').matchAll(/\bd3\.([a-zA-Z]+)/g)].map((m) => m[1])));
   assert.deepEqual(Object.keys(d3).sort(), [...usadas].sort(), 'ajuste scripts/d3/entrada.js e rode npm run montar em scripts/d3');
 });
+
+test('o que mudou na taxa de um município', () => {
+  const m = (n0, n1, p0 = 1e6, p1 = 1e6) => u.mudanca([2018, n0, p0], [2025, n1, p1]);
+  assert.equal(m(318, 185).texto, 'caiu 42% entre 2018 e 2025');
+  assert.equal(m(100, 200).texto, 'subiu 100% entre 2018 e 2025');
+  assert.equal(m(200, 200, 1e6, 2e6).texto, 'caiu 50% entre 2018 e 2025', 'usa a taxa, não o total');
+  assert.equal(m(100, 103).texto, 'quase não mudou entre 2018 e 2025');
+  assert.equal(m(100, 112).texto, 'mudou pouco entre 2018 e 2025');
+  assert.deepEqual(m(3, 5), { poucos: true });
+  assert.deepEqual(m(0, 1), { poucos: true });
+  assert.equal(m(0, 0).texto, 'foi zero em 2018 e em 2025');
+  assert.equal(m(0, 8).texto, 'saiu de zero e subiu entre 2018 e 2025');
+  assert.equal(m(8, 0).texto, 'caiu a zero entre 2018 e 2025');
+});
+
+test('zero que deve ser falta de registro', () => {
+  assert.ok(u.zeroSuspeito([177, 136, 174, 0, 150], 3));
+  assert.ok(u.zeroSuspeito([0, 136, null, 174], 0));
+  assert.ok(!u.zeroSuspeito([177, 136, 174, 0, 150], 0));
+  assert.ok(!u.zeroSuspeito([3, 0, 2, 5], 1), 'com poucos casos, zero é normal');
+  assert.ok(!u.zeroSuspeito([0, 0, 122, 0], 0), 'um ano fora da curva não torna os zeros suspeitos');
+  assert.ok(!u.zeroSuspeito([null, 5, 4], 0));
+});
+
+test('contagem no singular e no plural', () => {
+  assert.equal(u.contar(1, 'vítimas'), '1 vítima');
+  assert.equal(u.contar(0, 'vítimas'), '0 vítimas');
+  assert.equal(u.contar(1277, 'vítimas'), '1.277 vítimas');
+});
