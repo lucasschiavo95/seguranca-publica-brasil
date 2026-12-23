@@ -24,7 +24,8 @@ rodar(async (navegador, base) => {
     await p.goto(base + pagina, { waitUntil: 'networkidle' });
     return p;
   };
-  const sobra = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  // Num celular, innerWidth cresce junto com a página larga demais: a medida certa é a clientWidth
+  const sobra = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const topo = (p, s) => p.$eval(s, (e) => Math.round(e.getBoundingClientRect().top));
   // Espera a rolagem suave terminar: a posição fica igual por 200 ms
   const parar = (p) => p.evaluate(() => new Promise((fim) => {
@@ -312,6 +313,29 @@ rodar(async (navegador, base) => {
       await p.context().close();
     }
     semErros(erros, `${nome}: a página abre mesmo assim, com escolhas válidas`);
+  });
+
+  // Nomes compridos ("Rio Grande do Norte: 13,3") numa tela estreita, em todos os estados
+  teste('rótulo da linha de referência no celular', async (nome) => {
+    const erros = [];
+    for (const width of [320, 390]) {
+      const p = await abrir('/', { ...APARELHOS.celular, viewport: { width, height: 800 } });
+      for (const uf of await p.$$eval('#mu-uf option', (l) => l.map((o) => o.value))) {
+        await p.selectOption('#mu-uf', uf);
+        await p.waitForTimeout(120);
+        for (const ind of ['mortes_violentas', 'tentativa_homicidio', 'transito']) {
+          await p.selectOption('#mu-indicador', ind);
+          await p.waitForTimeout(40);
+          const fora = await p.evaluate(() => {
+            const r = document.querySelector('#mu-barras .ref-rotulo')?.getBoundingClientRect(), b = document.querySelector('#mu-barras').getBoundingClientRect();
+            return r && (r.left < b.left - 3 || r.right > b.right + 3);
+          });
+          if (fora || await sobra(p) > 0) erros.push(`${uf}, ${ind}, ${width} px`);
+        }
+      }
+      await p.context().close();
+    }
+    semErros(erros, `${nome}: cabe em todos os estados`);
   });
 
   teste('telas', async () => {

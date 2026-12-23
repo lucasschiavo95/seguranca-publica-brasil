@@ -51,7 +51,7 @@ rodar(async (chrome, base) => {
           const [aqui, la] = [await textos(p), await textos(c)];
           semErros([...la.filter((t) => !aqui.includes(t)).map((t) => `só no Chrome: "${t.slice(0, 90)}"`), ...aqui.filter((t) => !la.includes(t)).map((t) => `só no ${nome}: "${t.slice(0, 90)}"`)],
             `${nome}, ${tela}, ${pagina}: os mesmos ${la.length} textos do Chrome`);
-          ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${nome}, ${tela}, ${pagina}: nada passa da largura da tela`);
+          ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, `${nome}, ${tela}, ${pagina}: nada passa da largura da tela`);
           semErros(p.erros, `${nome}, ${tela}, ${pagina}: nenhum erro de JavaScript`);
           await p.close(); await c.close();
         }
@@ -64,8 +64,8 @@ rodar(async (chrome, base) => {
             await p.setViewportSize({ width, height: 900 });
             await p.waitForTimeout(400);
             // Os gráficos se redesenham quando a largura muda, e um computador lento demora mais
-            await p.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, { timeout: 5000 }).catch(() => {});
-            const sobra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+            await p.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth, null, { timeout: 5000 }).catch(() => {});
+            const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             if (sobra > 0) largas.push(`${pagina}, letra de ${letra} px em ${width} px: passa ${sobra} px`);
           }
           await p.close();

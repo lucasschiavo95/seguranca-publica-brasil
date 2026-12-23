@@ -285,7 +285,8 @@ button:hover { border-color: var(--texto-2); }
 .barras-uf .ref-linha { position: absolute; top: -0.12rem; bottom: -0.12rem; border-left: 2px dashed var(--destaque-2); pointer-events: none; }
 .barras-uf .ref-topo { min-height: 1.3rem; }
 .barras-uf .ref-rotulo { position: absolute; bottom: 0.1rem; padding-left: 0.35rem; border-left: 2px dashed var(--destaque-2); color: var(--destaque-2); font-weight: 650; white-space: nowrap; line-height: 1.2; }
-.barras-uf .ref-rotulo.a-esquerda { transform: translateX(-100%); padding: 0 0.35rem 0 0; border-left: 0; border-right: 2px dashed var(--destaque-2); margin-left: 2px; }
+.barras-uf .ref-rotulo.a-esquerda { padding: 0 0.35rem 0 0; border-left: 0; border-right: 2px dashed var(--destaque-2); margin-right: -2px; }
+.barras-uf .ref-rotulo.solto { padding: 0; border: 0; }
 #es-tabela tr.referencia td { font-weight: 650; border-top: 2px solid var(--linha); }
 #es-tabela tr.destaque td { font-weight: 650; }
 
@@ -515,6 +516,6 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 @container (max-width: 11rem) {
   .barras { --reserva: 0rem; }
   .barras .trilho { flex-wrap: wrap; }
-  .barras-uf .ref-rotulo { white-space: normal; }
+  .barras .valor { white-space: normal; }
   .barras-mu .nome { padding-left: 0; text-indent: 0; }
 }
