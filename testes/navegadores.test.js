@@ -63,6 +63,8 @@ rodar(async (chrome, base) => {
             await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
             await p.setViewportSize({ width, height: 900 });
             await p.waitForTimeout(400);
+            // Os gráficos se redesenham quando a largura muda, e um computador lento demora mais
+            await p.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, { timeout: 5000 }).catch(() => {});
             const sobra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
             if (sobra > 0) largas.push(`${pagina}, letra de ${letra} px em ${width} px: passa ${sobra} px`);
           }
