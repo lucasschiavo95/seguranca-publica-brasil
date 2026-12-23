@@ -81,6 +81,23 @@ rodar(async (navegador, base) => {
       await p.context().close();
     });
   }
+  teste('celular deitado: a barra do topo é baixa e o menu aberto cabe na tela', async (nome) => {
+    const erros = [];
+    for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
+      const p = await abrir(pagina, devices['iPhone 13 landscape']);
+      const altura = () => p.$eval('.topo', (e) => e.getBoundingClientRect().height / innerHeight);
+      if (await altura() > 0.18) erros.push(`${pagina}: a barra ocupa ${Math.round(await altura() * 100)}% da tela`);
+      await p.evaluate(() => scrollTo(0, 1500));
+      await p.click('.menu-botao');
+      if (await altura() > 1) erros.push(`${pagina}: o menu aberto passa da tela`);
+      const ultimo = p.locator('.topo nav a').last();
+      if (!await ultimo.isVisible()) erros.push(`${pagina}: o último link do menu não aparece`);
+      if (await sobra(p) > 0) erros.push(`${pagina}: passa da largura`);
+      erros.push(...p.erros);
+      await p.context().close();
+    }
+    semErros(erros, nome);
+  });
   teste('mapa do RJ no celular: o primeiro toque mostra os números, o segundo abre a consulta', async (nome) => {
     const p = await abrir('/rj.html', APARELHOS.celular);
     const erros = p.erros;

@@ -378,7 +378,8 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
 .indice-doc a { display: inline-block; padding: 0.15rem 0; }
 @media (pointer: coarse) { .indice-doc { gap: 0 1rem; } .doc .indice-doc li { margin: 0; } .indice-doc a { padding: 0.35rem 0; } }
 
-@media (max-width: 560px) {
+/* Menu num botão: no celular em pé e também deitado, onde a lista em linhas tomaria um quarto da tela */
+@media (max-width: 560px), (max-height: 480px) {
   .topo-dentro { gap: 0.3rem 1rem; padding: 0.5rem 1rem; }
   .marca { flex: 1 1 0; font-size: 0.95rem; }
   .topo nav { gap: 0.3rem 1rem; }
@@ -391,6 +392,13 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   }
   .topo.com-menu.aberto nav { display: flex; flex-direction: column; flex-basis: 100%; gap: 0; padding-bottom: 0.3rem; }
   .topo.com-menu.aberto nav a { padding: 0.6rem 0; border-top: 1px solid var(--linha); font-size: 1rem; color: var(--texto); }
+}
+/* Deitado, a lista aberta vai em duas colunas, para caber inteira na altura */
+@media (min-width: 561px) and (max-height: 480px) {
+  .topo.com-menu.aberto nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+}
+
+@media (max-width: 560px) {
   .painel { padding: 1rem 0.8rem; }
   /* Cartões em duas colunas: oito números cabem em quatro linhas, não em oito. Com a letra muito aumentada, uma só */
   .cartoes { grid-template-columns: repeat(auto-fit, minmax(min(max(8rem, 40%), 100%), 1fr)); gap: 0.6rem; }
