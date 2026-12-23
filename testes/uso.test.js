@@ -217,10 +217,10 @@ rodar(async (navegador, base) => {
     const outro = await chromium.launch({ args: [`--blink-settings=defaultFontSize=${letra}`] });
     const erros = [];
     try {
-      for (const pagina of ['/', '/rj.html']) {
+      for (const pagina of ['/', '/rj.html', '/metodologia.html']) {
         const p = await outro.newPage();
         await p.goto(base + pagina, { waitUntil: 'networkidle' });
-        for (const width of [...(letra < 32 ? [320] : []), 390, 600, 1024, 1280]) {
+        for (const width of [280, 320, 390, 600, 1024, 1280]) {
           await p.setViewportSize({ width, height: 900 });
           await p.waitForTimeout(400);
           const onde = `${pagina} em ${width} px`, s = await sobra(p);

@@ -95,6 +95,7 @@
 
 body {
   margin: 0;
+  overflow-wrap: break-word; /* palavra maior que a linha (letra muito aumentada) quebra, em vez de alargar a página */
   background: var(--fundo);
   color: var(--texto);
   font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -162,7 +163,7 @@ h3 { font-size: 1.05rem; margin: 0; }
 
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
 /* Com a letra muito aumentada, os cartões estreitam e as palavras compridas quebram, em vez de alargar a página */
-.cartao, .destaque-item { min-width: 0; overflow-wrap: break-word; }
+.cartao, .destaque-item { min-width: 0; }
 .cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; }
 .cartao h3 { font-size: 0.85rem; font-weight: 600; color: var(--texto-2); }
 /* A unidade ("mandados") desce para a linha de baixo quando não cabe ao lado do número */
@@ -192,8 +193,9 @@ button:hover { border-color: var(--texto-2); }
 
 .fichas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 1rem 0 0.25rem; }
 .fichas li {
-  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.35rem 0.25rem 0.65rem;
-  border: 1px solid var(--linha); border-radius: 999px; font-size: 0.88rem;
+  max-width: 100%;
+  display: inline-flex; align-items: center; gap: min(0.45rem, 2.3vw); padding: 0.25rem min(0.35rem, 1.8vw) 0.25rem min(0.65rem, 3.3vw);
+  border: 1px solid var(--linha); border-radius: 1.25rem; font-size: 0.88rem;
 }
 .fichas .cor { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
 /* O × tem uma área de clique maior que o desenho, sem aumentar a ficha */
@@ -390,8 +392,7 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .cartao { padding: 0.75rem 0.8rem; }
   .cartao .numero { font-size: 1.45rem; }
   /* Campo de texto e botão "Adicionar" na mesma linha */
-  .campo .linha:has(> input) { flex-wrap: nowrap; }
-  .campo .linha > input { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .campo .linha > input { flex: 1 1 7rem; min-width: 0; width: 7rem; }
   .controles > .campo:has(> .linha > input) { flex: 1 1 100%; }
   .barras { grid-template-columns: 1fr; gap: 0.15rem; }
   .barras .trilho { margin-bottom: 0.5rem; }
@@ -502,4 +503,5 @@ th[aria-sort="ascending"] button::after { content: " ↑"; }
   .barras { --reserva: 0rem; }
   .barras .trilho { flex-wrap: wrap; }
   .barras-uf .ref-rotulo { white-space: normal; }
+  .barras-mu .nome { padding-left: 0; text-indent: 0; }
 }

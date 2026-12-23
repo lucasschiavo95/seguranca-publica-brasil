@@ -59,7 +59,7 @@ rodar(async (chrome, base) => {
         const largas = [];
         for (const pagina of ['/', '/rj.html']) {
           const p = await abrir(navegador, pagina, opcoes);
-          for (const letra of [20, 24]) for (const width of [320, 390, 1024]) {
+          for (const letra of [20, 24, 32]) for (const width of [320, 390, 1024]) {
             await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
             await p.setViewportSize({ width, height: 900 });
             await p.waitForTimeout(400);
