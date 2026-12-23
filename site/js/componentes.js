@@ -366,13 +366,18 @@ export function minigrafico(valores) {
   return svg.node();
 }
 
-// Menu "Período": os últimos 12 meses ou um ano inteiro. A frase ao lado diz o que está sendo comparado
-export function menuPeriodo(select, frase, meses, anos, desenhar) {
-  opcoes(select, [['', 'Últimos 12 meses'], ...anos.map((a) => [a, a])], '');
-  select.addEventListener('change', () => {
+// Menu "Período": os últimos 12 meses ou um ano inteiro. A frase ao lado diz o que está sendo comparado.
+// inicial: o ano que veio num link; um ano que não existe vale como os últimos 12 meses
+export function menuPeriodo(select, frase, meses, anos, desenhar, inicial = '') {
+  opcoes(select, [['', 'Últimos 12 meses'], ...anos.map((a) => [a, a])], anos.map(String).includes(inicial) ? inicial : '');
+  const comparar = () => {
     const a = select.value;
     frase.textContent = !a ? 'Últimos 12 meses comparados com os 12 anteriores.'
       : meses.includes(`${a - 1}-01`) ? `Ano de ${a} comparado com ${a - 1}.` : `Ano de ${a}, o primeiro da série.`;
+  };
+  comparar();
+  select.addEventListener('change', () => {
+    comparar();
     anunciar(frase.textContent);
     desenhar();
   });

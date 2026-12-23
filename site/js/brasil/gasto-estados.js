@@ -1,6 +1,6 @@
 /* Gasto dos estados com segurança por habitante contra a taxa de mortes violentas (dispersão). */
 import { f0, f1, f2, listaE, maiorM, maiorF, mesBase, gastoPorHabitante, taxaMvi, UF_FORA_GASTO as FORA, UF_PARTE_UNIAO } from '../util.js';
-import { $, el, opcoes, mostrarDica, esconderDica, gradeY, larguraTextos, aoRedimensionar, baixarCSV, csvNum, tabela } from '../componentes.js';
+import { $, el, opcoes, mostrarDica, esconderDica, gradeY, larguraTextos, aoRedimensionar, baixarCSV, csvNum, guardarLink, lerLink, montarLink, tabela } from '../componentes.js';
 import { estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
 // Cada medida: como a frase a descreve e o título da coluna
@@ -17,10 +17,14 @@ export function gastoEstados(E) {
   const base = mesBase(E.mes_base_ipca);
   const comGasto = anos.filter((a, i) => E.ufs.some((u) => u.gasto.total[i] != null));
   const selAno = $('#ge-ano'), selMed = $('#ge-medida'), selUf = $('#ge-uf');
-  opcoes(selAno, [...comGasto].reverse().map(String).map((a) => [a, a]), String(comGasto[comGasto.length - 1]));
+  // O endereço guarda as escolhas: #gasto?uf=SP&medida=prisoes&ano=2025
+  const q = lerLink('gasto') || new URLSearchParams();
+  const guardar = () => guardarLink(montarLink('gasto', { uf: foco, medida: selMed.value, ano: selAno.value }));
+  opcoes(selAno, [...comGasto].reverse().map(String).map((a) => [a, a]), String(comGasto.includes(+q.get('ano')) ? +q.get('ano') : comGasto[comGasto.length - 1]));
+  if (Object.keys(OQUE).includes(q.get('medida'))) selMed.value = q.get('medida');
   // Estado em destaque no gráfico (começa sem nenhum)
-  opcoes(selUf, opcoesUf(E, ['', 'Nenhum']), '');
-  let foco = '';
+  let foco = E.ufs.some((u) => u.sigla === q.get('uf')) ? q.get('uf') : '';
+  opcoes(selUf, opcoesUf(E, ['', 'Nenhum']), foco);
   const no = $('#ge-grafico');
 
   const desenhar = () => {
@@ -162,13 +166,13 @@ export function gastoEstados(E) {
       .on('pointerleave', esconderDica);
   };
 
-  selAno.addEventListener('change', desenhar);
-  selMed.addEventListener('change', desenhar);
+  for (const s of [selAno, selMed]) s.addEventListener('change', () => { desenhar(); guardar(); });
   const aplicar = (uf) => { foco = uf; selUf.value = uf; desenhar(); };
   estadoEscolhido.ouvir(aplicar);
-  selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); estadoEscolhido.mudar(foco, aplicar); });
+  selUf.addEventListener('change', () => { foco = selUf.value; desenhar(); estadoEscolhido.mudar(foco, aplicar); guardar(); });
   aoRedimensionar(no, desenhar);
   desenhar();
+  if (foco) setTimeout(() => estadoEscolhido.mudar(foco, aplicar), 0);
 
   $('#ge-baixar').addEventListener('click', () => {
     const linhas = [];

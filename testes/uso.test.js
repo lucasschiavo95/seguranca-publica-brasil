@@ -298,10 +298,30 @@ rodar(async (navegador, base) => {
   aleatorio('trocas rápidas com internet lenta', APARELHOS.computador, 25, SEMENTE + 2, true);
 
   // ---------- links, telas, teclado e falhas ----------
+  // Cada seção guarda no endereço o que foi escolhido nela
+  teste('recarregar a página', async (nome) => {
+    const erros = [];
+    for (const escolhas of [{ '#pn-lugar': 'PE', '#pn-periodo': '2023', '#pn-indicador': 'estupro' }, { '#ge-uf': 'MG', '#ge-ano': '2022', '#ge-medida': 'total' },
+      { '#es-uf': 'CE', '#es-indicador': 'homicidio', '#es-ano': '2021' }, { '#mu-uf': 'PA', '#mu-indicador': 'homicidio', '#mu-ano': '2020' }]) {
+      const p = await abrir('/');
+      for (const [q, v] of Object.entries(escolhas)) { await p.selectOption(q, v); await p.waitForTimeout(250); }
+      await p.reload({ waitUntil: 'networkidle' });
+      await p.waitForTimeout(300);
+      const [uf] = Object.values(escolhas);
+      for (const [q, v] of Object.entries({ ...escolhas, '#pn-lugar': uf, '#es-uf': uf, '#mu-uf': uf, '#ge-uf': uf })) {
+        const tem = await p.inputValue(q);
+        if (tem !== v) erros.push(`${JSON.stringify(escolhas)}: ${q} voltou como "${tem}"`);
+      }
+      erros.push(...await incoerencias(p), ...p.erros);
+      await p.context().close();
+    }
+    semErros(erros, `${nome}: mantém o estado, o indicador e o ano escolhidos em cada seção`);
+  });
+
   teste('links alterados', async (nome) => {
     const erros = [];
     for (const link of ['/#estados?uf=XX&ind=foo&ano=1900&com=ZZ', '/#estados?uf=&ind=', '/#estados?com=SP|SP|RJ|MG|BA|CE', '/#municipios?uf=BA&ind=homicidio&ano=1999&min=5&mun=999',
-      '/#municipios?uf=%3Cb%3E', '/#municipios?mun=3550308&uf=RJ', '/#panorama?uf=ZZ', '/#gasto?ano=3000&medida=x', '/#nada', '/#%E0%A4%A',
+      '/#municipios?uf=%3Cb%3E', '/#municipios?mun=3550308&uf=RJ', '/#panorama?uf=ZZ&ind=foo&ano=1900', '/#gasto?ano=3000&medida=constructor&uf=ZZ', '/#nada', '/#%E0%A4%A',
       '/rj.html#consulta?indicador=zz&areas=Foo&de=9&ate=1', '/rj.html#consulta?areas=%3Cimg%20src=x%3E', '/rj.html#nada']) {
       const p = await abrir(link);
       const rj = link.startsWith('/rj');

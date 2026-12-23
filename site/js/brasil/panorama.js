@@ -1,6 +1,6 @@
 /* Panorama: o Brasil ou um estado mês a mês, com os cartões dos últimos 12 meses ou de um ano. */
 import { f0, f1, intervaloMeses, listaE, nomeMes, nomeMesLongo, minuscula, semVariacao, variacao12, ateUltimo, anosInteiros, somaDoAno, primeiroComDado, parteAgentes } from '../util.js';
-import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, fraseDoAno, graficoMensal, menuPeriodo, verMais } from '../componentes.js';
+import { $, el, opcoes, aoRedimensionar, baixarCSV, cartao12, fraseDoAno, graficoMensal, guardarLink, lerLink, menuPeriodo, montarLink, verMais } from '../componentes.js';
 import { DESCRICOES_UF } from '../textos.js';
 import { avisoBrasilMeses, avisoSemIntervencao, estadoEscolhido, nomeUf, opcoesUf } from './escolha.js';
 
@@ -16,8 +16,12 @@ const NEUTROS = [['armas', 'Armas de fogo apreendidas', 'armas'], ['mandados', '
 export function panorama(E, M) {
   const IUF = E.indicadores;
   const selLugar = $('#pn-lugar'), sel = $('#pn-indicador'), selPeriodo = $('#pn-periodo');
-  opcoes(selLugar, opcoesUf(E, ['BR', 'Brasil']), 'BR');
-  opcoes(sel, ORDEM.filter((k) => IUF[k]).map((k) => [k, IUF[k].nome]), 'mvi');
+  // O endereço guarda as escolhas (#panorama?uf=SP&ind=mvi&ano=2025), para recarregar ou mandar a alguém
+  const q = lerLink('panorama') || new URLSearchParams();
+  const ufDoLink = M.ufs[q.get('uf')] ? q.get('uf') : '';
+  opcoes(selLugar, opcoesUf(E, ['BR', 'Brasil']), ufDoLink || 'BR');
+  opcoes(sel, ORDEM.filter((k) => IUF[k]).map((k) => [k, IUF[k].nome]), ORDEM.includes(q.get('ind')) && IUF[q.get('ind')] ? q.get('ind') : 'mvi');
+  const guardar = () => guardarLink(montarLink('panorama', { uf: selLugar.value, ind: sel.value, ano: selPeriodo.value }));
   const descrever = () => { $('#pn-desc').textContent = DESCRICOES_UF[sel.value] || ''; };
   // Meses em que o Sinesp tem só parte dos registros do estado; pesam na comparação se estão nos últimos 24
   const incompletos = (lugar) => M.incompletos?.[lugar] || [];
@@ -117,15 +121,17 @@ export function panorama(E, M) {
       meses.map((m, i) => [m, s[i] ?? '', incompletos(lugar).includes(m) ? 'sim' : 'não']));
   };
   const desenhar = () => { desenharCartoes(); desenharGrafico(); };
-  menuPeriodo(selPeriodo, $('#pn-comparacao'), M.meses, anosInteiros(M.meses), desenhar);
+  menuPeriodo(selPeriodo, $('#pn-comparacao'), M.meses, anosInteiros(M.meses), () => { desenhar(); guardar(); }, q.get('ano') || '');
   const aplicar = (uf) => { selLugar.value = uf || 'BR'; desenhar(); };
   estadoEscolhido.ouvir(aplicar);
   selLugar.addEventListener('change', () => {
     desenhar();
     estadoEscolhido.mudar(selLugar.value === 'BR' ? '' : selLugar.value, aplicar);
+    guardar();
   });
-  sel.addEventListener('change', () => { descrever(); desenharGrafico(); });
+  sel.addEventListener('change', () => { descrever(); desenharGrafico(); guardar(); });
   descrever();
   aoRedimensionar(no, desenharGrafico);
   desenhar();
+  if (ufDoLink) setTimeout(() => estadoEscolhido.mudar(ufDoLink, aplicar), 0);
 }
