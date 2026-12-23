@@ -170,6 +170,9 @@ export function lerLink(secao) {
 export const montarLink = (secao, params) => `${location.origin}${location.pathname}#${secao}?${new URLSearchParams(params).toString()}`;
 // Troca o endereço da página sem criar um item no histórico
 export const guardarLink = (url) => history.replaceState(null, '', url.replace(location.origin, ''));
+// Antes de saltar para outra parte da página: o botão "voltar" do navegador traz de volta ao ponto de
+// onde a pessoa saiu, em vez de tirá-la do site
+export const marcarVolta = () => history.pushState(null, '', location.href);
 // Botão "Copiar link": copia, ou mostra o link para copiar à mão se o navegador não deixar
 export function ligarCopiar(botao, saida, link) {
   botao.addEventListener('click', async () => {

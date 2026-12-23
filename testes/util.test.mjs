@@ -92,7 +92,7 @@ test('busca de municípios: sem acento, com sigla e pelos mais populosos', () =>
     ['São Gonçalo', 'RJ', 900000], ['São Gonçalo do Amarante', 'RN', 100000], ['São Gonçalo do Amarante', 'CE', 50000],
     ['Campinas', 'SP', 1100000], ['Campina Grande', 'PB', 400000], ['Lagoa de São Gonçalo', 'XX', 1000],
     ['São José do Rio Preto', 'SP', 480000], ['São José do Rio Pardo', 'SP', 55000],
-  ].map(([nome, uf, pop]) => ({ nome, uf, pop, chave: u.semAcento(nome) }));
+  ].map(([nome, uf, pop]) => ({ nome, uf, pop, chave: u.chaveMun(nome) }));
   const nomes = (r) => r.map((x) => `${x.nome}/${x.uf}`);
   assert.deepEqual(nomes(u.procurarMun(lista, 'sao goncalo')).slice(0, 3), ['São Gonçalo/RJ', 'São Gonçalo do Amarante/RN', 'São Gonçalo do Amarante/CE']);
   // Começa com o texto antes de contém o texto
@@ -103,7 +103,7 @@ test('busca de municípios: sem acento, com sigla e pelos mais populosos', () =>
   // "pr" no fim é o começo de "Preto", não o Paraná
   assert.deepEqual(nomes(u.procurarMun(lista, 'sao jose do rio pr')), ['São José do Rio Preto/SP']);
   // O nome exato vem antes, mesmo com menos habitantes
-  const curtos = [['Boracéia', 4838], ['Borá', 900]].map(([nome, pop]) => ({ nome, uf: 'SP', pop, chave: u.semAcento(nome) }));
+  const curtos = [['Boracéia', 4838], ['Borá', 900]].map(([nome, pop]) => ({ nome, uf: 'SP', pop, chave: u.chaveMun(nome) }));
   assert.deepEqual(nomes(u.procurarMun(curtos, 'bora')), ['Borá/SP', 'Boracéia/SP']);
   assert.deepEqual(u.procurarMun(lista, ''), []);
   assert.deepEqual(u.procurarMun(lista, 'xyzw'), []);
@@ -173,4 +173,21 @@ test('número muito acima dos outros anos', () => {
   assert.ok(!u.picoSuspeito([1, 0, 0, 15, 0, 1], 3), 'poucos casos oscilam mesmo');
   assert.ok(!u.picoSuspeito([20, 40, 60, 90], 3), 'crescimento não é pico');
   assert.ok(!u.picoSuspeito([null, null, 3, 50], 3), 'com poucos anos, não dá para saber');
+});
+
+test('busca como as pessoas digitam, em todos os municípios', () => {
+  const lista = JSON.parse(readFileSync(new URL('../site/dados/municipios/indice.json', import.meta.url)))
+    .map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: u.chaveMun(nome) }));
+  const primeiro = (t) => { const [x] = u.procurarMun(lista, t); return x && `${x.nome}/${x.uf}`; };
+  for (const [texto, esperado] of [
+    ['bh', 'Belo Horizonte/MG'], ['sp', 'São Paulo/SP'], ['RJ', 'Rio de Janeiro/RJ'], ['df', 'Brasília/DF'], ['minas gerais', 'Belo Horizonte/MG'], ['bahia', 'Salvador/BA'],
+    ['sao paulo', 'São Paulo/SP'], ['floripa', 'Florianópolis/SC'], ['Açu', 'Assú/RN'], ['governador edison lobão', 'Ribeirãozinho do Maranhão/MA'], ['governador ed', 'Ribeirãozinho do Maranhão/MA'],
+    ['embu guacu', 'Embu-Guaçu/SP'], ['dias davila', "Dias d'Ávila/BA"], ['sto andre', 'Santo André/SP'], ['sta maria rs', 'Santa Maria/RS'],
+    ['curutiba', 'Curitiba/PR'], ['florianopoles', 'Florianópolis/SC'], ['campinas', 'Campinas/SP'], ['campinas-sp', 'Campinas/SP'], ['ma', 'São Luís/MA'],
+  ]) assert.equal(primeiro(texto), esperado, texto);
+  assert.ok(u.procurarMun(lista, 'poa').some((x) => x.nome === 'Porto Alegre'));
+  assert.deepEqual(u.procurarMun(lista, 'xyzxyz'), []);
+  // Todo município é achado pelo próprio nome com a sigla, em primeiro lugar
+  const errados = lista.filter((x) => u.procurarMun(lista, `${x.nome} (${x.uf})`)[0] !== x).map((x) => x.nome);
+  assert.deepEqual(errados, []);
 });

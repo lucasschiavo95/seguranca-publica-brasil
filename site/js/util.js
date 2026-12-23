@@ -132,20 +132,58 @@ export const UF_PARTE_UNIAO = ['AP', 'RO', 'RR'];
 export const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 export const SIGLAS_UF = new Set('AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '));
 
+// Nome para comparar na busca: sem acento, hífen nem apóstrofo ("Embu-Guaçu", "Dias d'Ávila")
+export const chaveMun = (t) => semAcento(t).replace(/['’`.]/g, '').replace(/[-\s]+/g, ' ').trim();
+const ESTADOS = {
+  acre: 'AC', alagoas: 'AL', amapa: 'AP', amazonas: 'AM', bahia: 'BA', ceara: 'CE', 'distrito federal': 'DF', 'espirito santo': 'ES',
+  goias: 'GO', maranhao: 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', minas: 'MG', 'minas gerais': 'MG', para: 'PA', paraiba: 'PB',
+  parana: 'PR', pernambuco: 'PE', piaui: 'PI', 'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS',
+  rondonia: 'RO', roraima: 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP', sergipe: 'SE', tocantins: 'TO',
+};
+// Apelidos, outra grafia e nome antigo, pelo código do IBGE
+const APELIDOS = {
+  bh: '3106200', beaga: '3106200', poa: '4314902', sampa: '3550308', floripa: '4205407', acu: '2400208', 'governador edison lobao': '2104552',
+};
+// Trocas, faltas e sobras de letra entre dois textos
+function distancia(a, b) {
+  let linha = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i += 1) {
+    const nova = [i];
+    for (let j = 1; j <= b.length; j += 1) nova[j] = Math.min(linha[j] + 1, nova[j - 1] + 1, linha[j - 1] + (a[i - 1] !== b[j - 1]));
+    linha = nova;
+  }
+  return linha[b.length];
+}
+
 /* Procura municípios pelo nome, sem diferença de acento ou maiúscula: primeiro o nome exato ("bora"
-   acha Borá antes de Boracéia), os que começam com o texto, depois os que o contêm, os mais populosos antes. "campinas sp" ou "campinas (sp)"
-   filtra pelo estado. lista: [{nome, uf, pop, chave: semAcento(nome)}] */
+   acha Borá antes de Boracéia), os que começam com o texto, depois os que o contêm, os mais populosos antes.
+   "campinas sp" ou "campinas (sp)" filtra pelo estado. A sigla ou o nome de um estado traz também as maiores
+   cidades dele. Sem nenhum resultado, traz os nomes mais parecidos ("curutiba").
+   lista: [{nome, uf, cod, pop, chave: chaveMun(nome)}] */
 export function procurarMun(lista, texto, n = 8, comUf = true) {
   let q = semAcento(texto).replace(/\s+/g, ' ');
-  if (!q) return [];
+  if (!chaveMun(q)) return [];
   let uf = null;
   const m = q.match(/^(.*?)[\s,(-]+([a-z]{2})\)?$/);
-  if (comUf && m && SIGLAS_UF.has(m[2].toUpperCase())) { q = m[1].trim(); uf = m[2].toUpperCase(); }
+  if (comUf && m && SIGLAS_UF.has(m[2].toUpperCase())) { q = m[1]; uf = m[2].toUpperCase(); }
+  q = chaveMun(q).replace(/^sta /, 'santa ').replace(/^sto /, 'santo ');
   const ok = (x) => !uf || x.uf === uf;
-  const porPop = (a, b) => (b.chave === q) - (a.chave === q) || b.pop - a.pop;
+  const maiores = (a, b) => b.pop - a.pop;
+  const porPop = (a, b) => (b.chave === q) - (a.chave === q) || maiores(a, b);
   const comeca = lista.filter((x) => ok(x) && x.chave.startsWith(q)).sort(porPop);
   const contem = lista.filter((x) => ok(x) && !x.chave.startsWith(q) && x.chave.includes(q)).sort(porPop);
-  const achados = [...comeca, ...contem].slice(0, n);
+  // O apelido vale inteiro ou, a partir de 5 letras, enquanto é digitado
+  const codApelido = APELIDOS[Object.keys(APELIDOS).find((k) => k === q || (q.length > 4 && k.startsWith(q)))] || null;
+  const exato = comeca.filter((x) => x.chave === q), apelido = lista.filter((x) => ok(x) && codApelido === x.cod);
+  const sigla = SIGLAS_UF.has(q.toUpperCase()) ? q.toUpperCase() : null, estado = uf ? null : sigla || ESTADOS[q];
+  const doEstado = estado ? lista.filter((x) => x.uf === estado).sort(maiores).slice(0, sigla ? n / 2 : n) : [];
+  const achados = [...new Set([...exato, ...apelido, ...doEstado, ...comeca, ...contem])].slice(0, n);
+  if (achados.length) return achados;
   // As duas últimas letras podem ser o começo de uma palavra ("sao jose do rio pr"): sem resultado, busca o texto todo
-  return achados.length || !uf ? achados : procurarMun(lista, texto, n, false);
+  const outra = uf ? procurarMun(lista, texto, n, false) : [];
+  if (outra.length || q.length < 5) return outra;
+  const limite = q.length < 8 ? 1 : 2;
+  return lista.filter((x) => ok(x) && Math.abs(x.chave.length - q.length) <= limite)
+    .map((x) => ({ x, d: distancia(q, x.chave) })).filter(({ d }) => d <= limite)
+    .sort((a, b) => a.d - b.d || maiores(a.x, b.x)).slice(0, 4).map(({ x }) => x);
 }

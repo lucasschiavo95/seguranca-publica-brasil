@@ -1,7 +1,7 @@
 /* Municípios: ranking das taxas num estado (ou nos maiores do país) e a ficha de um município. */
 import { contar, f0, fTaxa, minuscula, listaE, mudanca, picoSuspeito, porCemMil, zeroSuspeito } from '../util.js';
 import {
-  $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, rolarAte, verMais,
+  $, el, opcoes, comDica, mostrarDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, legendaLinhas, tabela, marcarVolta, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { buscaMunicipio } from '../busca.js';
@@ -276,10 +276,13 @@ export function municipios(E) {
   // Busca do topo da página: leva ao gráfico do município
   const buscaTopo = $('#busca-cidade');
   if (buscaTopo) {
-    buscaMunicipio(buscaTopo, (x) => irPara(x, false).then(() => {
-      rolarAte($('#mu-ficha-painel'), { block: 'start' });
-      textoFicha.focus({ preventScroll: true });
-    }));
+    buscaMunicipio(buscaTopo, (x) => {
+      marcarVolta();
+      irPara(x, false).then(() => {
+        rolarAte($('#mu-ficha-painel'), { block: 'start' });
+        textoFicha.focus({ preventScroll: true });
+      });
+    });
   }
   if (q && estado.uf !== 'BR') setTimeout(() => estadoEscolhido.mudar(estado.uf, aplicar), 0);
   abrir();

@@ -1,6 +1,6 @@
 /* Busca de qualquer município do país (padrão combobox da WAI-ARIA): lista de sugestões com
    setas, Enter e Esc, sem diferença de acento ou maiúscula. */
-import { f0, procurarMun, semAcento } from './util.js';
+import { chaveMun, f0, procurarMun, semAcento } from './util.js';
 import { el } from './componentes.js';
 
 // Lista de todos os municípios, carregada na primeira vez que alguém usa uma busca
@@ -8,7 +8,7 @@ let indice = null;
 export const carregarIndice = () => indice || (indice = fetch('dados/municipios/indice.json').then((r) => {
   if (!r.ok) throw new Error(`municipios/indice.json: ${r.status}`);
   return r.json();
-}).then((l) => l.map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: semAcento(nome) })))
+}).then((l) => l.map(([nome, uf, cod, pop]) => ({ nome, uf, cod, pop, chave: chaveMun(nome) })))
   .catch((erro) => { indice = null; throw erro; })); // sem guardar a falha: a próxima letra tenta de novo
 
 let idBusca = 0;

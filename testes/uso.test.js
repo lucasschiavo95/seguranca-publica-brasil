@@ -173,6 +173,18 @@ rodar(async (navegador, base) => {
         if (y < fundo || y > fundo + 120) errados.push(`${s}: título em ${y}, topo até ${fundo}`);
       }
       semErros(errados, `${nome}: o menu leva ao começo de cada seção`);
+      // Depois da busca do topo, "voltar" traz ao ponto de onde a pessoa saiu, sem sair do site
+      const v = await abrir('/', opcoes);
+      await v.fill('#busca-cidade', 'bh');
+      await v.waitForSelector('#busca-cidade + .sugestoes li[role="option"]');
+      const saiu = await v.evaluate(() => scrollY);
+      await v.click('#busca-cidade + .sugestoes li[role="option"]');
+      await v.waitForFunction(() => document.querySelector('#mu-ficha').textContent.startsWith('Belo Horizonte (MG)') && scrollY > 1500);
+      await parar(v);
+      await v.goBack();
+      await parar(v);
+      ok(new URL(v.url()).pathname === '/' && !v.url().includes('#') && Math.abs(await v.evaluate(() => scrollY) - saiu) < 60, `${nome}: depois da busca, "voltar" leva de volta ao topo do site`);
+      await v.context().close();
       // Ir à página do RJ e voltar mantém a escolha
       await p.selectOption('#es-uf', 'BA');
       await p.click('#estados > .sub a[href="rj.html"]');

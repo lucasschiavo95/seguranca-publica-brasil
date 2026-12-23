@@ -1,7 +1,7 @@
 /* Consulta (até cinco áreas do RJ lado a lado) e o mapa com o ranking das áreas. */
 import { f0, f1, f2, cor, anoDe, nomeMes, nomeMesLongo, parseMes, listaE, somaUltimos, anosInteiros, porCemMil, fVar, semAcento } from '../util.js';
 import {
-  $, el, opcoes, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, rolarAte, verMais,
+  $, el, opcoes, mostrarDica, esconderDica, aoRedimensionar, baixarCSV, csvNum, graficoLinhas, tabela, marcarVolta, rolarAte, verMais,
   lerLink, montarLink, guardarLink, ligarCopiar,
 } from '../componentes.js';
 import { DESCRICOES } from '../textos.js';
@@ -182,6 +182,7 @@ function montarConsulta(D) {
   return {
     // Leva uma área para a consulta (com o indicador do ranking) e rola até ela
     abrir(nome, ind) {
+      marcarVolta();
       estado.ind = ind;
       estado.medida = 'taxa';
       if (!estado.areas.includes(nome)) {

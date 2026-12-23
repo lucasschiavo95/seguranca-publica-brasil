@@ -1,7 +1,7 @@
 /* Página do Brasil (index.html). Lê dados/estados.json e dados/estados_mensal.json, gerados por
    scripts/montar_estados.py, e os arquivos de dados/municipios/, de scripts/montar_municipios.py. */
 import { f0, f1, nomeMesLongo, porCemMil } from './util.js';
-import { $, el, chegou, mostrarConferencia, pegar, rodar, rolarAte, segurarPosicao, prepararRolagens, prepararRecolhidos } from './componentes.js';
+import { $, el, chegou, mostrarConferencia, pegar, rodar, marcarVolta, rolarAte, segurarPosicao, prepararRolagens, prepararRecolhidos } from './componentes.js';
 import { panorama } from './brasil/panorama.js';
 import { estados } from './brasil/estados.js';
 import { municipios } from './brasil/municipios.js';
@@ -31,6 +31,7 @@ function destaques(E) {
   for (const a of itens.map((li) => li.querySelector('a'))) {
     a.addEventListener('click', (ev) => {
       ev.preventDefault();
+      marcarVolta();
       const ind = new URLSearchParams(a.getAttribute('href').split('?')[1] || '').get('ind');
       const s = $('#es-indicador');
       if (ind && s.value !== ind) { s.value = ind; s.dispatchEvent(new Event('change')); }
