@@ -6,7 +6,10 @@
   "outputDirectory": "site",
   "redirects": [
     { "source": "/rj", "destination": "/rj.html", "permanent": false },
-    { "source": "/metodologia", "destination": "/metodologia.html", "permanent": false }
+    { "source": "/rj/", "destination": "/rj.html", "permanent": false },
+    { "source": "/RJ", "destination": "/rj.html", "permanent": false },
+    { "source": "/metodologia", "destination": "/metodologia.html", "permanent": false },
+    { "source": "/metodologia/", "destination": "/metodologia.html", "permanent": false }
   ],
   "headers": [
     {

@@ -196,7 +196,7 @@ test('endereços sem .html levam a páginas que existem, na Vercel e na Netlify'
   const ler = (arq) => readFileSync(new URL(`../${arq}`, import.meta.url), 'utf8');
   const vercel = JSON.parse(ler('vercel.json')).redirects.map((r) => [r.source, r.destination]);
   const netlify = [...ler('netlify.toml').matchAll(/from = "(.+)"\n\s*to = "(.+)"/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(vercel, [['/rj', '/rj.html'], ['/metodologia', '/metodologia.html']]);
+  for (const de of ['/rj', '/rj/', '/RJ', '/metodologia', '/metodologia/']) assert.ok(vercel.some(([x]) => x === de), de);
   assert.deepEqual(netlify, vercel);
   for (const [, destino] of vercel) assert.ok(ler(`site${destino}`).includes('</html>'));
 });

@@ -33,6 +33,12 @@ rodar(async (navegador, base) => {
     const t = setInterval(() => { igual = scrollY === y ? igual + 1 : 0; y = scrollY; if (igual >= 4) { clearInterval(t); fim(); } }, 50);
   }));
   const naVista = (y) => y >= 0 && y < 200;
+  // A rolagem animada pode demorar a começar num computador lento: espera o alvo chegar, por até 5 segundos
+  const chegou = async (p, alvo) => {
+    await p.waitForFunction((s) => { const y = document.querySelector(s).getBoundingClientRect().top; return y >= 0 && y < 200; }, alvo, { timeout: 5000 }).catch(() => {});
+    await parar(p);
+    return naVista(await topo(p, alvo));
+  };
 
   const testes = [];
   const teste = (nome, fn) => testes.push([nome, fn]);
@@ -131,7 +137,7 @@ rodar(async (navegador, base) => {
     await parar(p);
     const area = [...vistos][2];
     if (!(await fichas()).includes(area)) erros.push(`${area} não entrou na consulta`);
-    if (!naVista(await topo(p, '#consulta'))) erros.push('não rolou até a consulta');
+    if (!await chegou(p, '#consulta')) erros.push('não rolou até a consulta');
     if (await dica()) erros.push('a dica ficou aberta');
     semErros(erros, nome);
     await p.context().close();
@@ -146,7 +152,7 @@ rodar(async (navegador, base) => {
       await p.locator('[role=option]:visible').first().click();
       await p.waitForFunction(() => document.querySelector('#mu-ficha').textContent.startsWith('Feira de Santana (BA)'));
       await parar(p);
-      ok(naVista(await topo(p, '#mu-ficha-painel')), `${nome}: a busca leva ao gráfico da cidade`);
+      ok(await chegou(p, '#mu-ficha-painel'), `${nome}: a busca leva ao gráfico da cidade`);
       // Comparar estados e mandar o link para alguém
       await p.selectOption('#es-uf', 'PE');
       await p.selectOption('#es-indicador', 'homicidio');
@@ -158,7 +164,7 @@ rodar(async (navegador, base) => {
       await parar(outra);
       ok(await outra.inputValue('#es-uf') === 'PE' && await outra.inputValue('#es-indicador') === 'homicidio'
         && await outra.$$eval('#es-fichas li', (l) => l.map((x) => x.textContent.replace('×', '')).join()) === 'Pernambuco,Brasil,São Paulo,Ceará'
-        && await outra.textContent('#es-leitura') === await p.textContent('#es-leitura') && naVista(await topo(outra, '#estados')), `${nome}: o link copiado abre a mesma comparação`);
+        && await outra.textContent('#es-leitura') === await p.textContent('#es-leitura') && await chegou(outra, '#estados'), `${nome}: o link copiado abre a mesma comparação`);
       await outra.close();
       // Voltar para o Brasil todo
       await p.selectOption('#pn-lugar', 'BR');
@@ -223,12 +229,12 @@ rodar(async (navegador, base) => {
       const area = p.locator('#rk-barras .link-area').nth(1), qual = await area.textContent();
       await area.click();
       await parar(p);
-      ok((await fichas(p)).includes(qual) && naVista(await topo(p, '#consulta h2')), `${nome}: clicar numa área do ranking abre a consulta com ela`);
+      ok((await fichas(p)).includes(qual) && await chegou(p, '#consulta h2'), `${nome}: clicar numa área do ranking abre a consulta com ela`);
       await p.click('#destaques a[href="index.html#gasto"]');
       await p.waitForSelector('#ge-grafico svg circle', { state: 'attached' });
       await p.waitForLoadState('networkidle');
       await parar(p);
-      ok(naVista(await topo(p, '#gasto')), `${nome}: "Ver gasto e resultado" abre a seção de gasto da página do Brasil`);
+      ok(await chegou(p, '#gasto'), `${nome}: "Ver gasto e resultado" abre a seção de gasto da página do Brasil`);
       semErros(p.erros, `${nome}: nenhum erro de JavaScript`);
     });
   }

@@ -9,7 +9,22 @@
   status = 302
 
 [[redirects]]
+  from = "/rj/"
+  to = "/rj.html"
+  status = 302
+
+[[redirects]]
+  from = "/RJ"
+  to = "/rj.html"
+  status = 302
+
+[[redirects]]
   from = "/metodologia"
+  to = "/metodologia.html"
+  status = 302
+
+[[redirects]]
+  from = "/metodologia/"
   to = "/metodologia.html"
   status = 302
 
